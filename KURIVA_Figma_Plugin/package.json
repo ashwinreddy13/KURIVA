@@ -1,0 +1,19 @@
+{
+  "name": "kuriva-figma-plugin",
+  "version": "1.1.0",
+  "private": true,
+  "description": "KURIVA Prototype 1 — local Figma Desktop plugin that builds the 6-page design file (foundations, components, light + dark screens, prototype links, test notes).",
+  "main": "code.js",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "esbuild src/code.ts --bundle --format=iife --target=es2020 --outfile=code.js",
+    "build:watch": "esbuild src/code.ts --bundle --format=iife --target=es2020 --outfile=code.js --watch",
+    "mock": "node scripts/run-mock.mjs",
+    "verify": "npm run typecheck && npm run build && npm run mock"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.143.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

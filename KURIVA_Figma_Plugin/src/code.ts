@@ -191,11 +191,21 @@ async function ensurePages(): Promise<Record<string, PageNode>> {
   return pages;
 }
 
+interface DarkContext {
+  multiModeSupported: boolean;
+  colorCollection: VariableCollection;
+  darkModeId: string | null;
+  darkColors: ColorVarMap;
+  /** Maps a light colour-variable id to its semantic token name. */
+  tokenByVarId: Record<string, string>;
+}
+
 async function ensureTokens(): Promise<{
   colors: ColorVarMap;
   darkColors: ColorVarMap;
   spacing: FloatVarMap;
   multiModeSupported: boolean;
+  darkContext: DarkContext;
 }> {
   const existingCols = await figma.variables.getLocalVariableCollectionsAsync();
   const existingVars = await figma.variables.getLocalVariablesAsync();
@@ -269,7 +279,189 @@ async function ensureTokens(): Promise<{
     }
   }
 
-  return { colors, darkColors, spacing, multiModeSupported };
+  const tokenByVarId: Record<string, string> = {};
+  for (const [name, v] of Object.entries(colors)) tokenByVarId[v.id] = name;
+
+  const darkContext: DarkContext = {
+    multiModeSupported,
+    colorCollection: colorCol,
+    darkModeId: darkModeId ?? null,
+    darkColors,
+    tokenByVarId,
+  };
+
+  return { colors, darkColors, spacing, multiModeSupported, darkContext };
+}
+
+/* ------------------------------------------------------------------ */
+/* Dark-theme variants (cloned from light frames + token remapping)     */
+/* ------------------------------------------------------------------ */
+
+const DARK_ICON_MAP: Record<string, string> = {
+  '#14122B': '#F8F8FC',
+  '#000000': '#F8F8FC',
+  '#52506E': '#BCB9D8',
+  '#7E7B99': '#8A87AA',
+  '#3A2FD0': '#A69FFF',
+  '#D84727': '#FF9880',
+  '#137A55': '#5EE0AF',
+  '#FF6B4A': '#FF8E73',
+};
+
+const DARK_SHAPE_MAP: Record<string, string> = {
+  '#3A2FD0': '#5A50EE',
+  '#CECCE0': '#3E396E',
+  '#E4E3F0': '#2B274F',
+};
+
+const DARK_TEXT_MAP: Record<string, string> = {
+  '#14122B': '#F8F8FC',
+  '#52506E': '#BCB9D8',
+  '#7E7B99': '#8A87AA',
+  '#3A2FD0': '#A69FFF',
+};
+
+function rgbToHex(c: RGB): string {
+  const h = (v: number) =>
+    Math.round(Math.max(0, Math.min(1, v)) * 255)
+      .toString(16)
+      .padStart(2, '0')
+      .toUpperCase();
+  return `#${h(c.r)}${h(c.g)}${h(c.b)}`;
+}
+
+function remapUnboundSolid(paint: SolidPaint, map: Record<string, string>): SolidPaint | null {
+  const to = map[rgbToHex(paint.color)];
+  if (!to) return null;
+  return { ...paint, color: hexToRgb(to) };
+}
+
+/**
+ * Applies dark-theme colours to a cloned light frame.
+ * - Multi-mode collections: explicit "Dark" variable mode makes every bound paint flip automatically.
+ * - Starter fallback (1 mode per collection): bound paints are re-pointed to the "Color — Dark" variables.
+ * - Unbound solids (icon strokes/fills, legacy hex values) are remapped with the tables above.
+ */
+function applyDarkToClone(clone: FrameNode, ctx: DarkContext) {
+  if (ctx.multiModeSupported && ctx.darkModeId) {
+    try {
+      clone.setExplicitVariableModeForCollection(ctx.colorCollection, ctx.darkModeId);
+    } catch {
+      // Older Figma builds: continue with paint remapping only
+    }
+  }
+
+  const nodes: SceneNode[] = [clone, ...clone.findAll()];
+  for (const node of nodes) {
+    const isVectorLike =
+      node.type === 'VECTOR' ||
+      node.type === 'ELLIPSE' ||
+      node.type === 'LINE' ||
+      node.type === 'STAR' ||
+      node.type === 'POLYGON' ||
+      node.type === 'BOOLEAN_OPERATION';
+    const map = isVectorLike ? DARK_ICON_MAP : node.type === 'TEXT' ? DARK_TEXT_MAP : DARK_SHAPE_MAP;
+
+    for (const key of ['fills', 'strokes'] as const) {
+      let paints: readonly Paint[] | null = null;
+      try {
+        const raw = (node as unknown as Record<string, unknown>)[key];
+        if (Array.isArray(raw)) paints = raw as readonly Paint[];
+      } catch {
+        paints = null;
+      }
+      if (!paints || paints.length === 0) continue;
+
+      let changed = false;
+      const next: Paint[] = [];
+      for (const p of paints) {
+        if (p.type !== 'SOLID') {
+          next.push(p);
+          continue;
+        }
+        const alias = p.boundVariables?.color as VariableAlias | undefined;
+        if (alias) {
+          if (!ctx.multiModeSupported) {
+            const token = ctx.tokenByVarId[alias.id];
+            const palette = COLOR_PALETTE as Record<string, { light: string; dark: string } | undefined>;
+            const spec = token ? palette[token] : undefined;
+            const darkVar = token ? ctx.darkColors[token] : undefined;
+            if (spec && darkVar) {
+              next.push({
+                ...p,
+                color: hexToRgb(spec.dark),
+                boundVariables: { ...p.boundVariables, color: { type: 'VARIABLE_ALIAS', id: darkVar.id } },
+              });
+              changed = true;
+              continue;
+            }
+          }
+          next.push(p);
+          continue;
+        }
+        const swapped = remapUnboundSolid(p, map);
+        if (swapped) {
+          next.push(swapped);
+          changed = true;
+        } else {
+          next.push(p);
+        }
+      }
+
+      if (changed) {
+        try {
+          (node as unknown as Record<string, unknown>)[key] = next;
+        } catch {
+          // Instance children cannot always be overridden on Starter plans; skip silently.
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Mirrors prototype reactions from a light source frame onto its dark clone.
+ * Clone trees have the same node order as their source, so nodes are paired by
+ * traversal index. Every destination that has a dark counterpart is re-pointed
+ * to the dark frame; destinations without one stay on the light frame.
+ */
+async function mirrorReactions(
+  source: BaseNode & ChildrenMixin,
+  clone: BaseNode & ChildrenMixin,
+  destByLightId: Record<string, string>
+) {
+  const srcNodes: SceneNode[] = [source as unknown as SceneNode, ...source.findAll()];
+  const cloneNodes: SceneNode[] = [clone as unknown as SceneNode, ...clone.findAll()];
+  const count = Math.min(srcNodes.length, cloneNodes.length);
+
+  for (let i = 0; i < count; i++) {
+    const src = srcNodes[i];
+    const dst = cloneNodes[i];
+    let reactions: readonly Reaction[] | null = null;
+    try {
+      const raw = (src as unknown as Record<string, unknown>).reactions;
+      if (Array.isArray(raw) && raw.length > 0) reactions = raw as readonly Reaction[];
+    } catch {
+      reactions = null;
+    }
+    if (!reactions) continue;
+
+    const next: Reaction[] = reactions.map((r) => ({
+      ...r,
+      actions: (r.actions ?? []).map((a) => {
+        if (a.type === 'NODE' && a.destinationId && destByLightId[a.destinationId]) {
+          return { ...a, destinationId: destByLightId[a.destinationId] as string };
+        }
+        return a;
+      }),
+    }));
+    try {
+      const target = dst as unknown as { setReactionsAsync?: (r: readonly Reaction[]) => Promise<void> };
+      if (target.setReactionsAsync) await target.setReactionsAsync(next);
+    } catch {
+      // Fallback: leave whatever reactions (if any) the clone inherited.
+    }
+  }
 }
 
 async function ensureStyles(fonts: FontMap) {
@@ -345,7 +537,7 @@ function buildCoverPage(page: PageNode, fonts: FontMap, colors: ColorVarMap) {
     radius: 999,
     fill: [solid('#3A2FD0')],
   });
-  badge.appendChild(makeText('Prototype 1 · v1.0', fonts.semiBold, 13, '#FFFFFF'));
+  badge.appendChild(makeText('Prototype 1 · v1.1', fonts.semiBold, 13, '#FFFFFF'));
   topRow.appendChild(badge);
   cover.appendChild(topRow);
   topRow.layoutSizingHorizontal = 'FILL';
@@ -355,7 +547,7 @@ function buildCoverPage(page: PageNode, fonts: FontMap, colors: ColorVarMap) {
   mid.appendChild(makeText(BRAND.tagline, fonts.semiBold, 20, '#FF6B4A', { lineHeight: 28 }));
   mid.appendChild(
     makeText(
-      'Mobile UI System (390 × 844) · Screens 01–09: Onboarding, Home Feed, Post Detail, Explore, Category Feed, Product Details, Leaving KURIVA, Mock Partner Page, and Save Sheet.',
+      'Mobile UI System (390 × 844) · Light Screens 01–11 + Dark Theme variants D01–D08 · Reusable components, Inter typography, Light & Dark tokens and 8px spacing.',
       fonts.regular,
       16,
       '#BCB9D8',
@@ -537,6 +729,7 @@ interface ComponentLibrary {
   bottomNavExplore: ComponentNode;
   bottomNavDefault: ComponentNode;
   productCard: ComponentNode;
+  socialPostCard: ComponentNode;
   categoryCard: ComponentNode;
   creatorHeader: ComponentNode;
   businessHeader: ComponentNode;
@@ -830,6 +1023,33 @@ function buildComponentsPage(page: PageNode, fonts: FontMap, colors: ColorVarMap
 
   placeSection('Category Card & Product Card', [categoryCard, productCard]);
 
+  // 5b. Social Post Card (reusable single-column feed post component)
+  const socialPostCard = figma.createComponent();
+  socialPostCard.name = 'Card / Social Post';
+  socialPostCard.layoutMode = 'VERTICAL';
+  socialPostCard.primaryAxisSizingMode = 'AUTO';
+  socialPostCard.counterAxisSizingMode = 'FIXED';
+  socialPostCard.resize(390, 100);
+  socialPostCard.fills = [boundPaint('#FFFFFF', colors['bg/surface'])];
+  socialPostCard.strokes = [boundPaint('#E4E3F0', colors['border/subtle'])];
+  socialPostCard.strokeWeight = 1;
+  socialPostCard.strokeTopWeight = 0;
+  socialPostCard.strokeLeftWeight = 0;
+  socialPostCard.strokeRightWeight = 0;
+  socialPostCard.strokeBottomWeight = 1;
+  const socialPostSample = buildSocialPostNode(
+    HOME_FEED_POSTS[1],
+    fonts,
+    colors,
+    { disclosureCompact } as ComponentLibrary,
+    { largePhotoHeight: 240 }
+  );
+  for (const child of [...socialPostSample.frame.children]) {
+    socialPostCard.appendChild(child);
+  }
+  socialPostSample.frame.remove();
+  placeSection('Social Post Card', [socialPostCard]);
+
   // 6. Creator Profile Header & Business Profile Header
   const creatorHeader = figma.createComponent();
   creatorHeader.name = 'Header / Creator Profile';
@@ -1071,6 +1291,7 @@ function buildComponentsPage(page: PageNode, fonts: FontMap, colors: ColorVarMap
     bottomNavExplore,
     bottomNavDefault,
     productCard,
+    socialPostCard,
     categoryCard,
     creatorHeader,
     businessHeader,
@@ -1247,7 +1468,8 @@ async function buildScreensPage(
   page: PageNode,
   fonts: FontMap,
   colors: ColorVarMap,
-  lib: ComponentLibrary
+  lib: ComponentLibrary,
+  darkCtx: DarkContext
 ): Promise<{ linksSummary: Array<[string, string, string, string]> }> {
   clearGeneratedFrames(page);
   const screenW = 390;
@@ -2279,7 +2501,258 @@ async function buildScreensPage(
   s09Sheet.layoutSizingHorizontal = 'FILL';
 
   // ===========================================================================
-  // Prototype Reactions (Figma Prototype Links across Screens 01–09)
+  // SCREEN 10 — REPORT LISTING (390 × 844 Overlay-style Bottom Sheet)
+  // ===========================================================================
+  const s10 = makeScreenFrame('10 — Report Listing', 9, '#14122B', colors['brand/navy']);
+  const s10Wrap = autoLayout('VERTICAL', {
+    name: 'Report Sheet Backdrop',
+    align: 'MAX',
+    fill: [solid('#14122B', 0.72)],
+  });
+  s10Wrap.resize(screenW, screenH);
+  s10Wrap.primaryAxisSizingMode = 'FIXED';
+  s10Wrap.counterAxisSizingMode = 'FIXED';
+  s10.appendChild(s10Wrap);
+
+  const s10TopContext = autoLayout('VERTICAL', { padding: [48, 24, 16, 24], gap: 6 });
+  s10TopContext.appendChild(makeText('Dimmed Product Details behind report menu', fonts.medium, 12, '#BCB9D8'));
+  s10TopContext.appendChild(makeText(`${prod.title} · ${prod.partnerName}`, fonts.semiBold, 13, '#F8F8FC'));
+  s10Wrap.appendChild(s10TopContext);
+  s10TopContext.layoutSizingHorizontal = 'FILL';
+  s10TopContext.layoutSizingVertical = 'FILL';
+
+  const s10Sheet = autoLayout('VERTICAL', {
+    name: 'Report Bottom Sheet',
+    gap: 12,
+    padding: [12, 24, 28, 24],
+    fill: [boundPaint('#FFFFFF', colors['bg/surface'])],
+  });
+  s10Sheet.resize(screenW, 100);
+  s10Sheet.counterAxisSizingMode = 'FIXED';
+  s10Sheet.topLeftRadius = 24;
+  s10Sheet.topRightRadius = 24;
+
+  const s10HandleRow = autoLayout('HORIZONTAL', { align: 'CENTER' });
+  const s10Handle = figma.createRectangle();
+  s10Handle.name = 'Sheet Handle';
+  s10Handle.resize(40, 4);
+  s10Handle.cornerRadius = 999;
+  s10Handle.fills = [boundPaint('#CECCE0', colors['border/strong'])];
+  s10HandleRow.appendChild(s10Handle);
+  s10Sheet.appendChild(s10HandleRow);
+  s10HandleRow.layoutSizingHorizontal = 'FILL';
+
+  const s10Hdr = autoLayout('HORIZONTAL', { align: 'SPACE_BETWEEN', counterAlign: 'CENTER' });
+  s10Hdr.appendChild(makeText('Report this listing', fonts.bold, 18, '#14122B', { colorVar: colors['text/primary'] }));
+  const s10CloseBtn = autoLayout('HORIZONTAL', {
+    name: 'Report Close',
+    padding: 6,
+    radius: 999,
+    fill: [boundPaint('#EFEFF7', colors['bg/muted'])],
+  });
+  s10CloseBtn.appendChild(makeIcon('close', '#14122B', 16));
+  s10Hdr.appendChild(s10CloseBtn);
+  s10Sheet.appendChild(s10Hdr);
+  s10Hdr.layoutSizingHorizontal = 'FILL';
+
+  s10Sheet.appendChild(
+    makeText('Help us keep KURIVA safe. Choose the reason that best describes the problem with this listing.', fonts.regular, 13, '#52506E', {
+      colorVar: colors['text/secondary'],
+      lineHeight: 19,
+      wrapWidth: 342,
+    })
+  );
+
+  const s10Context = autoLayout('HORIZONTAL', {
+    name: 'Reported Listing Context',
+    gap: 10,
+    padding: 10,
+    radius: 12,
+    counterAlign: 'CENTER',
+    fill: [boundPaint('#F8F8FC', colors['bg/canvas'])],
+    stroke: [boundPaint('#E4E3F0', colors['border/subtle'])],
+  });
+  s10Context.appendChild(makeIcon('flag', '#D84727', 16));
+  const s10ContextTxt = makeText(`${prod.title} · ${prod.partnerName}`, fonts.semiBold, 12, '#14122B', {
+    colorVar: colors['text/primary'],
+  });
+  s10ContextTxt.layoutSizingHorizontal = 'FILL';
+  s10Context.appendChild(s10ContextTxt);
+  s10Sheet.appendChild(s10Context);
+  s10Context.layoutSizingHorizontal = 'FILL';
+
+  const reportReasons = [
+    'Misleading or inaccurate listing',
+    'Spam or repetitive content',
+    'Undisclosed affiliate link',
+    'Unsafe or counterfeit product',
+    'Something else',
+  ];
+  for (const [idx, reason] of reportReasons.entries()) {
+    const selected = idx === 0;
+    const row = autoLayout('HORIZONTAL', {
+      name: `Reason / ${reason}`,
+      gap: 10,
+      padding: [10, 12, 10, 12],
+      radius: 12,
+      counterAlign: 'CENTER',
+      fill: [selected ? boundPaint('#ECEAFF', colors['bg/indigoSoft']) : boundPaint('#FFFFFF', colors['bg/surface'])],
+      stroke: [selected ? boundPaint('#3A2FD0', colors['primary/default']) : boundPaint('#E4E3F0', colors['border/subtle'])],
+      strokeWeight: selected ? 1.5 : 1,
+    });
+    const radio = autoLayout('HORIZONTAL', {
+      name: 'Radio',
+      align: 'CENTER',
+      counterAlign: 'CENTER',
+      radius: 999,
+      fill: selected ? [boundPaint('#3A2FD0', colors['primary/default'])] : [],
+      stroke: selected ? undefined : [boundPaint('#CECCE0', colors['border/strong'])],
+    });
+    radio.resize(20, 20);
+    radio.primaryAxisSizingMode = 'FIXED';
+    radio.counterAxisSizingMode = 'FIXED';
+    if (selected) radio.appendChild(makeIcon('check', '#FFFFFF', 12));
+    row.appendChild(radio);
+    row.appendChild(
+      makeText(reason, selected ? fonts.semiBold : fonts.medium, 13, '#14122B', { colorVar: colors['text/primary'] })
+    );
+    s10Sheet.appendChild(row);
+    row.layoutSizingHorizontal = 'FILL';
+  }
+
+  const s10SubmitBtn = lib.primaryBtn.createInstance();
+  s10SubmitBtn.name = 'Submit Report Button';
+  const s10SubmitKey = Object.keys(s10SubmitBtn.componentProperties).find((k) => k.startsWith('Label'));
+  if (s10SubmitKey) s10SubmitBtn.setProperties({ [s10SubmitKey]: 'Submit report' });
+  s10Sheet.appendChild(s10SubmitBtn);
+  s10SubmitBtn.layoutSizingHorizontal = 'FILL';
+
+  const s10CancelBtn = lib.secondaryBtn.createInstance();
+  s10CancelBtn.name = 'Cancel Report Button';
+  const s10CancelKey = Object.keys(s10CancelBtn.componentProperties).find((k) => k.startsWith('Label'));
+  if (s10CancelKey) s10CancelBtn.setProperties({ [s10CancelKey]: 'Cancel' });
+  s10Sheet.appendChild(s10CancelBtn);
+  s10CancelBtn.layoutSizingHorizontal = 'FILL';
+
+  s10Wrap.appendChild(s10Sheet);
+  s10Sheet.layoutSizingHorizontal = 'FILL';
+
+  // ===========================================================================
+  // SCREEN 11 — REPORT RECEIVED (390 × 844 Confirmation)
+  // ===========================================================================
+  const s11 = makeScreenFrame('11 — Report Received', 10);
+  const s11Col = autoLayout('VERTICAL', {
+    name: 'Report Received Content',
+    gap: 0,
+    padding: [0, 24, 32, 24],
+    align: 'SPACE_BETWEEN',
+  });
+  s11Col.resize(screenW, screenH);
+  s11Col.primaryAxisSizingMode = 'FIXED';
+  s11Col.counterAxisSizingMode = 'FIXED';
+  s11.appendChild(s11Col);
+  s11Col.appendChild(makeStatusBar(fonts, colors));
+
+  const s11Mid = autoLayout('VERTICAL', {
+    name: 'Confirmation Body',
+    gap: 16,
+    counterAlign: 'CENTER',
+    padding: [8, 0, 0, 0],
+  });
+  const s11Icon = autoLayout('HORIZONTAL', {
+    name: 'Success Icon',
+    align: 'CENTER',
+    counterAlign: 'CENTER',
+    radius: 999,
+    fill: [boundPaint('#E7F6EF', colors['bg/successSoft'])],
+  });
+  s11Icon.resize(88, 88);
+  s11Icon.primaryAxisSizingMode = 'FIXED';
+  s11Icon.counterAxisSizingMode = 'FIXED';
+  s11Icon.appendChild(makeIcon('shieldCheck', '#137A55', 38));
+  s11Mid.appendChild(s11Icon);
+  s11Mid.appendChild(
+    makeText('Report received', fonts.bold, 24, '#14122B', { colorVar: colors['text/primary'], lineHeight: 30 })
+  );
+  s11Mid.appendChild(
+    makeText(
+      `Thanks for flagging this listing. Our Trust & Safety team will review ${prod.title} and take action if it breaks our guidelines.`,
+      fonts.regular,
+      14,
+      '#52506E',
+      { colorVar: colors['text/secondary'], lineHeight: 21, align: 'CENTER', wrapWidth: 310 }
+    )
+  );
+
+  const s11Card = autoLayout('VERTICAL', {
+    name: 'Report Summary',
+    gap: 0,
+    padding: 16,
+    radius: 16,
+    fill: [boundPaint('#FFFFFF', colors['bg/surface'])],
+    stroke: [boundPaint('#E4E3F0', colors['border/subtle'])],
+  });
+  s11Card.resize(342, 100);
+  s11Card.counterAxisSizingMode = 'FIXED';
+  const reportSummaryRows: Array<[string, string]> = [
+    ['Reported listing', prod.title],
+    ['Partner', prod.partnerName],
+    ['Reason', reportReasons[0]],
+    ['Reference', 'KRV-4821'],
+  ];
+  for (const [idx, [rowKey, rowVal]] of reportSummaryRows.entries()) {
+    if (idx > 0) {
+      const divider = figma.createRectangle();
+      divider.name = 'Divider';
+      divider.resize(310, 1);
+      divider.fills = [boundPaint('#E4E3F0', colors['border/subtle'])];
+      s11Card.appendChild(divider);
+      divider.layoutSizingHorizontal = 'FILL';
+    }
+    const row = autoLayout('HORIZONTAL', {
+      padding: [10, 0, 10, 0],
+      align: 'SPACE_BETWEEN',
+      counterAlign: 'CENTER',
+    });
+    row.appendChild(makeText(rowKey, fonts.regular, 12, '#52506E', { colorVar: colors['text/secondary'] }));
+    row.appendChild(makeText(rowVal, fonts.semiBold, 12, '#14122B', { colorVar: colors['text/primary'] }));
+    s11Card.appendChild(row);
+    row.layoutSizingHorizontal = 'FILL';
+  }
+  s11Mid.appendChild(s11Card);
+  s11Card.layoutSizingHorizontal = 'FILL';
+
+  s11Mid.appendChild(
+    makeText('We usually respond within 2 business days. Your report stays private.', fonts.regular, 11, '#7E7B99', {
+      colorVar: colors['text/tertiary'],
+      lineHeight: 16,
+      align: 'CENTER',
+      wrapWidth: 300,
+    })
+  );
+  s11Col.appendChild(s11Mid);
+  s11Mid.layoutSizingHorizontal = 'FILL';
+
+  const s11Footer = autoLayout('VERTICAL', { name: 'Confirmation Actions', gap: 10 });
+  const s11BackBtn = lib.primaryBtn.createInstance();
+  s11BackBtn.name = 'Back to Listing Button';
+  const s11BackKey = Object.keys(s11BackBtn.componentProperties).find((k) => k.startsWith('Label'));
+  if (s11BackKey) s11BackBtn.setProperties({ [s11BackKey]: 'Back to listing' });
+  s11Footer.appendChild(s11BackBtn);
+  s11BackBtn.layoutSizingHorizontal = 'FILL';
+
+  const s11HomeBtn = lib.secondaryBtn.createInstance();
+  s11HomeBtn.name = 'Return Home Button';
+  const s11HomeKey = Object.keys(s11HomeBtn.componentProperties).find((k) => k.startsWith('Label'));
+  if (s11HomeKey) s11HomeBtn.setProperties({ [s11HomeKey]: 'Return to Home' });
+  s11Footer.appendChild(s11HomeBtn);
+  s11HomeBtn.layoutSizingHorizontal = 'FILL';
+
+  s11Col.appendChild(s11Footer);
+  s11Footer.layoutSizingHorizontal = 'FILL';
+
+  // ===========================================================================
+  // Prototype Reactions (light screens 01–11; dark variants mirror them below)
   // ===========================================================================
   const navTo = (destId: string): Reaction[] => [
     {
@@ -2326,6 +2799,15 @@ async function buildScreensPage(
   await safeReact(s09CloseBtn, s06.id);
   await safeReact(s09SaveBtn, s06.id);
 
+  // Report flow: Screen 06 → 10 (Report Listing overlay) → 11 (Report Received)
+  await safeReact(s06ReportIconBtn, s10.id);
+  await safeReact(reportTextBtn, s10.id);
+  await safeReact(s10CloseBtn, s06.id);
+  await safeReact(s10CancelBtn, s06.id);
+  await safeReact(s10SubmitBtn, s11.id);
+  await safeReact(s11BackBtn, s06.id);
+  await safeReact(s11HomeBtn, s02.id);
+
   // Wire bottom nav Explore & Home tabs on Screens 02–06
   for (const nav of [s02Nav, s03Nav, s04Nav, s05Nav, s06Nav]) {
     const homeTab = nav.findOne((n) => n.name === 'Tab / Home');
@@ -2334,19 +2816,77 @@ async function buildScreensPage(
     await safeReact(expTab, s04.id);
   }
 
+  // ===========================================================================
+  // Dark Theme Variants — D01–D08
+  // Cloned AFTER reactions are wired so each clone inherits the light links;
+  // reactions are then re-pointed to dark destinations where one exists.
+  // ===========================================================================
+  const darkRowY = 80 + screenH + 180;
+  const darkSpecs: Array<{ name: string; source: FrameNode }> = [
+    { name: 'D01 — Home · Dark', source: s02 },
+    { name: 'D02 — Explore · Dark', source: s04 },
+    { name: 'D03 — Category Feed · Dark', source: s05 },
+    { name: 'D04 — Product Details · Dark', source: s06 },
+    { name: 'D05 — Leaving KURIVA · Dark', source: s07 },
+    { name: 'D06 — Save Sheet · Dark', source: s09 },
+    { name: 'D07 — Report Listing · Dark', source: s10 },
+    { name: 'D08 — Report Received · Dark', source: s11 },
+  ];
+  const darkClones = darkSpecs.map((spec, i) => {
+    let clone: FrameNode;
+    try {
+      clone = spec.source.clone();
+    } catch {
+      clone = spec.source; // extremely defensive: never leave a dangling reference
+    }
+    clone.name = spec.name;
+    page.appendChild(clone);
+    clone.x = 40 + i * (screenW + gap);
+    clone.y = darkRowY;
+    if (clone !== spec.source) applyDarkToClone(clone, darkCtx);
+    return { source: spec.source, clone };
+  });
+  const darkDestByLightId: Record<string, string> = {};
+  for (const { source, clone } of darkClones) darkDestByLightId[source.id] = clone.id;
+  for (const { clone, source } of darkClones) {
+    if (clone !== source) await mirrorReactions(source, clone, darkDestByLightId);
+  }
+
+  const lightRowLabel = makeText('Light theme · Screens 01–11', fonts.bold, 18, '#14122B', {
+    colorVar: colors['text/primary'],
+  });
+  lightRowLabel.x = 40;
+  lightRowLabel.y = 28;
+  page.appendChild(lightRowLabel);
+  const darkRowLabel = makeText('Dark theme · D01–D08 · dark tokens applied, prototype links mirrored', fonts.bold, 18, '#14122B', {
+    colorVar: colors['text/primary'],
+  });
+  darkRowLabel.x = 40;
+  darkRowLabel.y = darkRowY - 44;
+  page.appendChild(darkRowLabel);
+
   return {
     linksSummary: [
       ['01 — Onboarding', 'Continue button', 'Tap', '02 — Home'],
       ['02 — Home', 'Fashion shopping post', 'Tap', '03 — Post Detail'],
+      ['03 — Post Detail', 'Back arrow / Post header', 'Tap', '02 — Home'],
       ['03 — Post Detail', 'Product tag chip', 'Tap', '06 — Product Card / Details'],
       ['04 — Explore', 'Category card · Fashion', 'Tap', '05 — Category Feed (Fashion)'],
+      ['05 — Category Feed', 'Back arrow', 'Tap', '04 — Explore'],
       ['05 — Category Feed', 'Product card / Shopping tag', 'Tap', '06 — Product Card / Details'],
       ['06 — Product Details', 'View at Atelier Veda (after affiliate label)', 'Tap', '07 — Leaving KURIVA'],
       ['06 — Product Details', 'Save product / Bookmark icon', 'Tap', '09 — Save Sheet'],
+      ['06 — Product Details', 'Flag icon / Report listing button', 'Tap', '10 — Report Listing'],
       ['07 — Leaving KURIVA', 'Continue', 'Tap', '08 — Mock Partner Page'],
       ['07 — Leaving KURIVA', 'Cancel', 'Tap', '06 — Product Card / Details'],
       ['08 — Mock Partner Page', '← KURIVA', 'Tap', '06 — Product Card / Details'],
       ['09 — Save Sheet', 'Save / Close', 'Tap', '06 — Product Card / Details'],
+      ['10 — Report Listing', 'Submit report', 'Tap', '11 — Report Received'],
+      ['10 — Report Listing', 'Cancel / Close', 'Tap', '06 — Product Card / Details'],
+      ['11 — Report Received', 'Back to listing', 'Tap', '06 — Product Card / Details'],
+      ['11 — Report Received', 'Return to Home', 'Tap', '02 — Home'],
+      ['02–06 (bottom nav)', 'Home / Explore tabs', 'Tap', '02 — Home / 04 — Explore (Reels, Create, Profile inactive)'],
+      ['D01–D08 (dark variants)', 'Same controls as their light screens', 'Tap', 'Mirrored dark destinations (or light where no dark variant exists)'],
     ],
   };
 }
@@ -2368,12 +2908,15 @@ function buildPrototypeLinksPage(
   });
   lf.resize(980, 100);
   lf.counterAxisSizingMode = 'FIXED';
-  lf.appendChild(makeText('04 — Prototype Links (Screens 01–09)', fonts.bold, 24, '#14122B', { colorVar: colors['text/primary'] }));
+  lf.appendChild(makeText('04 — Prototype Links (Screens 01–11 + Dark D01–D08)', fonts.bold, 24, '#14122B', { colorVar: colors['text/primary'] }));
   lf.appendChild(
-    makeText('All primary flows are wired with Smart Animate (250ms) inside 03 — Screens. Reels tab is intentionally disabled and labelled Coming Soon.', fonts.regular, 13, '#52506E', {
-      colorVar: colors['text/secondary'],
-      wrapWidth: 900,
-    })
+    makeText(
+      'All primary flows are wired with Smart Animate (250ms) inside 03 — Screens. Dark variants D01–D08 mirror the same links: destinations with a dark variant point to the dark frame, destinations without one fall back to the light frame. Reels, Create and Profile tabs are intentionally inactive; Reels is labelled Coming Soon (prototype scope).',
+      fonts.regular,
+      13,
+      '#52506E',
+      { colorVar: colors['text/secondary'], wrapWidth: 900, lineHeight: 19 }
+    )
   );
   for (const [from, el, trig, to] of links) {
     const row = autoLayout('HORIZONTAL', {
@@ -2408,8 +2951,12 @@ function buildTestNotesPage(notesPage: PageNode, fonts: FontMap, colors: ColorVa
     '• Affiliate trust rule 1: Affiliate Link disclosure always appears BEFORE the external "View at Atelier Veda" button on Screen 06.',
     '• Affiliate trust rule 2: Demo verification badges explicitly state "Demo partner (prototype)" so they never imply real-world verification.',
     '• Affiliate trust rule 3: Screen 07 (Leaving KURIVA) is always shown before Screen 08 (MOCK PARTNER SITE), with destination URL clearly identified.',
-    '• Report & safety: Accessible Report Listing flag icon & button on Screen 06; Screen 08 clearly marked MOCK PARTNER SITE with no real checkout/payment.',
-    '• Consistent 5-tab navigation: Home, Reels (disabled + Coming Soon), Create, Explore, Profile across Screens 02–06.',
+    '• Report & safety: Accessible Report Listing flag icon & button on Screen 06 lead to Screen 10 (Report Listing: reason list, Submit / Cancel) and Screen 11 (Report Received: reference KRV-4821, Back to listing / Return to Home). Screen 08 is clearly marked MOCK PARTNER SITE with no real checkout/payment.',
+    '• Consistent 5-tab navigation: Home, Reels (disabled + Coming Soon), Create, Explore, Profile across Screens 02–06. Only Home and Explore are wired in Prototype 1.',
+    '• Dark theme: D01–D08 mirror light Screens 02, 04, 05, 06, 07, 09, 10 and 11. Colours use the Dark column of the semantic tokens (real variable mode when the plan supports multiple modes, otherwise a separate "Color — Dark" collection). Links on dark frames are re-pointed to dark destinations where one exists; Post Detail, Mock Partner Page and Onboarding have no dark variant in Prototype 1 and fall back to their light frames.',
+    '• Component inventory (02 — Components): Button / Primary, Button / Secondary, Card / Social Post, Card / Product, Header / Creator Profile, Header / Business Profile, Card / Category, Input / Search Bar, Nav / Bottom 5-Tab, Badge / Affiliate Disclosure, Badge / Verified Partner, Sheet / Save Collection, Menu / Report Listing (+ Logo, Chip / Interest and supporting variants).',
+    '• Test checklist: (1) 01 Continue → 02 Home. (2) 02 fashion post → 03 Post Detail → product tag → 06 Product Details. (3) 04 Explore → Fashion card → 05 Category Feed → product card → 06. (4) 06 shows affiliate disclosure above "View at Atelier Veda" → 07 Leaving KURIVA → Continue → 08 Mock Partner Page → "← KURIVA" returns to 06. (5) 06 Save product / bookmark → 09 Save Sheet → Save or Close returns to 06. (6) 06 flag icon or Report listing → 10 Report Listing → Submit report → 11 Report Received → Back to listing (06) / Return to Home (02). (7) Bottom nav Home / Explore works on 02–06. (8) Repeat on D01–D08 and confirm dark surfaces, text contrast and mirrored links.',
+    '• Out of scope for Prototype 1: Reels/Create/Profile content, real search, real auth, real checkout/payment, real partner handoff, live reporting backend.',
   ];
   for (const n of notes) {
     nf.appendChild(makeText(n, fonts.regular, 14, '#14122B', { colorVar: colors['text/primary'], lineHeight: 20, wrapWidth: 900 }));
@@ -2420,7 +2967,7 @@ function buildTestNotesPage(notesPage: PageNode, fonts: FontMap, colors: ColorVa
 async function main() {
   const fonts = await resolveInterFonts();
   const pages = await ensurePages();
-  const { colors, multiModeSupported } = await ensureTokens();
+  const { colors, multiModeSupported, darkContext } = await ensureTokens();
   await ensureStyles(fonts);
 
   await figma.setCurrentPageAsync(pages['00 — Cover']);
@@ -2433,7 +2980,7 @@ async function main() {
   const lib = buildComponentsPage(pages['02 — Components'], fonts, colors);
 
   await figma.setCurrentPageAsync(pages['03 — Screens']);
-  const { linksSummary } = await buildScreensPage(pages['03 — Screens'], fonts, colors, lib);
+  const { linksSummary } = await buildScreensPage(pages['03 — Screens'], fonts, colors, lib, darkContext);
 
   await figma.setCurrentPageAsync(pages['04 — Prototype Links']);
   buildPrototypeLinksPage(pages['04 — Prototype Links'], fonts, colors, linksSummary);
@@ -2443,7 +2990,7 @@ async function main() {
 
   await figma.setCurrentPageAsync(pages['03 — Screens']);
   figma.viewport.scrollAndZoomIntoView(pages['03 — Screens'].children);
-  figma.notify('KURIVA Prototype 1 (Foundations, Components & Screens 01–09) created!');
+  figma.notify('KURIVA Prototype 1 created: Foundations, 13+ Components, Screens 01–11 + Dark D01–D08.');
   figma.closePlugin();
 }
 
