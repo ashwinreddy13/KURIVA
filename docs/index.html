@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>KURIVA — Prototype 1 — Discovery & Affiliate Links · KURIVA</title>
-  <meta name="description" content="Interactive web prototype of KURIVA Prototype 1 — Discovery & Affiliate Links. 19 mobile screens (11 light + 8 dark), 13 reusable components, design tokens, and every prototype link — rendered from the generated Figma layer tree." />
+  <meta name="description" content="Interactive web prototype of KURIVA Prototype 1 — Discovery & Affiliate Links. 13 mobile screens (01–13), 40 sample posts, 20 products, 10 creators, reusable components, design tokens, and interactive journeys — rendered from the generated Figma layer tree." />
   <meta name="theme-color" content="#14122B" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
@@ -42,20 +42,19 @@
       <div class="hero-bg" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot"></span> KURIVA · Prototype 1 · v1.1</p>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> KURIVA · Prototype 1 · Screens 01–13</p>
           <h1>Discovery &amp;<br /><span class="grad-text">Affiliate Links</span></h1>
           <p class="tagline">Discover · Explore · Connect</p>
           <p class="lede">
-            The complete mobile design file for Prototype&nbsp;1 — onboarding, discovery feed, five categories,
-            product cards with transparent affiliate disclosure, verified partner handoff, save collections and
-            reporting. Designed on a 390&nbsp;×&nbsp;844 grid in light and dark, with 13 reusable components and
-            clickable prototype links.
+            The complete mobile design system for Prototype&nbsp;1 — onboarding, mixed social feed, post detail, explore,
+            category feed, product details with transparent affiliate disclosure, leaving confirmation, mock partner
+            page, save collections, profile, create discovery and reporting on a 390&nbsp;×&nbsp;844 grid.
           </p>
           <div class="hero-actions">
             <button class="btn btn-primary btn-lg" type="button" data-open="s01">
               Open interactive prototype <span aria-hidden="true">→</span>
             </button>
-            <a class="btn btn-outline-light btn-lg" href="#screens">Browse all 19 screens</a>
+            <a class="btn btn-outline-light btn-lg" href="#screens">Browse all 13 screens</a>
           </div>
           <dl class="stats" id="hero-stats" aria-label="Project statistics"></dl>
         </div>
@@ -64,7 +63,7 @@
           <div class="hero-orb hero-orb-a"></div>
           <div class="hero-orb hero-orb-b"></div>
           <div class="hero-phone hero-phone-left" data-hero="s04" title="04 — Explore"></div>
-          <div class="hero-phone hero-phone-right" data-hero="d04" title="D04 — Product Details · Dark"></div>
+          <div class="hero-phone hero-phone-right" data-hero="s06" title="06 — Product Card / Details"></div>
           <div class="hero-phone hero-phone-main" data-hero="s02" title="02 — Home"></div>
         </div>
       </div>
@@ -124,9 +123,9 @@
             <div class="side-card">
               <div class="side-card-head">
                 <h3>Flow map</h3>
-                <span class="pill">19 screens</span>
+                <span class="pill">13 screens</span>
               </div>
-              <p class="side-sub">Jump straight to any frame. <b>D</b> numbers are the dark variants.</p>
+              <p class="side-sub">Jump straight to any screen (`01`–`13`) or test Journeys A (`02`), B (`03`), and C (`11`).</p>
               <div class="screen-picker" id="screen-picker"></div>
             </div>
 
@@ -148,16 +147,13 @@
         <div class="section-head section-head-row">
           <div>
             <p class="kicker">03 — Screens</p>
-            <h2>All 19 frames, 390 × 844</h2>
+            <h2>All 13 screens, 390 × 844</h2>
             <p class="section-lede">
-              11 light screens and 8 dark variants — every frame built with reusable components. Click a screen to
-              open it in the interactive prototype.
+              Screens 01–13 built with reusable components and the 40-post / 20-product demonstration library. Click any screen to open it in the interactive prototype.
             </p>
           </div>
           <div class="segmented" id="gallery-filter" role="tablist" aria-label="Filter screens by theme">
-            <button class="seg is-active" type="button" data-gallery="light" role="tab" aria-selected="true">Light <span>11</span></button>
-            <button class="seg" type="button" data-gallery="dark" role="tab" aria-selected="false">Dark <span>8</span></button>
-            <button class="seg" type="button" data-gallery="all" role="tab" aria-selected="false">All <span>19</span></button>
+            <button class="seg is-active" type="button" data-gallery="all" role="tab" aria-selected="true">All screens <span>13</span></button>
           </div>
         </div>
         <div class="gallery" id="screens-gallery"></div>
@@ -235,9 +231,7 @@
           <p class="kicker">04 — Prototype Links</p>
           <h2>Every hotspot, trigger &amp; destination</h2>
           <p class="section-lede">
-            All links use <b>On click → Navigate to</b> with a <b>Smart Animate · 250 ms</b> transition. Dark variants
-            are cloned after wiring, so they inherit the same links and re-point them to the dark destination wherever
-            one exists.
+            Navigation flows use <b>On click → Navigate to / Back</b> with <b>Smart Animate · 250 ms</b>, paired with interactive <b>Change to</b> component variants for Like, Interest chips, Save collections, Publish Discovery, and Submit Report.
           </p>
         </div>
         <div class="table-wrap">
@@ -256,10 +250,9 @@
       <div class="container">
         <div class="section-head">
           <p class="kicker">05 — Test Notes</p>
-          <h2>Prototype 1 rules, trust &amp; checklist</h2>
+          <h2>Quality review &amp; Prototype 1 checklist</h2>
           <p class="section-lede">
-            Scope guardrails, affiliate disclosure rules, dark-theme notes and the manual test script — mirrored
-            from page <code>05 — Test Notes</code> of the Figma file.
+            Complete 7-section QA review covering screens, brand, category balance, affiliate trust, scope guardrails, limitations, and testing readiness — mirrored from page <code>05 — Test Notes</code>.
           </p>
         </div>
         <div class="notes-grid" id="notes-grid"></div>
@@ -285,11 +278,11 @@
         <h4>Figma plugin</h4>
         <a href="https://github.com/ashwinreddy13/KURIVA/tree/main/KURIVA_Figma_Plugin" target="_blank" rel="noopener">KURIVA_Figma_Plugin ↗</a>
         <a href="https://github.com/ashwinreddy13/KURIVA/blob/main/KURIVA_Figma_Plugin/README.txt" target="_blank" rel="noopener">README — run in Figma ↗</a>
-        <a href="https://github.com/ashwinreddy13/KURIVA/blob/main/KURIVA_Figma_Plugin/REPORT.md" target="_blank" rel="noopener">Design file report ↗</a>
+        <a href="#notes">Quality review report</a>
       </div>
     </div>
     <div class="container footer-bottom">
-      <p>© 2026 KURIVA · Prototype 1 · v1.1</p>
+      <p>© 2026 KURIVA · Prototype 1 · Screens 01–13</p>
       <p class="muted">Rendered from the generated layer tree · <span id="build-date"></span></p>
     </div>
   </footer>

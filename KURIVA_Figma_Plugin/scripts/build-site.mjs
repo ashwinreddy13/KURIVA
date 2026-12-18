@@ -62,6 +62,14 @@ for (const f of screenFrames) {
   if (key) keyById.set(f.id, key);
 }
 
+const compPage = page('02 — Components');
+const variantNodesById = new Map();
+if (compPage) {
+  for (const c of compPage.findAll((n) => n.type === 'COMPONENT')) {
+    variantNodesById.set(c.id, c);
+  }
+}
+
 const DARK_HEX_MAP = {
   '#14122B': '#F8F8FC',
   '#000000': '#F8F8FC',
@@ -148,12 +156,21 @@ function serializeTree(rootNode, isDark) {
   function addReact(out, n) {
     if (!n.reactions) return;
     let dest = null;
+    let swap = null;
+    let back = false;
     for (const r of n.reactions) {
       for (const a of r.actions || []) {
-        if (a.type === 'NODE' && keyById.has(a.destinationId)) dest = keyById.get(a.destinationId);
+        if (a.type === 'BACK') back = true;
+        else if (a.type === 'NODE' && a.navigation === 'CHANGE_TO' && variantNodesById.has(a.destinationId)) {
+          swap = a.destinationId;
+        } else if (a.type === 'NODE' && keyById.has(a.destinationId)) {
+          dest = keyById.get(a.destinationId);
+        }
       }
     }
     if (dest) out.go = dest;
+    if (back) out.back = 1;
+    if (swap) out.swap = swap;
   }
 
   function walk(n, parentLay) {
@@ -291,7 +308,7 @@ for (const [d, s] of darkPairs) {
 function countHotspots(tree) {
   let c = 0;
   const walk = (n) => {
-    if (n.go) c++;
+    if (n.go || n.back || n.swap) c++;
     (n.k || []).forEach(walk);
   };
   walk(tree);
@@ -348,13 +365,47 @@ const links = linkTexts.slice(2).map((txt) => {
   };
 });
 
-// Test notes from page 05
+// Collect interactive CHANGE_TO variants referenced across screens
+const neededVariants = new Set();
+function collectVariantRefs(tree) {
+  if (tree.swap) neededVariants.add(tree.swap);
+  (tree.k || []).forEach(collectVariantRefs);
+}
+screens.forEach((s) => collectVariantRefs(s.tree));
+const variants = {};
+const visitedVariants = new Set();
+while (neededVariants.size) {
+  const next = Array.from(neededVariants).filter((id) => !visitedVariants.has(id));
+  if (!next.length) break;
+  for (const id of next) {
+    visitedVariants.add(id);
+    neededVariants.delete(id);
+    const node = variantNodesById.get(id);
+    if (node) {
+      const vTree = serializeTree(node, false);
+      variants[id] = vTree;
+      collectVariantRefs(vTree);
+    }
+  }
+}
+
+// Test notes & 7-section QA report from page 05
 const notesRoot = page('05 — Test Notes').children[0];
+const qaSections = notesRoot.children
+  .filter((c) => c.type === 'FRAME')
+  .map((card) => {
+    const texts = card.children.filter((t) => t.type === 'TEXT').map((t) => t.characters);
+    return {
+      title: texts[0] || card.name,
+      items: texts.slice(1).map((t) => t.replace(/^•\s*/, '')),
+    };
+  });
 const noteTexts = notesRoot.findAll((n) => n.type === 'TEXT').map((n) => n.characters);
-const notes = noteTexts.slice(1).map((t) => t.replace(/^•\s*/, ''));
+const notes = qaSections.length
+  ? qaSections.flatMap((sec) => sec.items)
+  : noteTexts.slice(1).map((t) => t.replace(/^•\s*/, ''));
 
 // Components from page 02
-const compPage = page('02 — Components');
 const components = compPage.children
   .filter((n) => n.type === 'COMPONENT' || n.type === 'COMPONENT_SET')
   .map((n) => ({
@@ -364,7 +415,7 @@ const components = compPage.children
   }));
 
 const requiredComponents = [
-  { name: 'Button / Primary', label: 'Primary button', desc: 'Full-width 52px CTA with text property; used for Continue, View at Atelier Veda, Save and Submit report.' },
+  { name: 'Button / Primary', label: 'Primary button', desc: 'Full-width 52px CTA with text property; used for Continue, View at Atelier Veda, Save and Publish.' },
   { name: 'Button / Secondary', label: 'Secondary button', desc: 'Outlined 44px action with text property; used for Follow, Cancel, Back to listing and Save product.' },
   { name: 'Card / Social Post', label: 'Social post card', desc: 'Single-column feed post: header, photo area, actions, caption and optional shopping tag + disclosure.' },
   { name: 'Card / Product', label: 'Product card', desc: 'Two-column product tile with photo, title, verified partner, price and affiliate disclosure.' },
@@ -372,11 +423,11 @@ const requiredComponents = [
   { name: 'Header / Business Profile', label: 'Business profile header', desc: 'Banner, monogram, business name, demo verification badge and description.' },
   { name: 'Card / Category', label: 'Category card', desc: 'Gradient tile with title + count properties for the Explore 3-column grid.' },
   { name: 'Input / Search Bar', label: 'Search bar', desc: 'Search field with placeholder property, search icon and filter button.' },
-  { name: 'Nav / Bottom 5-Tab', label: 'Bottom navigation', desc: 'Home, Reels (disabled, “Coming Soon”), Create, Explore, Profile — Home / Explore variants wired.' },
+  { name: 'Nav / Bottom 5-Tab', label: 'Bottom navigation', desc: 'Home, Reels (disabled, “Coming Soon”), Create, Explore, Profile — transparent hotspots wired across screens.' },
   { name: 'Badge / Affiliate Disclosure', label: 'Affiliate disclosure label', desc: 'Compact “Affiliate link” and full “KURIVA may earn a commission” variants.' },
   { name: 'Badge / Verified Partner', label: 'Partner verification indicator', desc: '“Demo partner (prototype)” pill — never implies real-world verification.' },
-  { name: 'Sheet / Save Collection', label: 'Save collection sheet', desc: 'Bottom sheet for saving a product into existing or new collections.' },
-  { name: 'Menu / Report Listing', label: 'Report menu', desc: 'Report listing reasons menu (expanded in prototype on Screen 10).' },
+  { name: 'Sheet / Save Collection', label: 'Save collection sheet', desc: 'Bottom sheet with interactive Row / Save Collection toggles (Fashion Inspiration, Travel Wishlist, Tech Discoveries).' },
+  { name: 'Menu / Report Listing', label: 'Report menu', desc: 'Report reasons menu expanded on Screen 13 — Report (6 options + interactive simulated submission).' },
 ];
 
 const typography = [
@@ -418,7 +469,7 @@ const siteData = {
     brand: DATA.BRAND.name,
     tagline: DATA.BRAND.tagline,
     intro: DATA.BRAND.intro,
-    version: 'Prototype 1 · v1.1',
+    version: 'Prototype 1 · Screens 01–13',
     generatedAt: new Date().toISOString(),
     logos: {
       fullWhite: DATA.buildLogoSvg('full', '#F8F8FC', '#FF6B4A', 200),
@@ -429,6 +480,7 @@ const siteData = {
   },
   counts,
   screens,
+  variants,
   officialSwatches,
   palette,
   spacing,
@@ -436,6 +488,7 @@ const siteData = {
   requiredComponents,
   components,
   links,
+  qaSections,
   notes,
 };
 

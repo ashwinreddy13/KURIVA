@@ -74,7 +74,7 @@ export function createMock({ singleMode = false } = {}) {
       this.layoutSizingHorizontal = null;
       this.layoutSizingVertical = null;
       this.constraints = null;
-      this._reactions = undefined;
+      this._reactions = [];
       this._variableModeOverrides = undefined;
       this._defs = {};
       this._propValues = {};
@@ -153,6 +153,11 @@ export function createMock({ singleMode = false } = {}) {
       return this.findAll(predicate)[0] ?? null;
     }
 
+    findAllWithCriteria(criteria = {}) {
+      const types = Array.isArray(criteria.types) ? new Set(criteria.types) : null;
+      return this.findAll((n) => (!types || types.has(n.type)));
+    }
+
     clone() {
       return cloneNode(this);
     }
@@ -196,7 +201,11 @@ export function createMock({ singleMode = false } = {}) {
       inst.id = makeId('INSTANCE');
       inst.name = this.name;
       inst.parent = null;
-      inst._reactions = undefined;
+      inst._componentId = this.id;
+      const changeTo = (this._reactions || []).filter((r) =>
+        (r.actions || []).some((a) => a.navigation === 'CHANGE_TO')
+      );
+      inst._reactions = changeTo.length ? JSON.parse(JSON.stringify(changeTo)) : [];
       return inst;
     }
   }

@@ -51,8 +51,21 @@
     s07: 'Leaving KURIVA',
     s08: 'Partner Page',
     s09: 'Save Sheet',
-    s10: 'Report Listing',
-    s11: 'Report Received',
+    s10: 'Profile',
+    s11: 'Create',
+    s12: 'Create Discovery',
+    s13: 'Report',
+  };
+  var BACK_FALLBACK = {
+    s03: 's02',
+    s05: 's04',
+    s06: 's05',
+    s07: 's06',
+    s08: 's07',
+    s09: 's06',
+    s11: 's02',
+    s12: 's11',
+    s13: 's06',
   };
   function shortLabel(sc) {
     if (!sc) return '';
@@ -176,13 +189,28 @@
     if (node.o !== undefined && node.o !== 1) el.style.opacity = String(node.o);
   }
 
-  function markHotspot(el, node, interactive, screen) {
-    if (!interactive || !node.go || !byKey[node.go]) return;
-    el.classList.add('hotspot');
-    el.setAttribute('data-go', node.go);
-    el.setAttribute('role', 'button');
-    el.setAttribute('tabindex', '0');
-    el.setAttribute('aria-label', labelFor(node, screen) + ' → ' + byKey[node.go].name);
+  function markHotspot(el, node, interactive, screen, parentLay) {
+    if (!interactive) return;
+    if (node.go && byKey[node.go]) {
+      el.classList.add('hotspot');
+      el.setAttribute('data-go', node.go);
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-label', labelFor(node, screen) + ' → ' + byKey[node.go].name);
+    } else if (node.back) {
+      el.classList.add('hotspot');
+      el.setAttribute('data-back', '1');
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-label', labelFor(node, screen) + ' → Back');
+    } else if (node.swap && DATA.variants && DATA.variants[node.swap]) {
+      el.classList.add('hotspot');
+      el.setAttribute('data-swap', node.swap);
+      el._parentLay = parentLay;
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-label', labelFor(node, screen) + ' (toggle state)');
+    }
   }
 
   function renderNode(node, parentLay, interactive, screen) {
@@ -202,7 +230,7 @@
       ts.color = node.c || 'inherit';
       if (node.w !== undefined || node.fh) el.classList.add('is-wrap');
       boxStyles(el, node, parentLay);
-      markHotspot(el, node, interactive, screen);
+      markHotspot(el, node, interactive, screen, parentLay);
       return el;
     }
 
@@ -212,7 +240,7 @@
       el.className = 'n n-svg';
       el.innerHTML = node.svg;
       boxStyles(el, node, parentLay);
-      markHotspot(el, node, interactive, screen);
+      markHotspot(el, node, interactive, screen, parentLay);
       return el;
     }
 
@@ -222,7 +250,7 @@
       el.className = 'n ' + (node.t === 'E' ? 'n-ellipse' : 'n-shape');
       boxStyles(el, node, parentLay);
       applyPaint(el, node);
-      markHotspot(el, node, interactive, screen);
+      markHotspot(el, node, interactive, screen, parentLay);
       return el;
     }
 
@@ -250,7 +278,7 @@
       st.overflow = 'visible';
     }
 
-    markHotspot(el, node, interactive, screen);
+    markHotspot(el, node, interactive, screen, parentLay);
 
     var childLay = node.l || null;
     if (node.k && node.k.length) {
@@ -327,8 +355,11 @@
     $('#brand-logo').innerHTML = logos.fullWhite;
     $('#footer-logo').innerHTML = logos.fullWhite;
 
+    var screenSub = DATA.counts.dark
+      ? DATA.counts.light + ' light · ' + DATA.counts.dark + ' dark'
+      : DATA.counts.light + ' light · 390 × 844';
     var stats = [
-      [DATA.counts.screens, 'Screens', DATA.counts.light + ' light · ' + DATA.counts.dark + ' dark'],
+      [DATA.counts.screens, 'Screens', screenSub],
       [DATA.counts.requiredComponents, 'Components', 'reusable · 13 required'],
       [DATA.counts.tokens, 'Colour tokens', 'Light + Dark variables'],
       [DATA.counts.hotspots, 'Hotspots', DATA.counts.links + '-row link matrix'],
@@ -343,16 +374,17 @@
       'KURIVA — Prototype 1',
       'Discovery & Affiliate Links',
       '390 × 844 mobile',
+      '40 sample posts · 5 categories',
+      '20 sample products · 6 demo partners',
       '13 reusable components',
       DATA.counts.tokens + ' semantic colour tokens',
-      'Light + Dark themes',
       'Inter typography',
       '8px spacing system',
       'Disclosure before every external link',
-      'Demo partner label — never implies real verification',
+      'Demo partner (prototype)',
       'Leaving KURIVA interstitial',
       'Save collections',
-      'Report listing flow · KRV-4821',
+      'Create Discovery & Report (Screen 13)',
       'Official KURIVA vector logo',
     ];
     var group =
@@ -424,6 +456,8 @@
     var sc = byKey[state.key];
     if (state.hotspotsOn) {
       hint.innerHTML = HINT_ON;
+    } else if (DATA.counts.dark === 0) {
+      hint.innerHTML = 'Light screens 01–13 active (Light & Dark colour tokens are defined in Foundations). ' + HINT_DEFAULT;
     } else if (sc && sc.theme === 'light' && !sc.counterpart) {
       hint.innerHTML =
         'No dark variant for this screen — dark frames D01–D08 cover Home, Explore, Category Feed, Product Details, Leaving KURIVA, Save Sheet and the report flow.';
@@ -434,7 +468,9 @@
 
   function collectHotspots(node, out) {
     out = out || [];
-    if (node.go && byKey[node.go]) out.push(node);
+    if ((node.go && byKey[node.go]) || node.back || (node.swap && DATA.variants && DATA.variants[node.swap])) {
+      out.push(node);
+    }
     var kids = node.k || [];
     for (var i = 0; i < kids.length; i++) collectHotspots(kids[i], out);
     return out;
@@ -481,10 +517,11 @@
     var items = [];
     nodes.forEach(function (n) {
       var label = labelFor(n, sc);
-      var key = label + '→' + n.go;
+      var kind = n.go ? 'go:' + n.go : n.back ? 'back' : 'swap:' + n.swap;
+      var key = label + '→' + kind;
       if (seen[key]) return;
       seen[key] = true;
-      items.push({ label: label, to: n.go });
+      items.push({ label: label, to: n.go, back: !!n.back, swap: n.swap });
     });
 
     $('#proto-hotspot-count').textContent = String(items.length);
@@ -495,6 +532,20 @@
     }
     list.innerHTML = items
       .map(function (it) {
+        if (it.back) {
+          return (
+            '<button type="button" class="hs-item" data-back="1" title="Go back">' +
+            '<span class="hs-label">' + esc(it.label) + '</span>' +
+            '<span class="hs-go">←</span><span class="hs-dest">Previous</span></button>'
+          );
+        }
+        if (it.swap) {
+          return (
+            '<span class="hs-item" title="Interactive component variant on screen">' +
+            '<span class="hs-label">' + esc(it.label) + '</span>' +
+            '<span class="hs-go">⇄</span><span class="hs-dest">Toggle state</span></span>'
+          );
+        }
         var dest = byKey[it.to];
         return (
           '<button type="button" class="hs-item" data-go="' +
@@ -632,19 +683,50 @@
     go(pair.key, { animate: true });
   }
 
+  function swapVariantElement(el) {
+    var swapId = el.getAttribute('data-swap');
+    if (!swapId || !DATA.variants || !DATA.variants[swapId]) return;
+    var oldTexts = $$('.n-text', el).map(function (t) {
+      return t.textContent;
+    });
+    var nextEl = renderNode(DATA.variants[swapId], el._parentLay || 'V', true, byKey[state.key]);
+    var newTexts = $$('.n-text', nextEl);
+    if (oldTexts.length && oldTexts.length === newTexts.length) {
+      for (var i = 0; i < newTexts.length; i++) {
+        newTexts[i].textContent = oldTexts[i];
+      }
+    }
+    if (el.classList.contains('fill-cross')) nextEl.classList.add('fill-cross');
+    if (el.classList.contains('fill-main')) nextEl.classList.add('fill-main');
+    if (el.style.width && !nextEl.style.width && !el.classList.contains('fill-cross')) nextEl.style.width = el.style.width;
+    if (el.parentNode) el.parentNode.replaceChild(nextEl, el);
+  }
+
+  function handleProtoTap(t) {
+    if (!t) return;
+    if (t.hasAttribute('data-go')) {
+      go(t.getAttribute('data-go'));
+    } else if (t.hasAttribute('data-back')) {
+      if (state.history.length) back();
+      else if (BACK_FALLBACK[state.key]) go(BACK_FALLBACK[state.key], { push: false });
+    } else if (t.hasAttribute('data-swap')) {
+      swapVariantElement(t);
+    }
+  }
+
   function initPrototype() {
     phoneScreen.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-go]') : null;
+      var t = e.target.closest ? e.target.closest('[data-go], [data-back], [data-swap]') : null;
       if (t && phoneScreen.contains(t)) {
-        go(t.getAttribute('data-go'));
+        handleProtoTap(t);
       }
     });
     phoneScreen.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
-      var t = e.target.closest ? e.target.closest('[data-go]') : null;
+      var t = e.target.closest ? e.target.closest('[data-go], [data-back], [data-swap]') : null;
       if (t) {
         e.preventDefault();
-        go(t.getAttribute('data-go'));
+        handleProtoTap(t);
       }
     });
 
@@ -664,7 +746,11 @@
     $('#proto-hotspot-list').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.hs-item') : null;
       if (!b) return;
-      go(b.getAttribute('data-go'));
+      if (b.hasAttribute('data-go')) go(b.getAttribute('data-go'));
+      else if (b.hasAttribute('data-back')) {
+        if (state.history.length) back();
+        else if (BACK_FALLBACK[state.key]) go(BACK_FALLBACK[state.key], { push: false });
+      }
     });
 
     $$('[data-open]').forEach(function (btn) {
@@ -1064,6 +1150,23 @@
   function buildNotes() {
     var grid = $('#notes-grid');
     if (!grid) return;
+    if (DATA.qaSections && DATA.qaSections.length) {
+      var qaHtml = '';
+      DATA.qaSections.forEach(function (sec) {
+        qaHtml += '<div class="note is-heading">' + esc(sec.title) + '</div>';
+        (sec.items || []).forEach(function (raw) {
+          var text = String(raw).replace(/^•\s*/, '').trim();
+          var idx = text.indexOf(':');
+          var inner =
+            idx > 0 && idx < 64
+              ? '<strong>' + esc(text.slice(0, idx + 1)) + '</strong>' + esc(text.slice(idx + 1))
+              : esc(text);
+          qaHtml += '<div class="note"><div class="note-body">' + inner + '</div></div>';
+        });
+      });
+      grid.innerHTML = qaHtml;
+      return;
+    }
     var notes = (DATA.notes || []).map(function (n) {
       return String(n).replace(/^•\s*/, '').trim();
     });
