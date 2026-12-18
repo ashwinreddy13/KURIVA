@@ -3,8 +3,10 @@ import {
   CATEGORIES_5,
   COLOR_PALETTE,
   FASHION_PRODUCTS,
+  FEATURED_PRODUCT_DETAIL,
   HOME_FEED_POSTS,
   OFFICIAL_COLORS,
+  SAVE_SHEET_COLLECTIONS,
   SPACING_TOKENS,
   buildLogoSvg,
   iconSvg,
@@ -353,7 +355,7 @@ function buildCoverPage(page: PageNode, fonts: FontMap, colors: ColorVarMap) {
   mid.appendChild(makeText(BRAND.tagline, fonts.semiBold, 20, '#FF6B4A', { lineHeight: 28 }));
   mid.appendChild(
     makeText(
-      'Mobile UI System (390 × 844) · Screens 01–05: Onboarding, Instagram-style Home Feed, Post Detail, Explore, and Category Feed (Fashion). Equal representation across Fashion, Travel, Food, Lifestyle, and Technology.',
+      'Mobile UI System (390 × 844) · Screens 01–09: Onboarding, Home Feed, Post Detail, Explore, Category Feed, Product Details, Leaving KURIVA, Mock Partner Page, and Save Sheet.',
       fonts.regular,
       16,
       '#BCB9D8',
@@ -637,7 +639,7 @@ function buildComponentsPage(page: PageNode, fonts: FontMap, colors: ColorVarMap
   verifiedBadge.cornerRadius = 999;
   verifiedBadge.fills = [boundPaint('#E7F6EF', colors['bg/successSoft'])];
   verifiedBadge.appendChild(makeIcon('shieldCheck', '#137A55', 13));
-  verifiedBadge.appendChild(makeText('Verified partner', fonts.semiBold, 11, '#137A55', { colorVar: colors['text/success'] }));
+  verifiedBadge.appendChild(makeText('Demo partner (prototype)', fonts.semiBold, 11, '#137A55', { colorVar: colors['text/success'] }));
 
   const makeDisc = (variantName: string, text: string) => {
     const c = figma.createComponent();
@@ -1515,7 +1517,7 @@ async function buildScreensPage(
   tagL.appendChild(makeIcon('bag', '#3A2FD0', 18));
   const tagCol = autoLayout('VERTICAL', { gap: 2 });
   tagCol.appendChild(makeText('Washed Linen Trench Coat · ₹4,850', fonts.semiBold, 13, '#14122B', { colorVar: colors['text/primary'] }));
-  tagCol.appendChild(makeText('Atelier Veda · Verified partner', fonts.medium, 11, '#137A55', { colorVar: colors['text/success'] }));
+  tagCol.appendChild(makeText('Atelier Veda · Demo partner badge', fonts.medium, 11, '#137A55', { colorVar: colors['text/success'] }));
   tagL.appendChild(tagCol);
   pdTagChip.appendChild(tagL);
   pdTagChip.appendChild(makeIcon('arrowUpRight', '#3A2FD0', 18));
@@ -1732,7 +1734,8 @@ async function buildScreensPage(
   const prodWrap = autoLayout('VERTICAL', { name: 'Verified Business Product Cards', gap: 10, padding: [16, 24, 16, 24] });
   prodWrap.appendChild(makeText('Featured Fashion Finds', fonts.bold, 15, '#14122B', { colorVar: colors['text/primary'] }));
   const prodRow = autoLayout('HORIZONTAL', { gap: 12 });
-  for (const fp of FASHION_PRODUCTS) {
+  let firstFashionProductCard: InstanceNode | undefined;
+  for (const [idx, fp] of FASHION_PRODUCTS.entries()) {
     const pc = lib.productCard.createInstance();
     const props = pc.componentProperties;
     const tKey = Object.keys(props).find((k) => k.startsWith('Title'));
@@ -1744,17 +1747,539 @@ async function buildScreensPage(
     if (prKey) patch[prKey] = fp.price;
     pc.setProperties(patch);
     prodRow.appendChild(pc);
+    if (idx === 0) firstFashionProductCard = pc;
   }
   prodWrap.appendChild(prodRow);
   s05Scroll.appendChild(prodWrap);
   prodWrap.layoutSizingHorizontal = 'FILL';
 
   // Shopping-related Creator Post (same category)
-  s05Scroll.appendChild(buildSocialPostNode(HOME_FEED_POSTS[1], fonts, colors, lib, { largePhotoHeight: 200 }).frame);
+  const s05ShoppingPost = buildSocialPostNode(HOME_FEED_POSTS[1], fonts, colors, lib, { largePhotoHeight: 200 });
+  s05Scroll.appendChild(s05ShoppingPost.frame);
   const s05Nav = attachNav(s05, lib.bottomNavExplore);
 
   // ===========================================================================
-  // Prototype Reactions (Figma Prototype Links)
+  // SCREEN 06 — PRODUCT CARD / DETAILS (390 × 844)
+  // ===========================================================================
+  const s06 = makeScreenFrame('06 — Product Card / Details', 5);
+  const s06Scroll = makeScrollArea(s06, screenH - 88);
+  s06Scroll.appendChild(makeStatusBar(fonts, colors));
+
+  const s06Top = autoLayout('HORIZONTAL', {
+    name: 'Product Header',
+    padding: [8, 16, 12, 16],
+    align: 'SPACE_BETWEEN',
+    counterAlign: 'CENTER',
+    fill: [boundPaint('#FFFFFF', colors['bg/surface'])],
+    stroke: [boundPaint('#E4E3F0', colors['border/subtle'])],
+  });
+  s06Top.strokeTopWeight = 0;
+  s06Top.strokeLeftWeight = 0;
+  s06Top.strokeRightWeight = 0;
+  s06Top.strokeBottomWeight = 1;
+  const s06Back = autoLayout('HORIZONTAL', { gap: 10, counterAlign: 'CENTER' });
+  s06Back.appendChild(makeIcon('arrowLeft', '#14122B', 20));
+  s06Back.appendChild(makeText('Product Details', fonts.bold, 17, '#14122B', { colorVar: colors['text/primary'] }));
+  s06Top.appendChild(s06Back);
+
+  const s06TopActions = autoLayout('HORIZONTAL', { gap: 12, counterAlign: 'CENTER' });
+  const s06ReportIconBtn = autoLayout('HORIZONTAL', {
+    name: 'Report Listing Icon',
+    padding: 6,
+    radius: 999,
+    fill: [boundPaint('#FFF0EC', colors['bg/coralSoft'])],
+  });
+  s06ReportIconBtn.appendChild(makeIcon('flag', '#D84727', 16));
+  s06TopActions.appendChild(s06ReportIconBtn);
+
+  const s06TopSaveBtn = autoLayout('HORIZONTAL', {
+    name: 'Save Product Icon',
+    padding: 6,
+    radius: 999,
+    fill: [boundPaint('#ECEAFF', colors['bg/indigoSoft'])],
+  });
+  s06TopSaveBtn.appendChild(makeIcon('bookmark', '#3A2FD0', 16));
+  s06TopActions.appendChild(s06TopSaveBtn);
+  s06Top.appendChild(s06TopActions);
+  s06Scroll.appendChild(s06Top);
+  s06Top.layoutSizingHorizontal = 'FILL';
+
+  // Product Image
+  const prod = FEATURED_PRODUCT_DETAIL;
+  const s06Media = autoLayout('VERTICAL', {
+    name: 'Product Image',
+    padding: 16,
+    align: 'SPACE_BETWEEN',
+    fill: [gradPaint(prod.gradFrom, prod.gradTo)],
+  });
+  s06Media.resize(390, 240);
+  s06Media.primaryAxisSizingMode = 'FIXED';
+  s06Media.counterAxisSizingMode = 'FIXED';
+  const s06CatPill = autoLayout('HORIZONTAL', {
+    padding: [4, 10, 4, 10],
+    radius: 999,
+    fill: [solid('#14122B', 0.45)],
+  });
+  s06CatPill.appendChild(makeText(`${prod.category} · External Partner Listing`, fonts.semiBold, 11, '#F8F8FC'));
+  s06Media.appendChild(s06CatPill);
+  s06Media.appendChild(makeText('Product Image · Washed Linen Trench Coat', fonts.semiBold, 13, '#F8F8FC', { wrapWidth: 358 }));
+  s06Scroll.appendChild(s06Media);
+  s06Media.layoutSizingHorizontal = 'FILL';
+
+  const s06Body = autoLayout('VERTICAL', {
+    name: 'Product Details Body',
+    gap: 12,
+    padding: [16, 20, 24, 20],
+    fill: [boundPaint('#FFFFFF', colors['bg/surface'])],
+  });
+
+  // Name & Price
+  s06Body.appendChild(makeText(prod.title, fonts.bold, 22, '#14122B', { colorVar: colors['text/primary'], lineHeight: 28, wrapWidth: 350 }));
+  const priceRow = autoLayout('HORIZONTAL', { gap: 10, counterAlign: 'CENTER' });
+  priceRow.appendChild(makeText(prod.price, fonts.bold, 20, '#3A2FD0', { colorVar: colors['text/indigo'] }));
+  priceRow.appendChild(makeText('Sample INR price · Purchased on partner site', fonts.medium, 11, '#7E7B99', { colorVar: colors['text/tertiary'] }));
+  s06Body.appendChild(priceRow);
+
+  // Fictional Partner Card with Demo Verification Tick (explicitly prototype-only)
+  const partnerBox = autoLayout('HORIZONTAL', {
+    name: 'Partner Card',
+    padding: 12,
+    radius: 12,
+    align: 'SPACE_BETWEEN',
+    counterAlign: 'CENTER',
+    fill: [boundPaint('#F8F8FC', colors['bg/canvas'])],
+    stroke: [boundPaint('#E4E3F0', colors['border/subtle'])],
+  });
+  const pLeft = autoLayout('HORIZONTAL', { gap: 10, counterAlign: 'CENTER' });
+  const pMonogram = autoLayout('HORIZONTAL', {
+    align: 'CENTER',
+    counterAlign: 'CENTER',
+    radius: 10,
+    fill: [solid('#14122B')],
+  });
+  pMonogram.resize(36, 36);
+  pMonogram.primaryAxisSizingMode = 'FIXED';
+  pMonogram.counterAxisSizingMode = 'FIXED';
+  pMonogram.appendChild(makeText(prod.partnerMonogram, fonts.bold, 13, '#F8F8FC'));
+  pLeft.appendChild(pMonogram);
+  const pMeta = autoLayout('VERTICAL', { gap: 2 });
+  const pNameLine = autoLayout('HORIZONTAL', { gap: 6, counterAlign: 'CENTER' });
+  pNameLine.appendChild(makeText(prod.partnerName, fonts.bold, 14, '#14122B', { colorVar: colors['text/primary'] }));
+  pNameLine.appendChild(makeIcon('shieldCheck', '#137A55', 14));
+  pMeta.appendChild(pNameLine);
+  pMeta.appendChild(makeText(`${prod.demoVerificationLabel} · ${prod.partnerDomain}`, fonts.medium, 11, '#137A55', { colorVar: colors['text/success'] }));
+  pLeft.appendChild(pMeta);
+  partnerBox.appendChild(pLeft);
+  s06Body.appendChild(partnerBox);
+  partnerBox.layoutSizingHorizontal = 'FILL';
+
+  // Description
+  s06Body.appendChild(
+    makeText(prod.description, fonts.regular, 13, '#52506E', {
+      colorVar: colors['text/secondary'],
+      lineHeight: 19,
+      wrapWidth: 350,
+    })
+  );
+
+  // Affiliate Link Disclosure BEFORE External Action (Trust Requirement)
+  const s06DiscBox = autoLayout('HORIZONTAL', {
+    name: 'Affiliate Disclosure Notice',
+    gap: 8,
+    padding: 12,
+    radius: 12,
+    counterAlign: 'MIN',
+    fill: [boundPaint('#FFF0EC', colors['bg/coralSoft'])],
+    stroke: [solid('#FFC7B7')],
+  });
+  s06DiscBox.appendChild(makeIcon('info', '#D84727', 16));
+  s06DiscBox.appendChild(
+    makeText(prod.affiliateDisclosure, fonts.semiBold, 11, '#D84727', {
+      colorVar: colors['text/coral'],
+      lineHeight: 16,
+      wrapWidth: 300,
+    })
+  );
+  s06Body.appendChild(s06DiscBox);
+  s06DiscBox.layoutSizingHorizontal = 'FILL';
+
+  // Primary External Action ("View at Atelier Veda")
+  const viewAtPartnerBtn = lib.primaryBtn.createInstance();
+  const vKey = Object.keys(viewAtPartnerBtn.componentProperties).find((k) => k.startsWith('Label'));
+  if (vKey) viewAtPartnerBtn.setProperties({ [vKey]: `View at ${prod.partnerName}` });
+  s06Body.appendChild(viewAtPartnerBtn);
+  viewAtPartnerBtn.layoutSizingHorizontal = 'FILL';
+
+  // Save Product + Accessible Report Actions
+  const s06SecRow = autoLayout('HORIZONTAL', { name: 'Secondary Actions', gap: 10 });
+  const saveProductBtn = lib.secondaryBtn.createInstance();
+  const spKey = Object.keys(saveProductBtn.componentProperties).find((k) => k.startsWith('Label'));
+  if (spKey) saveProductBtn.setProperties({ [spKey]: 'Save product' });
+  s06SecRow.appendChild(saveProductBtn);
+  saveProductBtn.layoutSizingHorizontal = 'FILL';
+
+  const reportTextBtn = autoLayout('HORIZONTAL', {
+    name: 'Report Listing Button',
+    gap: 6,
+    padding: [10, 14, 10, 14],
+    radius: 12,
+    align: 'CENTER',
+    counterAlign: 'CENTER',
+    fill: [boundPaint('#F8F8FC', colors['bg/canvas'])],
+    stroke: [boundPaint('#E4E3F0', colors['border/subtle'])],
+  });
+  reportTextBtn.resize(132, 44);
+  reportTextBtn.primaryAxisSizingMode = 'FIXED';
+  reportTextBtn.counterAxisSizingMode = 'FIXED';
+  reportTextBtn.appendChild(makeIcon('flag', '#D84727', 15));
+  reportTextBtn.appendChild(makeText('Report listing', fonts.semiBold, 12, '#D84727', { colorVar: colors['text/coral'] }));
+  s06SecRow.appendChild(reportTextBtn);
+  s06Body.appendChild(s06SecRow);
+  s06SecRow.layoutSizingHorizontal = 'FILL';
+
+  s06Scroll.appendChild(s06Body);
+  s06Body.layoutSizingHorizontal = 'FILL';
+  const s06Nav = attachNav(s06, lib.bottomNavDefault);
+
+  // ===========================================================================
+  // SCREEN 07 — LEAVING KURIVA (390 × 844)
+  // ===========================================================================
+  const s07 = makeScreenFrame('07 — Leaving KURIVA', 6, '#14122B', colors['brand/navy']);
+  const s07Bg = autoLayout('VERTICAL', {
+    name: 'Dimmed Backdrop',
+    padding: 24,
+    align: 'CENTER',
+    counterAlign: 'CENTER',
+    fill: [solid('#14122B', 0.92)],
+  });
+  s07Bg.resize(screenW, screenH);
+  s07Bg.primaryAxisSizingMode = 'FIXED';
+  s07Bg.counterAxisSizingMode = 'FIXED';
+  s07.appendChild(s07Bg);
+
+  const s07Modal = autoLayout('VERTICAL', {
+    name: 'Leaving Confirmation Modal',
+    gap: 16,
+    padding: 24,
+    radius: 24,
+    fill: [boundPaint('#FFFFFF', colors['bg/surface'])],
+    stroke: [boundPaint('#E4E3F0', colors['border/subtle'])],
+  });
+  s07Modal.resize(342, 100);
+  s07Modal.counterAxisSizingMode = 'FIXED';
+
+  const s07Badge = autoLayout('HORIZONTAL', {
+    gap: 6,
+    padding: [6, 12, 6, 12],
+    radius: 999,
+    counterAlign: 'CENTER',
+    fill: [boundPaint('#FFF0EC', colors['bg/coralSoft'])],
+  });
+  s07Badge.appendChild(makeIcon('arrowUpRight', '#D84727', 14));
+  s07Badge.appendChild(makeText('Leaving KURIVA', fonts.semiBold, 12, '#D84727', { colorVar: colors['text/coral'] }));
+  s07Modal.appendChild(s07Badge);
+
+  s07Modal.appendChild(
+    makeText(`You're going to ${prod.partnerName}'s website.`, fonts.bold, 20, '#14122B', {
+      colorVar: colors['text/primary'],
+      lineHeight: 26,
+      wrapWidth: 294,
+    })
+  );
+  s07Modal.appendChild(
+    makeText(
+      "Your purchase will be completed on the partner's website. KURIVA may earn a commission from qualifying purchases.",
+      fonts.regular,
+      14,
+      '#52506E',
+      { colorVar: colors['text/secondary'], lineHeight: 20, wrapWidth: 294 }
+    )
+  );
+
+  // Explicit Destination Card
+  const destCard = autoLayout('VERTICAL', {
+    name: 'External Destination',
+    gap: 4,
+    padding: 12,
+    radius: 12,
+    fill: [boundPaint('#F8F8FC', colors['bg/canvas'])],
+    stroke: [boundPaint('#E4E3F0', colors['border/subtle'])],
+  });
+  destCard.appendChild(makeText('Destination partner website', fonts.semiBold, 11, '#7E7B99', { colorVar: colors['text/tertiary'] }));
+  destCard.appendChild(makeText(prod.destinationUrl, fonts.semiBold, 12, '#3A2FD0', { colorVar: colors['text/indigo'], wrapWidth: 270 }));
+  destCard.appendChild(makeText(`${prod.partnerName} · ${prod.demoVerificationLabel}`, fonts.medium, 11, '#137A55', { colorVar: colors['text/success'] }));
+  s07Modal.appendChild(destCard);
+  destCard.layoutSizingHorizontal = 'FILL';
+
+  const s07ContinueBtn = lib.primaryBtn.createInstance();
+  const c7Key = Object.keys(s07ContinueBtn.componentProperties).find((k) => k.startsWith('Label'));
+  if (c7Key) s07ContinueBtn.setProperties({ [c7Key]: 'Continue' });
+  s07Modal.appendChild(s07ContinueBtn);
+  s07ContinueBtn.layoutSizingHorizontal = 'FILL';
+
+  const s07CancelBtn = lib.secondaryBtn.createInstance();
+  const x7Key = Object.keys(s07CancelBtn.componentProperties).find((k) => k.startsWith('Label'));
+  if (x7Key) s07CancelBtn.setProperties({ [x7Key]: 'Cancel' });
+  s07Modal.appendChild(s07CancelBtn);
+  s07CancelBtn.layoutSizingHorizontal = 'FILL';
+
+  s07Bg.appendChild(s07Modal);
+
+  // ===========================================================================
+  // SCREEN 08 — MOCK PARTNER PAGE (390 × 844)
+  // ===========================================================================
+  const s08 = makeScreenFrame('08 — Mock Partner Page', 7, '#FFFFFF', colors['bg/surface']);
+  const s08Col = autoLayout('VERTICAL', { name: 'Mock Partner Site', gap: 0 });
+  s08Col.resize(screenW, screenH);
+  s08Col.primaryAxisSizingMode = 'FIXED';
+  s08Col.counterAxisSizingMode = 'FIXED';
+  s08.appendChild(s08Col);
+
+  s08Col.appendChild(makeStatusBar(fonts, colors));
+
+  // Unmistakable MOCK PARTNER SITE Banner
+  const mockBanner = autoLayout('HORIZONTAL', {
+    name: 'MOCK PARTNER SITE Banner',
+    padding: [10, 16, 10, 16],
+    align: 'SPACE_BETWEEN',
+    counterAlign: 'CENTER',
+    fill: [solid('#14122B')],
+  });
+  const mbLeft = autoLayout('VERTICAL', { gap: 2 });
+  mbLeft.appendChild(makeText('MOCK PARTNER SITE', fonts.bold, 11, '#FF6B4A'));
+  mbLeft.appendChild(makeText('Fictional external store · Demo only (no real checkout)', fonts.regular, 10, '#F8F8FC'));
+  mockBanner.appendChild(mbLeft);
+
+  const backToKurivaPill = autoLayout('HORIZONTAL', {
+    name: 'Back to KURIVA',
+    padding: [6, 10, 6, 10],
+    radius: 999,
+    fill: [solid('#3A2FD0')],
+  });
+  backToKurivaPill.appendChild(makeText('← KURIVA', fonts.semiBold, 11, '#FFFFFF'));
+  mockBanner.appendChild(backToKurivaPill);
+  s08Col.appendChild(mockBanner);
+  mockBanner.layoutSizingHorizontal = 'FILL';
+
+  // Fictional Retailer Header & Logo
+  const retailerHdr = autoLayout('HORIZONTAL', {
+    name: 'Fictional Retailer Header',
+    padding: [12, 20, 12, 20],
+    align: 'SPACE_BETWEEN',
+    counterAlign: 'CENTER',
+    fill: [solid('#F8F8FC')],
+    stroke: [solid('#E4E3F0')],
+  });
+  retailerHdr.strokeTopWeight = 0;
+  retailerHdr.strokeLeftWeight = 0;
+  retailerHdr.strokeRightWeight = 0;
+  retailerHdr.strokeBottomWeight = 1;
+  const rLogoRow = autoLayout('HORIZONTAL', { gap: 10, counterAlign: 'CENTER' });
+  const rLogoMark = autoLayout('HORIZONTAL', {
+    align: 'CENTER',
+    counterAlign: 'CENTER',
+    radius: 8,
+    fill: [solid('#14122B')],
+  });
+  rLogoMark.resize(32, 32);
+  rLogoMark.primaryAxisSizingMode = 'FIXED';
+  rLogoMark.counterAxisSizingMode = 'FIXED';
+  rLogoMark.appendChild(makeText('AV', fonts.bold, 12, '#FF6B4A'));
+  rLogoRow.appendChild(rLogoMark);
+  const rText = autoLayout('VERTICAL', { gap: 1 });
+  rText.appendChild(makeText('ATELIER VEDA', fonts.bold, 14, '#14122B'));
+  rText.appendChild(makeText('atelierveda.example (Fictional Storefront)', fonts.regular, 10, '#7E7B99'));
+  rLogoRow.appendChild(rText);
+  retailerHdr.appendChild(rLogoRow);
+  retailerHdr.appendChild(makeIcon('bag', '#14122B', 18));
+  s08Col.appendChild(retailerHdr);
+  retailerHdr.layoutSizingHorizontal = 'FILL';
+
+  // Mock Partner Product Content
+  const mockBody = autoLayout('VERTICAL', { gap: 14, padding: 20 });
+  const mockPhoto = autoLayout('VERTICAL', {
+    name: 'Mock Partner Product Photo',
+    padding: 16,
+    align: 'SPACE_BETWEEN',
+    radius: 16,
+    fill: [gradPaint(prod.gradFrom, prod.gradTo)],
+  });
+  mockPhoto.resize(350, 224);
+  mockPhoto.primaryAxisSizingMode = 'FIXED';
+  mockPhoto.counterAxisSizingMode = 'FIXED';
+  const mockBadge = autoLayout('HORIZONTAL', { padding: [4, 10, 4, 10], radius: 999, fill: [solid('#14122B', 0.5)] });
+  mockBadge.appendChild(makeText('Demo Product Photo · Fictional Retailer', fonts.semiBold, 10, '#FFFFFF'));
+  mockPhoto.appendChild(mockBadge);
+  mockPhoto.appendChild(makeText('Washed Linen Trench Coat — Atelier Veda', fonts.semiBold, 13, '#FFFFFF', { wrapWidth: 318 }));
+  mockBody.appendChild(mockPhoto);
+  mockPhoto.layoutSizingHorizontal = 'FILL';
+
+  mockBody.appendChild(makeText(prod.title, fonts.bold, 20, '#14122B', { wrapWidth: 350 }));
+  mockBody.appendChild(makeText(`${prod.price} · Sample Demo Price`, fonts.bold, 17, '#3A2FD0'));
+  mockBody.appendChild(
+    makeText(
+      'Fictional product listing on Atelier Veda. Tailored washed linen outer layer with corozo buttons and relaxed drop shoulders. No real shopping or payment flow exists in Prototype 1.',
+      fonts.regular,
+      13,
+      '#52506E',
+      { lineHeight: 19, wrapWidth: 350 }
+    )
+  );
+
+  // Non-functional Demo Shopping Button
+  const demoShopBtn = autoLayout('HORIZONTAL', {
+    name: 'Demo Shopping Button',
+    padding: 14,
+    radius: 14,
+    align: 'CENTER',
+    counterAlign: 'CENTER',
+    gap: 8,
+    fill: [solid('#14122B')],
+  });
+  demoShopBtn.resize(350, 52);
+  demoShopBtn.primaryAxisSizingMode = 'FIXED';
+  demoShopBtn.counterAxisSizingMode = 'FIXED';
+  demoShopBtn.appendChild(makeIcon('bag', '#FFFFFF', 18));
+  demoShopBtn.appendChild(makeText('Demo Shopping Button (No Checkout)', fonts.semiBold, 14, '#FFFFFF'));
+  mockBody.appendChild(demoShopBtn);
+  demoShopBtn.layoutSizingHorizontal = 'FILL';
+
+  mockBody.appendChild(
+    makeText('Prototype simulation only — external website handoff confirmed. No cart, checkout, or payment is implemented.', fonts.medium, 11, '#7E7B99', {
+      align: 'CENTER',
+      wrapWidth: 350,
+    })
+  );
+
+  s08Col.appendChild(mockBody);
+  mockBody.layoutSizingHorizontal = 'FILL';
+
+  // ===========================================================================
+  // SCREEN 09 — SAVE SHEET (390 × 844 Bottom Sheet Overlay)
+  // ===========================================================================
+  const s09 = makeScreenFrame('09 — Save Sheet', 8, '#14122B', colors['brand/navy']);
+  const s09Wrap = autoLayout('VERTICAL', {
+    name: 'Save Sheet Backdrop',
+    align: 'MAX',
+    fill: [solid('#14122B', 0.72)],
+  });
+  s09Wrap.resize(screenW, screenH);
+  s09Wrap.primaryAxisSizingMode = 'FIXED';
+  s09Wrap.counterAxisSizingMode = 'FIXED';
+  s09.appendChild(s09Wrap);
+
+  const s09TopContext = autoLayout('VERTICAL', { padding: [48, 24, 16, 24], gap: 4 });
+  s09TopContext.appendChild(makeText('Dimmed Product Details behind sheet', fonts.medium, 12, '#BCB9D8'));
+  s09Wrap.appendChild(s09TopContext);
+  s09TopContext.layoutSizingHorizontal = 'FILL';
+  s09TopContext.layoutSizingVertical = 'FILL';
+
+  const s09Sheet = autoLayout('VERTICAL', {
+    name: 'Save Bottom Sheet',
+    gap: 14,
+    padding: [12, 24, 28, 24],
+    fill: [boundPaint('#FFFFFF', colors['bg/surface'])],
+  });
+  s09Sheet.resize(screenW, 100);
+  s09Sheet.counterAxisSizingMode = 'FIXED';
+  s09Sheet.topLeftRadius = 24;
+  s09Sheet.topRightRadius = 24;
+
+  const handleRow = autoLayout('HORIZONTAL', { align: 'CENTER' });
+  const handle = figma.createRectangle();
+  handle.resize(40, 4);
+  handle.cornerRadius = 999;
+  handle.fills = [solid('#CECCE0')];
+  handleRow.appendChild(handle);
+  s09Sheet.appendChild(handleRow);
+  handleRow.layoutSizingHorizontal = 'FILL';
+
+  const sheetHdr = autoLayout('HORIZONTAL', { align: 'SPACE_BETWEEN', counterAlign: 'CENTER' });
+  sheetHdr.appendChild(makeText('Save to existing collection', fonts.bold, 18, '#14122B', { colorVar: colors['text/primary'] }));
+  const s09CloseBtn = autoLayout('HORIZONTAL', { padding: 6, radius: 999, fill: [boundPaint('#EFEFF7', colors['bg/muted'])] });
+  s09CloseBtn.appendChild(makeIcon('close', '#14122B', 16));
+  sheetHdr.appendChild(s09CloseBtn);
+  s09Sheet.appendChild(sheetHdr);
+  sheetHdr.layoutSizingHorizontal = 'FILL';
+
+  // Item preview strip
+  const itemStrip = autoLayout('HORIZONTAL', {
+    gap: 10,
+    padding: 10,
+    radius: 12,
+    counterAlign: 'CENTER',
+    fill: [boundPaint('#F8F8FC', colors['bg/canvas'])],
+  });
+  const miniThumb = figma.createRectangle();
+  miniThumb.resize(40, 40);
+  miniThumb.cornerRadius = 8;
+  miniThumb.fills = [gradPaint(prod.gradFrom, prod.gradTo)];
+  itemStrip.appendChild(miniThumb);
+  const stripText = autoLayout('VERTICAL', { gap: 2 });
+  stripText.appendChild(makeText(prod.title, fonts.semiBold, 13, '#14122B', { colorVar: colors['text/primary'] }));
+  stripText.appendChild(makeText(`${prod.price} · ${prod.partnerName}`, fonts.medium, 11, '#52506E', { colorVar: colors['text/secondary'] }));
+  itemStrip.appendChild(stripText);
+  s09Sheet.appendChild(itemStrip);
+  itemStrip.layoutSizingHorizontal = 'FILL';
+
+  // Create a new collection row
+  const createColRow = autoLayout('HORIZONTAL', {
+    name: 'Create New Collection',
+    gap: 10,
+    padding: 12,
+    radius: 12,
+    counterAlign: 'CENTER',
+    fill: [boundPaint('#ECEAFF', colors['bg/indigoSoft'])],
+  });
+  createColRow.appendChild(makeIcon('plus', '#3A2FD0', 18));
+  createColRow.appendChild(makeText('Create a new collection', fonts.semiBold, 14, '#3A2FD0', { colorVar: colors['text/indigo'] }));
+  s09Sheet.appendChild(createColRow);
+  createColRow.layoutSizingHorizontal = 'FILL';
+
+  // Selectable Collections: Fashion Inspiration, Travel Wishlist, Tech Discoveries
+  for (const col of SAVE_SHEET_COLLECTIONS) {
+    const cRow = autoLayout('HORIZONTAL', {
+      name: `Collection / ${col.name}`,
+      padding: 12,
+      radius: 12,
+      align: 'SPACE_BETWEEN',
+      counterAlign: 'CENTER',
+      fill: [boundPaint(col.selected ? '#F8F8FC' : '#FFFFFF', col.selected ? colors['bg/canvas'] : colors['bg/surface'])],
+      stroke: [boundPaint(col.selected ? '#3A2FD0' : '#E4E3F0', col.selected ? colors['primary/default'] : colors['border/subtle'])],
+      strokeWeight: col.selected ? 1.5 : 1,
+    });
+    const cLeft = autoLayout('VERTICAL', { gap: 2 });
+    cLeft.appendChild(makeText(col.name, fonts.semiBold, 14, '#14122B', { colorVar: colors['text/primary'] }));
+    cLeft.appendChild(makeText(`${col.category} · ${col.count}`, fonts.regular, 11, '#7E7B99', { colorVar: colors['text/tertiary'] }));
+    cRow.appendChild(cLeft);
+
+    const checkCircle = autoLayout('HORIZONTAL', {
+      align: 'CENTER',
+      counterAlign: 'CENTER',
+      radius: 999,
+      fill: col.selected ? [solid('#3A2FD0')] : [],
+      stroke: col.selected ? undefined : [solid('#CECCE0')],
+    });
+    checkCircle.resize(24, 24);
+    checkCircle.primaryAxisSizingMode = 'FIXED';
+    checkCircle.counterAxisSizingMode = 'FIXED';
+    if (col.selected) checkCircle.appendChild(makeIcon('check', '#FFFFFF', 14));
+    cRow.appendChild(checkCircle);
+    s09Sheet.appendChild(cRow);
+    cRow.layoutSizingHorizontal = 'FILL';
+  }
+
+  const s09SaveBtn = lib.primaryBtn.createInstance();
+  const s9Key = Object.keys(s09SaveBtn.componentProperties).find((k) => k.startsWith('Label'));
+  if (s9Key) s09SaveBtn.setProperties({ [s9Key]: 'Save to Fashion Inspiration' });
+  s09Sheet.appendChild(s09SaveBtn);
+  s09SaveBtn.layoutSizingHorizontal = 'FILL';
+
+  s09Wrap.appendChild(s09Sheet);
+  s09Sheet.layoutSizingHorizontal = 'FILL';
+
+  // ===========================================================================
+  // Prototype Reactions (Figma Prototype Links across Screens 01–09)
   // ===========================================================================
   const navTo = (destId: string): Reaction[] => [
     {
@@ -1776,18 +2301,33 @@ async function buildScreensPage(
     try {
       await node.setReactionsAsync(navTo(destId));
     } catch {
-      // Fallback transparent hotspot if an instance child rejects reactions
+      // Fallback if node does not accept reactions
     }
   };
 
+  // Flows 01 -> 05
   await safeReact(continueBtn, s02.id);
   await safeReact(homeShoppingPostTarget, s03.id);
   await safeReact(pdBack, s02.id);
   await safeReact(fashionCatCardInst, s05.id);
   await safeReact(cfTitleRow, s04.id);
 
-  // Wire bottom nav Explore & Home tabs on Screens 02–05
-  for (const nav of [s02Nav, s03Nav, s04Nav, s05Nav]) {
+  // Flows 03 / 05 -> 06 -> 07 -> 08 & 06 <-> 09
+  await safeReact(pdTagChip, s06.id);
+  await safeReact(firstFashionProductCard, s06.id);
+  await safeReact(s05ShoppingPost.productChip, s06.id);
+  await safeReact(s06Back, s05.id);
+  await safeReact(viewAtPartnerBtn, s07.id);
+  await safeReact(saveProductBtn, s09.id);
+  await safeReact(s06TopSaveBtn, s09.id);
+  await safeReact(s07ContinueBtn, s08.id);
+  await safeReact(s07CancelBtn, s06.id);
+  await safeReact(backToKurivaPill, s06.id);
+  await safeReact(s09CloseBtn, s06.id);
+  await safeReact(s09SaveBtn, s06.id);
+
+  // Wire bottom nav Explore & Home tabs on Screens 02–06
+  for (const nav of [s02Nav, s03Nav, s04Nav, s05Nav, s06Nav]) {
     const homeTab = nav.findOne((n) => n.name === 'Tab / Home');
     const expTab = nav.findOne((n) => n.name === 'Tab / Explore');
     await safeReact(homeTab, s02.id);
@@ -1798,11 +2338,15 @@ async function buildScreensPage(
     linksSummary: [
       ['01 — Onboarding', 'Continue button', 'Tap', '02 — Home'],
       ['02 — Home', 'Fashion shopping post', 'Tap', '03 — Post Detail'],
-      ['02 — Home / 03 — Post Detail', 'Bottom nav · Explore', 'Tap', '04 — Explore'],
-      ['03 — Post Detail', 'Back arrow', 'Tap', '02 — Home'],
+      ['03 — Post Detail', 'Product tag chip', 'Tap', '06 — Product Card / Details'],
       ['04 — Explore', 'Category card · Fashion', 'Tap', '05 — Category Feed (Fashion)'],
-      ['05 — Category Feed (Fashion)', 'Back arrow', 'Tap', '04 — Explore'],
-      ['04 — Explore / 05 — Category', 'Bottom nav · Home', 'Tap', '02 — Home'],
+      ['05 — Category Feed', 'Product card / Shopping tag', 'Tap', '06 — Product Card / Details'],
+      ['06 — Product Details', 'View at Atelier Veda (after affiliate label)', 'Tap', '07 — Leaving KURIVA'],
+      ['06 — Product Details', 'Save product / Bookmark icon', 'Tap', '09 — Save Sheet'],
+      ['07 — Leaving KURIVA', 'Continue', 'Tap', '08 — Mock Partner Page'],
+      ['07 — Leaving KURIVA', 'Cancel', 'Tap', '06 — Product Card / Details'],
+      ['08 — Mock Partner Page', '← KURIVA', 'Tap', '06 — Product Card / Details'],
+      ['09 — Save Sheet', 'Save / Close', 'Tap', '06 — Product Card / Details'],
     ],
   };
 }
@@ -1824,7 +2368,7 @@ function buildPrototypeLinksPage(
   });
   lf.resize(980, 100);
   lf.counterAxisSizingMode = 'FIXED';
-  lf.appendChild(makeText('04 — Prototype Links (Screens 01–05)', fonts.bold, 24, '#14122B', { colorVar: colors['text/primary'] }));
+  lf.appendChild(makeText('04 — Prototype Links (Screens 01–09)', fonts.bold, 24, '#14122B', { colorVar: colors['text/primary'] }));
   lf.appendChild(
     makeText('All primary flows are wired with Smart Animate (250ms) inside 03 — Screens. Reels tab is intentionally disabled and labelled Coming Soon.', fonts.regular, 13, '#52506E', {
       colorVar: colors['text/secondary'],
@@ -1861,9 +2405,11 @@ function buildTestNotesPage(notesPage: PageNode, fonts: FontMap, colors: ColorVa
   const notes = [
     '• Equal 5-category representation: Fashion, Travel, Food, Lifestyle, Technology appear equally in Onboarding, Home feed, and Explore grid.',
     '• Home feed authenticity: Single-column Instagram-style feed mixes ordinary inspirational posts and selective shopping posts — never a product catalogue or category grid.',
-    '• Affiliate clarity: Product tags and affiliate disclosures ("Affiliate link · KURIVA may earn a commission") appear only on shopping-linked posts.',
-    '• Consistent 5-tab navigation: Home, Reels (disabled + Coming Soon), Create, Explore, Profile across Screens 02–05.',
-    '• Brand palette preserved: #3A2FD0 (Indigo), #FF6B4A (Coral), #14122B (Dark Navy), #F8F8FC (Cool White).',
+    '• Affiliate trust rule 1: Affiliate Link disclosure always appears BEFORE the external "View at Atelier Veda" button on Screen 06.',
+    '• Affiliate trust rule 2: Demo verification badges explicitly state "Demo partner (prototype)" so they never imply real-world verification.',
+    '• Affiliate trust rule 3: Screen 07 (Leaving KURIVA) is always shown before Screen 08 (MOCK PARTNER SITE), with destination URL clearly identified.',
+    '• Report & safety: Accessible Report Listing flag icon & button on Screen 06; Screen 08 clearly marked MOCK PARTNER SITE with no real checkout/payment.',
+    '• Consistent 5-tab navigation: Home, Reels (disabled + Coming Soon), Create, Explore, Profile across Screens 02–06.',
   ];
   for (const n of notes) {
     nf.appendChild(makeText(n, fonts.regular, 14, '#14122B', { colorVar: colors['text/primary'], lineHeight: 20, wrapWidth: 900 }));
@@ -1897,7 +2443,7 @@ async function main() {
 
   await figma.setCurrentPageAsync(pages['03 — Screens']);
   figma.viewport.scrollAndZoomIntoView(pages['03 — Screens'].children);
-  figma.notify('KURIVA Prototype 1 (Foundations, Components & Screens 01–05) created!');
+  figma.notify('KURIVA Prototype 1 (Foundations, Components & Screens 01–09) created!');
   figma.closePlugin();
 }
 

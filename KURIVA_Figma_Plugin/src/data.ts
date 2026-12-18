@@ -321,3 +321,28 @@ export const FASHION_PRODUCTS = [
     saved: false,
   },
 ];
+
+export const FEATURED_PRODUCT_DETAIL = {
+  id: 'linen-trench',
+  title: 'Washed Linen Trench Coat',
+  category: 'Fashion',
+  price: '₹4,850',
+  partnerName: 'Atelier Veda',
+  partnerMonogram: 'AV',
+  partnerDomain: 'atelierveda.example',
+  destinationUrl: 'https://atelierveda.example/washed-linen-trench',
+  demoVerificationLabel: 'Demo verified partner (Prototype only)',
+  description:
+    'Relaxed-fit washed linen coat tailored in small batches for breathable everyday layering. Sold and fulfilled externally by Atelier Veda.',
+  highlights: ['100% Washed Linen', 'Breathable Weave', 'External Partner Listing'],
+  affiliateDisclosure:
+    'Affiliate Link · KURIVA may earn a commission from qualifying purchases. You will buy directly on Atelier Veda’s website.',
+  gradFrom: '#3A2FD0',
+  gradTo: '#6C63FF',
+} as const;
+
+export const SAVE_SHEET_COLLECTIONS = [
+  { id: 'fashion-inspiration', name: 'Fashion Inspiration', count: '14 items', category: 'Fashion', selected: true },
+  { id: 'travel-wishlist', name: 'Travel Wishlist', count: '9 items', category: 'Travel', selected: false },
+  { id: 'tech-discoveries', name: 'Tech Discoveries', count: '6 items', category: 'Technology', selected: false },
+] as const;
