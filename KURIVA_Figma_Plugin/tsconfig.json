@@ -7,7 +7,7 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["@figma/plugin-typings"]
+    "types": ["../KURIVA_Prototype_1_Design/node_modules/@figma/plugin-typings"]
   },
   "include": ["src/**/*.ts"]
 }

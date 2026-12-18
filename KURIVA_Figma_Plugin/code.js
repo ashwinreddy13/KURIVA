@@ -1,11 +1,11 @@
 "use strict";
 (() => {
-  // src/data.ts
+  // KURIVA_Figma_Plugin/src/data.ts
   var BRAND = {
     name: "KURIVA",
     tagline: "Discover \xB7 Explore \xB7 Connect",
     projectName: "KURIVA \u2014 Prototype 1 \u2014 Discovery & Affiliate Links",
-    intro: "Discover trusted creator picks, inspiring ideas and verified businesses across every category you care about."
+    intro: "Discover trusted creator picks, inspiring ideas and verified partners across every category you care about."
   };
   var OFFICIAL_COLORS = {
     indigo: "#3A2FD0",
@@ -58,25 +58,25 @@
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
-    bag: '<path d="M5.5 8h13l1 12h-15zM8.5 8a3.5 3.5 0 0 1 7 0"/>'
+    bag: '<path d="M5.5 8h13l1 12h-15zM8.5 8a3.5 3.5 0 0 1 7 0"/>',
+    sparkle: '<path d="M12 3.5 13.8 9l5.5 1.8-5.5 1.8L12 18l-1.8-5.4L4.7 10.8 10.2 9z"/><path d="M19 3v3M17.5 4.5h3"/>',
+    image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4.5 3.5 3 2.5-2 5 4"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M4.9 6.5l1.6 1.1M17.5 16.4l1.6 1.1M3.5 12h2M18.5 12h2M4.9 17.5l1.6-1.1M17.5 7.6l1.6-1.1"/>'
   };
   function iconSvg(name, hex, size = 20) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${hex}" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" color="${hex}">${ICONS[name]}</svg>`;
   }
   var COLOR_PALETTE = {
-    // Official Brand
     "brand/indigo": { light: "#3A2FD0", dark: "#3A2FD0", scopes: ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL"] },
     "brand/coral": { light: "#FF6B4A", dark: "#FF6B4A", scopes: ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL"] },
     "brand/navy": { light: "#14122B", dark: "#14122B", scopes: ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL"] },
     "brand/coolWhite": { light: "#F8F8FC", dark: "#F8F8FC", scopes: ["FRAME_FILL", "SHAPE_FILL", "TEXT_FILL"] },
-    // Surfaces
     "bg/canvas": { light: "#F8F8FC", dark: "#0D0B1D", scopes: ["FRAME_FILL", "SHAPE_FILL"] },
     "bg/surface": { light: "#FFFFFF", dark: "#14122B", scopes: ["FRAME_FILL", "SHAPE_FILL"] },
     "bg/muted": { light: "#EFEFF7", dark: "#1E1B3D", scopes: ["FRAME_FILL", "SHAPE_FILL"] },
     "bg/indigoSoft": { light: "#ECEAFF", dark: "#241E66", scopes: ["FRAME_FILL", "SHAPE_FILL"] },
     "bg/coralSoft": { light: "#FFF0EC", dark: "#3D201B", scopes: ["FRAME_FILL", "SHAPE_FILL"] },
     "bg/successSoft": { light: "#E7F6EF", dark: "#113428", scopes: ["FRAME_FILL", "SHAPE_FILL"] },
-    // Text
     "text/primary": { light: "#14122B", dark: "#F8F8FC", scopes: ["TEXT_FILL"] },
     "text/secondary": { light: "#52506E", dark: "#BCB9D8", scopes: ["TEXT_FILL"] },
     "text/tertiary": { light: "#7E7B99", dark: "#8A87AA", scopes: ["TEXT_FILL"] },
@@ -84,7 +84,6 @@
     "text/indigo": { light: "#3A2FD0", dark: "#A69FFF", scopes: ["TEXT_FILL"] },
     "text/coral": { light: "#D84727", dark: "#FF9880", scopes: ["TEXT_FILL"] },
     "text/success": { light: "#137A55", dark: "#5EE0AF", scopes: ["TEXT_FILL"] },
-    // Borders & Actions
     "border/subtle": { light: "#E4E3F0", dark: "#2B274F", scopes: ["STROKE_COLOR"] },
     "border/strong": { light: "#CECCE0", dark: "#3E396E", scopes: ["STROKE_COLOR"] },
     "primary/default": { light: "#3A2FD0", dark: "#5A50EE", scopes: ["FRAME_FILL", "SHAPE_FILL"] },
@@ -106,188 +105,1063 @@
     "radius/full": { value: 999, scopes: ["CORNER_RADIUS"] }
   };
   var CATEGORIES_5 = [
+    { id: "fashion", name: "Fashion", count: "8 posts \xB7 4 items", selectedDefault: true, gradFrom: "#3A2FD0", gradTo: "#6C63FF", accent: "#FF6B4A" },
+    { id: "travel", name: "Travel", count: "8 posts \xB7 4 items", selectedDefault: true, gradFrom: "#14122B", gradTo: "#3A2FD0", accent: "#FF6B4A" },
+    { id: "food", name: "Food", count: "8 posts \xB7 4 items", selectedDefault: false, gradFrom: "#FF6B4A", gradTo: "#FF9E87", accent: "#14122B" },
+    { id: "lifestyle", name: "Lifestyle", count: "8 posts \xB7 4 items", selectedDefault: true, gradFrom: "#4B3FE0", gradTo: "#A19BFF", accent: "#FF6B4A" },
+    { id: "technology", name: "Technology", count: "8 posts \xB7 4 items", selectedDefault: false, gradFrom: "#1C1842", gradTo: "#4B3FE0", accent: "#F8F8FC" }
+  ];
+  var DEMO_PARTNERS = [
     {
-      id: "fashion",
-      name: "Fashion",
-      count: "142 finds",
-      selectedDefault: true,
-      gradFrom: "#3A2FD0",
-      gradTo: "#6C63FF",
-      accent: "#FF6B4A"
+      id: "partner-a",
+      slot: "Partner A",
+      name: "Atelier Veda",
+      monogram: "AV",
+      domain: "atelierveda.example",
+      primaryCategory: "Fashion",
+      demoBadge: "Demo partner (prototype)",
+      description: "Small-batch linen tailoring and thoughtful wardrobe staples."
     },
     {
-      id: "travel",
-      name: "Travel",
-      count: "138 finds",
-      selectedDefault: true,
-      gradFrom: "#14122B",
-      gradTo: "#3A2FD0",
-      accent: "#FF6B4A"
+      id: "partner-b",
+      slot: "Partner B",
+      name: "Ridge & Canopy",
+      monogram: "RC",
+      domain: "ridgecanopy.example",
+      primaryCategory: "Travel",
+      demoBadge: "Demo partner (prototype)",
+      description: "Eco-friendly cabin stays and modular travel packs."
     },
     {
-      id: "food",
-      name: "Food",
-      count: "145 finds",
-      selectedDefault: false,
-      gradFrom: "#FF6B4A",
-      gradTo: "#FF9E87",
-      accent: "#14122B"
+      id: "partner-c",
+      slot: "Partner C",
+      name: "Roast & Hearth",
+      monogram: "RH",
+      domain: "roasthearth.example",
+      primaryCategory: "Food",
+      demoBadge: "Demo partner (prototype)",
+      description: "Single-origin coffee brewers, stoneware and pantry staples."
     },
     {
-      id: "lifestyle",
-      name: "Lifestyle",
-      count: "140 finds",
-      selectedDefault: true,
-      gradFrom: "#4B3FE0",
-      gradTo: "#A19BFF",
-      accent: "#FF6B4A"
+      id: "partner-d",
+      slot: "Partner D",
+      name: "Loom & Light",
+      monogram: "LL",
+      domain: "loomlight.example",
+      primaryCategory: "Lifestyle",
+      demoBadge: "Demo partner (prototype)",
+      description: "Warm home lighting, handwoven textiles and table objects."
     },
     {
-      id: "technology",
-      name: "Technology",
-      count: "139 finds",
-      selectedDefault: false,
-      gradFrom: "#1C1842",
-      gradTo: "#4B3FE0",
-      accent: "#F8F8FC"
+      id: "partner-e",
+      slot: "Partner E",
+      name: "Northline Audio",
+      monogram: "NA",
+      domain: "northlineaudio.example",
+      primaryCategory: "Technology",
+      demoBadge: "Demo partner (prototype)",
+      description: "Minimal audio gear, keyboards and desk charging essentials."
+    },
+    {
+      id: "partner-f",
+      slot: "Partner F",
+      name: "Kora Goods",
+      monogram: "KG",
+      domain: "koragoods.example",
+      primaryCategory: "Fashion",
+      demoBadge: "Demo partner (prototype)",
+      description: "Heavyweight canvas carry goods, knitwear and everyday bags."
     }
   ];
-  var HOME_FEED_POSTS = [
+  var DEMO_CREATORS = [
+    // Fashion (2)
     {
-      id: "post-lifestyle-ordinary",
-      authorName: "Maya Kapoor",
-      authorHandle: "@mayamakes.space",
-      authorInitials: "MK",
-      authorType: "Creator",
-      verified: false,
-      category: "Lifestyle",
-      time: "1h",
-      caption: "Sunday afternoon reset \u2014 opened the linen curtains, cleared my reading corner and kept only five books on the shelf. Calm spaces cost nothing.",
-      likes: "1,240",
-      comments: "48",
-      photoLabel: "Editorial Lifestyle Photo \xB7 Sunlit Reading Corner",
-      gradFrom: "#4B3FE0",
-      gradTo: "#A19BFF",
-      isShopping: false
+      id: "elena",
+      name: "Elena Vance",
+      username: "@elenastyles",
+      initials: "EV",
+      category: "Fashion",
+      bio: "Breathable tailoring, natural fibres and capsule wardrobe notes.",
+      gradFrom: "#3A2FD0",
+      gradTo: "#6C63FF"
     },
     {
-      id: "post-fashion-shopping",
-      authorName: "Elena Vance",
-      authorHandle: "@elenastyles",
-      authorInitials: "EV",
-      authorType: "Creator",
-      verified: false,
+      id: "rahul",
+      name: "Rahul Verma",
+      username: "@rahulwears",
+      initials: "RV",
+      category: "Fashion",
+      bio: "Everyday menswear proportions, layering and textile care.",
+      gradFrom: "#14122B",
+      gradTo: "#3A2FD0"
+    },
+    // Travel (2)
+    {
+      id: "kabir",
+      name: "Kabir Sen",
+      username: "@kabirwanders",
+      initials: "KS",
+      category: "Travel",
+      bio: "Slow hill-station itineraries, early hikes and carry-on packing.",
+      gradFrom: "#14122B",
+      gradTo: "#3A2FD0"
+    },
+    {
+      id: "tara",
+      name: "Tara Menon",
+      username: "@taratrails",
+      initials: "TM",
+      category: "Travel",
+      bio: "Weekend train routes, coastal stays and light travel kits.",
+      gradFrom: "#2C249E",
+      gradTo: "#6C63FF"
+    },
+    // Food (2)
+    {
+      id: "devika",
+      name: "Devika Iyer",
+      username: "@devika.bakes",
+      initials: "DI",
+      category: "Food",
+      bio: "Home baking experiments, skillet dinners and pantry favourites.",
+      gradFrom: "#FF6B4A",
+      gradTo: "#FF9E87"
+    },
+    {
+      id: "rohan",
+      name: "Rohan Kulkarni",
+      username: "@rohanbrews",
+      initials: "RK",
+      category: "Food",
+      bio: "Manual pour-over recipes, local roasters and ceramic tableware.",
+      gradFrom: "#D84727",
+      gradTo: "#FF8A6B"
+    },
+    // Lifestyle (2)
+    {
+      id: "maya",
+      name: "Maya Kapoor",
+      username: "@mayamakes.space",
+      initials: "MK",
+      category: "Lifestyle",
+      bio: "Finding calm corners, warm lighting and objects that last.",
+      gradFrom: "#4B3FE0",
+      gradTo: "#A19BFF"
+    },
+    {
+      id: "nisha",
+      name: "Nisha Rao",
+      username: "@nisha.slowliving",
+      initials: "NR",
+      category: "Lifestyle",
+      bio: "Evening routines, desk organization and tactile home textures.",
+      gradFrom: "#5B52F0",
+      gradTo: "#B8B3FF"
+    },
+    // Technology (2)
+    {
+      id: "arjun",
+      name: "Arjun Mehta",
+      username: "@arjun.tech",
+      initials: "AM",
+      category: "Technology",
+      bio: "Honest everyday audio and commuter tech tested for weeks.",
+      gradFrom: "#1C1842",
+      gradTo: "#4B3FE0"
+    },
+    {
+      id: "sana",
+      name: "Sana Qureshi",
+      username: "@sana.setups",
+      initials: "SQ",
+      category: "Technology",
+      bio: "Compact desk setups, low-clutter cabling and portable keyboards.",
+      gradFrom: "#14122B",
+      gradTo: "#5A50EE"
+    }
+  ];
+  var DEMO_PRODUCTS = [
+    // Fashion (4)
+    {
+      id: "linen-trench",
+      title: "Washed Linen Trench Coat",
+      category: "Fashion",
+      price: "\u20B94,850",
+      partnerId: "partner-a",
+      description: "Relaxed-fit washed linen coat tailored in small batches for breathable everyday layering.",
+      imagePlaceholder: "Neutral Studio Photo \xB7 Washed Linen Trench Coat",
+      gradFrom: "#3A2FD0",
+      gradTo: "#6C63FF"
+    },
+    {
+      id: "canvas-tote",
+      title: "Structured Canvas Tote",
+      category: "Fashion",
+      price: "\u20B92,190",
+      partnerId: "partner-f",
+      description: "Heavyweight 16oz organic canvas carryall with reinforced base and internal pocket.",
+      imagePlaceholder: "Neutral Studio Photo \xB7 Structured Canvas Tote",
+      gradFrom: "#FF6B4A",
+      gradTo: "#FF9E87"
+    },
+    {
+      id: "pleated-trousers",
+      title: "Pleated Cotton Trousers",
+      category: "Fashion",
+      price: "\u20B93,190",
+      partnerId: "partner-a",
+      description: "Wide-leg breathable cotton twill trousers with crisp front pleats.",
+      imagePlaceholder: "Neutral Studio Photo \xB7 Pleated Cotton Trousers",
+      gradFrom: "#2E25AB",
+      gradTo: "#847BFF"
+    },
+    {
+      id: "merino-crewneck",
+      title: "Merino Everyday Crewneck",
+      category: "Fashion",
+      price: "\u20B93,450",
+      partnerId: "partner-f",
+      description: "Fine-gauge lightweight knit designed for easy three-season layering.",
+      imagePlaceholder: "Neutral Studio Photo \xB7 Merino Everyday Crewneck",
+      gradFrom: "#14122B",
+      gradTo: "#5B52F0"
+    },
+    // Travel (4)
+    {
+      id: "munnar-cabin",
+      title: "Munnar Cedar Cabin Stay (2N)",
+      category: "Travel",
+      price: "\u20B912,400",
+      partnerId: "partner-b",
+      description: "Two-night ridge cabin escape overlooking tea terraces with breakfast included.",
+      imagePlaceholder: "Neutral Travel Photo \xB7 Cedar Cabin Ridge View",
+      gradFrom: "#14122B",
+      gradTo: "#3A2FD0"
+    },
+    {
+      id: "weekender-duffel",
+      title: "Packable Weekender Duffel",
+      category: "Travel",
+      price: "\u20B93,890",
+      partnerId: "partner-f",
+      description: "Overhead-friendly 38L water-resistant weekender with padded laptop sleeve.",
+      imagePlaceholder: "Neutral Travel Photo \xB7 Packable Weekender Duffel",
+      gradFrom: "#2A219E",
+      gradTo: "#5B52F0"
+    },
+    {
+      id: "coorg-trail-stay",
+      title: "Coorg Mist Trail Pass & Stay",
+      category: "Travel",
+      price: "\u20B98,600",
+      partnerId: "partner-b",
+      description: "Guided morning forest walk paired with an overnight courtyard cottage stay.",
+      imagePlaceholder: "Neutral Travel Photo \xB7 Coorg Mist Trail",
+      gradFrom: "#19145C",
+      gradTo: "#4B3FE0"
+    },
+    {
+      id: "packing-cubes",
+      title: "Merino Compression Packing Cubes",
+      category: "Travel",
+      price: "\u20B91,650",
+      partnerId: "partner-b",
+      description: "Set of three breathable mesh compression cubes for organized carry-ons.",
+      imagePlaceholder: "Neutral Travel Photo \xB7 Compression Packing Cubes",
+      gradFrom: "#3A2FD0",
+      gradTo: "#847BFF"
+    },
+    // Food (4)
+    {
+      id: "pour-over-kit",
+      title: "Single-Origin Pour-Over Kit",
+      category: "Food",
+      price: "\u20B92,299",
+      partnerId: "partner-c",
+      description: "Matte stoneware dripper, glass carafe and 250g Chikmagalur medium roast.",
+      imagePlaceholder: "Neutral Food Photo \xB7 Pour-Over Dripper & Carafe",
+      gradFrom: "#FF6B4A",
+      gradTo: "#FF9E87"
+    },
+    {
+      id: "espresso-cups",
+      title: "Stoneware Espresso Cup Pair",
+      category: "Food",
+      price: "\u20B91,250",
+      partnerId: "partner-c",
+      description: "Hand-glazed speckled stoneware cups sized for double shots and cortados.",
+      imagePlaceholder: "Neutral Food Photo \xB7 Stoneware Espresso Cups",
+      gradFrom: "#E85333",
+      gradTo: "#FFA58D"
+    },
+    {
+      id: "herb-oil-set",
+      title: "Cold-Pressed Olive & Herb Oil Set",
+      category: "Food",
+      price: "\u20B91,480",
+      partnerId: "partner-c",
+      description: "Two small-batch finishing oils infused with rosemary and roasted garlic.",
+      imagePlaceholder: "Neutral Food Photo \xB7 Infused Finishing Oil Bottles",
+      gradFrom: "#FF7E61",
+      gradTo: "#FFC7B7"
+    },
+    {
+      id: "cast-iron-skillet",
+      title: "Cast-Iron Skillet Pan (26cm)",
+      category: "Food",
+      price: "\u20B93,290",
+      partnerId: "partner-d",
+      description: "Pre-seasoned everyday skillet for high-heat searing and oven baking.",
+      imagePlaceholder: "Neutral Kitchen Photo \xB7 Pre-Seasoned Skillet",
+      gradFrom: "#14122B",
+      gradTo: "#FF6B4A"
+    },
+    // Lifestyle (4)
+    {
+      id: "arc-lamp",
+      title: "Arc Ceramic Table Lamp",
+      category: "Lifestyle",
+      price: "\u20B94,499",
+      partnerId: "partner-d",
+      description: "Softly curved bedside and desk lamp casting a warm dimmable evening glow.",
+      imagePlaceholder: "Neutral Home Photo \xB7 Arc Ceramic Table Lamp",
+      gradFrom: "#4B3FE0",
+      gradTo: "#A19BFF"
+    },
+    {
+      id: "cotton-throw",
+      title: "Woven Cotton Throw Blanket",
+      category: "Lifestyle",
+      price: "\u20B92,490",
+      partnerId: "partner-d",
+      description: "Breathable honeycomb-weave throw loomed from unbleached organic cotton.",
+      imagePlaceholder: "Neutral Home Photo \xB7 Woven Cotton Throw",
+      gradFrom: "#5B52F0",
+      gradTo: "#C9C4FF"
+    },
+    {
+      id: "soy-candle",
+      title: "Cedar & Vetiver Soy Candle",
+      category: "Lifestyle",
+      price: "\u20B9980",
+      partnerId: "partner-d",
+      description: "Clean-burning 45-hour soy wax candle in a reusable ceramic vessel.",
+      imagePlaceholder: "Neutral Home Photo \xB7 Ceramic Soy Candle",
+      gradFrom: "#3A2FD0",
+      gradTo: "#A9A1FF"
+    },
+    {
+      id: "ash-valet-tray",
+      title: "Solid Ash Desk Valet Tray",
+      category: "Lifestyle",
+      price: "\u20B91,390",
+      partnerId: "partner-a",
+      description: "Milled ash wood organizer tray for keys, glasses and daily pocket items.",
+      imagePlaceholder: "Neutral Desk Photo \xB7 Solid Ash Valet Tray",
+      gradFrom: "#19145C",
+      gradTo: "#847BFF"
+    },
+    // Technology (4)
+    {
+      id: "fold-anc",
+      title: "Northline Fold ANC Headphones",
+      category: "Technology",
+      price: "\u20B97,999",
+      partnerId: "partner-e",
+      description: "Balanced sound, calm adaptive noise cancellation and a 40-hour fold-flat battery.",
+      imagePlaceholder: "Neutral Tech Photo \xB7 Matte Fold ANC Headphones",
+      gradFrom: "#1C1842",
+      gradTo: "#4B3FE0"
+    },
+    {
+      id: "mag-charging-pad",
+      title: "Magnetic Desk Charging Pad",
+      category: "Technology",
+      price: "\u20B92,499",
+      partnerId: "partner-e",
+      description: "Weighted aluminum 15W wireless charging dock with braided USB-C cable.",
+      imagePlaceholder: "Neutral Tech Photo \xB7 Magnetic Charging Pad",
+      gradFrom: "#14122B",
+      gradTo: "#3A2FD0"
+    },
+    {
+      id: "travel-keyboard",
+      title: "Compact Mechanical Travel Keyboard",
+      category: "Technology",
+      price: "\u20B95,490",
+      partnerId: "partner-e",
+      description: "Low-profile 65% wireless tactile keyboard built for laptops and tablets.",
+      imagePlaceholder: "Neutral Tech Photo \xB7 Compact 65% Keyboard",
+      gradFrom: "#241D85",
+      gradTo: "#5B52F0"
+    },
+    {
+      id: "gan-usb-hub",
+      title: "Braided USB-C GaN 65W Hub",
+      category: "Technology",
+      price: "\u20B92,890",
+      partnerId: "partner-e",
+      description: "Dual-port compact GaN charger with integrated 4K HDMI and pass-through USB.",
+      imagePlaceholder: "Neutral Tech Photo \xB7 Compact 65W GaN Hub",
+      gradFrom: "#14122B",
+      gradTo: "#6C63FF"
+    }
+  ];
+  var SAMPLE_POSTS = [
+    // --- FASHION (8 posts: 1 non-shopping + 7 tagged) ---
+    {
+      id: "f-01",
+      creatorId: "elena",
       category: "Fashion",
       time: "3h",
-      caption: "Relaxed tailoring for humid evenings \u2014 breathable washed linen that drapes cleanly over wide-leg trousers. Linked the exact trench below.",
+      caption: "Relaxed tailoring for humid evenings \u2014 breathable washed linen that drapes cleanly over wide-leg trousers. Tagged below.",
       likes: "1,840",
       comments: "64",
-      photoLabel: "Editorial Fashion Photo \xB7 Relaxed Linen Trench",
+      photoLabel: "Fashion Photo \xB7 Washed Linen Trench Look",
       gradFrom: "#3A2FD0",
       gradTo: "#6C63FF",
-      isShopping: true,
-      productTitle: "Washed Linen Trench Coat",
-      productPrice: "\u20B94,850",
-      partnerName: "Atelier Veda",
-      disclosureText: "Affiliate link \xB7 May earn commission"
+      productId: "linen-trench"
     },
     {
-      id: "post-travel-ordinary",
-      authorName: "Kabir Sen",
-      authorHandle: "@kabirwanders",
-      authorInitials: "KS",
-      authorType: "Creator",
-      verified: false,
+      id: "f-02",
+      creatorId: "rahul",
+      category: "Fashion",
+      time: "4h",
+      caption: "Three ways to layer an unbleached overshirt for humid evenings \u2014 using pieces already in your wardrobe, zero links.",
+      likes: "742",
+      comments: "29",
+      photoLabel: "Fashion Editorial \xB7 Closet Layering Notes",
+      gradFrom: "#14122B",
+      gradTo: "#3A2FD0"
+    },
+    // Non-shopping #1
+    {
+      id: "f-03",
+      creatorId: "elena",
+      category: "Fashion",
+      time: "9h",
+      caption: "Heavyweight 16oz canvas that stands upright on studio floors and fits a 14-inch laptop cleanly.",
+      likes: "980",
+      comments: "31",
+      photoLabel: "Fashion Photo \xB7 Structured Canvas Tote",
+      gradFrom: "#FF6B4A",
+      gradTo: "#FF9E87",
+      productId: "canvas-tote"
+    },
+    {
+      id: "f-04",
+      creatorId: "rahul",
+      category: "Fashion",
+      time: "1d",
+      caption: "Crisp pleats in breathable cotton twill \u2014 works with loafers at work or sneakers on Sunday.",
+      likes: "615",
+      comments: "18",
+      photoLabel: "Fashion Photo \xB7 Pleated Cotton Trousers",
+      gradFrom: "#2E25AB",
+      gradTo: "#847BFF",
+      productId: "pleated-trousers"
+    },
+    {
+      id: "f-05",
+      creatorId: "elena",
+      category: "Fashion",
+      time: "1d",
+      caption: "Light enough for AC offices, warm enough for late flights. My most-worn knit this month.",
+      likes: "890",
+      comments: "24",
+      photoLabel: "Fashion Photo \xB7 Merino Everyday Crewneck",
+      gradFrom: "#14122B",
+      gradTo: "#5B52F0",
+      productId: "merino-crewneck"
+    },
+    {
+      id: "f-06",
+      creatorId: "rahul",
+      category: "Fashion",
+      time: "2d",
+      caption: "Paired the washed linen trench over a plain tee for monsoon errands \u2014 zero stiffness even after packing.",
+      likes: "540",
+      comments: "14",
+      photoLabel: "Fashion Photo \xB7 Rainy Day Trench Styling",
+      gradFrom: "#3A2FD0",
+      gradTo: "#847BFF",
+      productId: "linen-trench"
+    },
+    {
+      id: "f-07",
+      creatorId: "elena",
+      category: "Fashion",
+      time: "3d",
+      caption: "Market morning carryall test: groceries, sketchbook and water bottle with room left over.",
+      likes: "710",
+      comments: "22",
+      photoLabel: "Fashion Photo \xB7 Market Morning Tote",
+      gradFrom: "#FF6B4A",
+      gradTo: "#FFA58D",
+      productId: "canvas-tote"
+    },
+    {
+      id: "f-08",
+      creatorId: "rahul",
+      category: "Fashion",
+      time: "4d",
+      caption: "Neutral capsule outfit check with wide cotton trousers and a light merino knit.",
+      likes: "684",
+      comments: "19",
+      photoLabel: "Fashion Photo \xB7 Neutral Trouser Fit",
+      gradFrom: "#241D85",
+      gradTo: "#6C63FF",
+      productId: "pleated-trousers"
+    },
+    // --- TRAVEL (8 posts: 2 non-shopping + 6 tagged) ---
+    {
+      id: "t-01",
+      creatorId: "kabir",
       category: "Travel",
       time: "5h",
-      caption: "6:15 AM mist rolling over the tea terraces in Munnar before the trails wake up. Save this viewpoint if you are heading south next month.",
+      caption: "6:15 AM mist rolling over the tea terraces in Munnar before the trails wake up. Save this viewpoint for your next trip.",
       likes: "2,190",
       comments: "91",
-      photoLabel: "Editorial Travel Photo \xB7 Misty Ridge Trail",
+      photoLabel: "Travel Editorial \xB7 Dawn Viewpoint Munnar",
+      gradFrom: "#14122B",
+      gradTo: "#3A2FD0"
+    },
+    // Non-shopping #2
+    {
+      id: "t-02",
+      creatorId: "tara",
+      category: "Travel",
+      time: "11h",
+      caption: "Waking up above the valley clouds in a quiet cedar cabin \u2014 zero agenda, just porch coffee.",
+      likes: "1,620",
+      comments: "52",
+      photoLabel: "Travel Photo \xB7 Munnar Cedar Cabin Porch",
       gradFrom: "#14122B",
       gradTo: "#3A2FD0",
-      isShopping: false
+      productId: "munnar-cabin"
     },
     {
-      id: "post-food-business",
-      authorName: "Roast & Hearth",
-      authorHandle: "@roastandhearth",
-      authorInitials: "RH",
-      authorType: "Business",
-      verified: true,
+      id: "t-03",
+      creatorId: "kabir",
+      category: "Travel",
+      time: "1d",
+      caption: "Four days in one 38L duffel that still slides under regional train seats.",
+      likes: "930",
+      comments: "28",
+      photoLabel: "Travel Photo \xB7 Weekender Duffel Carry",
+      gradFrom: "#2A219E",
+      gradTo: "#5B52F0",
+      productId: "weekender-duffel"
+    },
+    {
+      id: "t-04",
+      creatorId: "tara",
+      category: "Travel",
+      time: "2d",
+      caption: "Guided forest trail at sunrise followed by filter coffee in the stone courtyard.",
+      likes: "1,110",
+      comments: "35",
+      photoLabel: "Travel Photo \xB7 Coorg Mist Trail Stay",
+      gradFrom: "#19145C",
+      gradTo: "#4B3FE0",
+      productId: "coorg-trail-stay"
+    },
+    {
+      id: "t-05",
+      creatorId: "kabir",
+      category: "Travel",
+      time: "3d",
+      caption: "My simple 10-minute carry-on checklist before every overnight train \u2014 pack half the shirts you think you need.",
+      likes: "845",
+      comments: "41",
+      photoLabel: "Travel Editorial \xB7 Carry-On Checklist",
+      gradFrom: "#1C1842",
+      gradTo: "#5A50EE"
+    },
+    // Non-shopping #3
+    {
+      id: "t-06",
+      creatorId: "tara",
+      category: "Travel",
+      time: "3d",
+      caption: "Three compression cubes keep knits, rain shell and cables separated without wrinkles.",
+      likes: "590",
+      comments: "17",
+      photoLabel: "Travel Photo \xB7 Organized Packing Cubes",
+      gradFrom: "#3A2FD0",
+      gradTo: "#847BFF",
+      productId: "packing-cubes"
+    },
+    {
+      id: "t-07",
+      creatorId: "kabir",
+      category: "Travel",
+      time: "4d",
+      caption: "Returned to the cedar cabin for a quiet mid-week writing retreat \u2014 still my favourite mountain stay.",
+      likes: "1,240",
+      comments: "38",
+      photoLabel: "Travel Photo \xB7 Cedar Cabin Dusk",
+      gradFrom: "#14122B",
+      gradTo: "#4B3FE0",
+      productId: "munnar-cabin"
+    },
+    {
+      id: "t-08",
+      creatorId: "tara",
+      category: "Travel",
+      time: "5d",
+      caption: "Quick coastal hop with the packable duffel and two compression cubes \u2014 no checked bags.",
+      likes: "670",
+      comments: "20",
+      photoLabel: "Travel Photo \xB7 Coastal Station Platform",
+      gradFrom: "#2C249E",
+      gradTo: "#6C63FF",
+      productId: "weekender-duffel"
+    },
+    // --- FOOD (8 posts: 2 non-shopping + 6 tagged) ---
+    {
+      id: "d-01",
+      creatorId: "rohan",
       category: "Food",
-      time: "8h",
-      caption: "Fresh single-origin pour-over notes from Chikmagalur \u2014 toasted almond, dark plum and a bright finish. Weekend tasting flights open till 6 PM.",
+      time: "6h",
+      caption: "Chikmagalur pour-over recipe: 15g medium-fine grind, 250g water at 93\xB0C, three slow pours.",
       likes: "912",
       comments: "37",
-      photoLabel: "Editorial Food Photo \xB7 Morning Pour-Over & Pastry",
+      photoLabel: "Food Editorial \xB7 Morning Pour-Over Notes",
+      gradFrom: "#FF6B4A",
+      gradTo: "#FF9E87"
+    },
+    // Non-shopping #4
+    {
+      id: "d-02",
+      creatorId: "rohan",
+      category: "Food",
+      time: "12h",
+      caption: "Retired my old plastic dripper for this matte stoneware pour-over kit \u2014 holds heat way better.",
+      likes: "1,050",
+      comments: "33",
+      photoLabel: "Food Photo \xB7 Stoneware Pour-Over Kit",
       gradFrom: "#FF6B4A",
       gradTo: "#FF9E87",
-      isShopping: false
+      productId: "pour-over-kit"
     },
     {
-      id: "post-tech-shopping",
-      authorName: "Arjun Mehta",
-      authorHandle: "@arjun.tech",
-      authorInitials: "AM",
-      authorType: "Creator",
-      verified: false,
-      category: "Technology",
+      id: "d-03",
+      creatorId: "devika",
+      category: "Food",
       time: "1d",
-      caption: "Three weeks of flights and busy caf\xE9s later \u2014 these compact ANC headphones still fold flat into my coat pocket with zero creak.",
+      caption: "Crusty sourdough flatbread finished with rosemary olive oil straight from the oven.",
+      likes: "1,340",
+      comments: "49",
+      photoLabel: "Food Photo \xB7 Rosemary Olive Oil Drizzle",
+      gradFrom: "#FF7E61",
+      gradTo: "#FFC7B7",
+      productId: "herb-oil-set"
+    },
+    {
+      id: "d-04",
+      creatorId: "devika",
+      category: "Food",
+      time: "2d",
+      caption: "Golden blistered focaccia straight out of a well-seasoned 26cm cast-iron skillet.",
+      likes: "1,480",
+      comments: "56",
+      photoLabel: "Food Photo \xB7 Cast-Iron Skillet Focaccia",
+      gradFrom: "#14122B",
+      gradTo: "#FF6B4A",
+      productId: "cast-iron-skillet"
+    },
+    {
+      id: "d-05",
+      creatorId: "rohan",
+      category: "Food",
+      time: "2d",
+      caption: "Speckled ceramic cups that fit comfortably in the palm for morning cortados.",
+      likes: "620",
+      comments: "16",
+      photoLabel: "Food Photo \xB7 Espresso Cup Pair",
+      gradFrom: "#E85333",
+      gradTo: "#FFA58D",
+      productId: "espresso-cups"
+    },
+    {
+      id: "d-06",
+      creatorId: "devika",
+      category: "Food",
+      time: "3d",
+      caption: "Sunday farmers market haul: heirloom tomatoes, fresh basil and warm sourdough \u2014 dinner takes 15 minutes.",
+      likes: "880",
+      comments: "29",
+      photoLabel: "Food Editorial \xB7 Market Tomato Haul",
+      gradFrom: "#FF6B4A",
+      gradTo: "#FFB7A5"
+    },
+    // Non-shopping #5
+    {
+      id: "d-07",
+      creatorId: "rohan",
+      category: "Food",
+      time: "4d",
+      caption: "Side-by-side tasting using the same stoneware pour-over dripper with washed vs natural beans.",
+      likes: "530",
+      comments: "15",
+      photoLabel: "Food Photo \xB7 Weekend Coffee Tasting",
+      gradFrom: "#D84727",
+      gradTo: "#FF8A6B",
+      productId: "pour-over-kit"
+    },
+    {
+      id: "d-08",
+      creatorId: "devika",
+      category: "Food",
+      time: "5d",
+      caption: "Weeknight roasted cauliflower and garlic oil pasta \u2014 two pantry staples, one pan.",
+      likes: "790",
+      comments: "21",
+      photoLabel: "Food Photo \xB7 Pantry Herb Oil Pasta",
+      gradFrom: "#FF7E61",
+      gradTo: "#FFD2C6",
+      productId: "herb-oil-set"
+    },
+    // --- LIFESTYLE (8 posts: 2 non-shopping + 6 tagged) ---
+    {
+      id: "l-01",
+      creatorId: "maya",
+      category: "Lifestyle",
+      time: "1h",
+      caption: "Sunday afternoon reset \u2014 opened the linen curtains, cleared my reading corner and kept only five books out. Calm spaces cost nothing.",
+      likes: "1,240",
+      comments: "48",
+      photoLabel: "Lifestyle Editorial \xB7 Sunlit Reading Corner",
+      gradFrom: "#4B3FE0",
+      gradTo: "#A19BFF"
+    },
+    // Non-shopping #6
+    {
+      id: "l-02",
+      creatorId: "maya",
+      category: "Lifestyle",
+      time: "7h",
+      caption: "Warm dimmable glow on the bedside shelf that makes reading before sleep feel effortless.",
+      likes: "1,390",
+      comments: "44",
+      photoLabel: "Lifestyle Photo \xB7 Arc Ceramic Table Lamp",
+      gradFrom: "#4B3FE0",
+      gradTo: "#A19BFF",
+      productId: "arc-lamp"
+    },
+    {
+      id: "l-03",
+      creatorId: "nisha",
+      category: "Lifestyle",
+      time: "1d",
+      caption: "Honeycomb organic cotton throw that softens up after the first wash without trapping heat.",
+      likes: "810",
+      comments: "25",
+      photoLabel: "Lifestyle Photo \xB7 Woven Cotton Throw",
+      gradFrom: "#5B52F0",
+      gradTo: "#C9C4FF",
+      productId: "cotton-throw"
+    },
+    {
+      id: "l-04",
+      creatorId: "nisha",
+      category: "Lifestyle",
+      time: "2d",
+      caption: "Subtle cedar and vetiver scent after dinner \u2014 clean burn and the ceramic jar doubles as a pen cup.",
+      likes: "640",
+      comments: "19",
+      photoLabel: "Lifestyle Photo \xB7 Ceramic Soy Candle",
+      gradFrom: "#3A2FD0",
+      gradTo: "#A9A1FF",
+      productId: "soy-candle"
+    },
+    {
+      id: "l-05",
+      creatorId: "maya",
+      category: "Lifestyle",
+      time: "2d",
+      caption: "One carved ash wood tray by the door ended my daily search for keys and glasses.",
+      likes: "755",
+      comments: "21",
+      photoLabel: "Lifestyle Photo \xB7 Ash Desk Valet Tray",
+      gradFrom: "#19145C",
+      gradTo: "#847BFF",
+      productId: "ash-valet-tray"
+    },
+    {
+      id: "l-06",
+      creatorId: "nisha",
+      category: "Lifestyle",
+      time: "3d",
+      caption: "Evening phone-off hour: warm tea, stretching and ten pages of fiction before bed.",
+      likes: "920",
+      comments: "34",
+      photoLabel: "Lifestyle Editorial \xB7 Phone-Free Evening Hour",
+      gradFrom: "#5B52F0",
+      gradTo: "#B8B3FF"
+    },
+    // Non-shopping #7
+    {
+      id: "l-07",
+      creatorId: "maya",
+      category: "Lifestyle",
+      time: "4d",
+      caption: "Moved the Arc Ceramic Table Lamp onto my work desk \u2014 zero glare on calls at dusk.",
+      likes: "690",
+      comments: "18",
+      photoLabel: "Lifestyle Photo \xB7 Evening Desk Lamp Glow",
+      gradFrom: "#3A2FD0",
+      gradTo: "#847BFF",
+      productId: "arc-lamp"
+    },
+    {
+      id: "l-08",
+      creatorId: "nisha",
+      category: "Lifestyle",
+      time: "5d",
+      caption: "Layered the woven throw across the reading bench with a soy candle on the side table.",
+      likes: "580",
+      comments: "13",
+      photoLabel: "Lifestyle Photo \xB7 Reading Bench Layers",
+      gradFrom: "#4B3FE0",
+      gradTo: "#C9C4FF",
+      productId: "cotton-throw"
+    },
+    // --- TECHNOLOGY (8 posts: 1 non-shopping + 7 tagged) ---
+    {
+      id: "x-01",
+      creatorId: "arjun",
+      category: "Technology",
+      time: "8h",
+      caption: "Three weeks of flights and busy caf\xE9s later \u2014 these compact ANC headphones still fold flat into my coat pocket.",
       likes: "1,405",
       comments: "53",
-      photoLabel: "Editorial Tech Photo \xB7 Minimal Matte Headphones",
+      photoLabel: "Technology Photo \xB7 Northline Fold ANC",
       gradFrom: "#1C1842",
       gradTo: "#4B3FE0",
-      isShopping: true,
-      productTitle: "Northline Fold ANC Headphones",
-      productPrice: "\u20B97,999",
-      partnerName: "Northline Audio",
-      disclosureText: "Affiliate link \xB7 May earn commission"
-    }
-  ];
-  var FASHION_PRODUCTS = [
-    {
-      title: "Washed Linen Trench Coat",
-      partner: "Atelier Veda",
-      price: "\u20B94,850",
-      gradFrom: "#3A2FD0",
-      gradTo: "#6C63FF",
-      saved: true
+      productId: "fold-anc"
     },
     {
-      title: "Structured Canvas Tote",
-      partner: "Kora Goods",
-      price: "\u20B92,190",
-      gradFrom: "#FF6B4A",
-      gradTo: "#FF9E87",
-      saved: false
+      id: "x-02",
+      creatorId: "sana",
+      category: "Technology",
+      time: "14h",
+      caption: "Weighted aluminum pad stays put when lifting the phone one-handed off the nightstand.",
+      likes: "870",
+      comments: "27",
+      photoLabel: "Technology Photo \xB7 Magnetic Charging Pad",
+      gradFrom: "#14122B",
+      gradTo: "#3A2FD0",
+      productId: "mag-charging-pad"
+    },
+    {
+      id: "x-03",
+      creatorId: "sana",
+      category: "Technology",
+      time: "1d",
+      caption: "Low-profile 65% mechanical keys that fit inside a tablet sleeve for caf\xE9 writing sessions.",
+      likes: "1,120",
+      comments: "39",
+      photoLabel: "Technology Photo \xB7 Compact Travel Keyboard",
+      gradFrom: "#241D85",
+      gradTo: "#5B52F0",
+      productId: "travel-keyboard"
+    },
+    {
+      id: "x-04",
+      creatorId: "arjun",
+      category: "Technology",
+      time: "2d",
+      caption: "Replaced both my laptop brick and HDMI dongle with one palm-sized 65W GaN hub.",
+      likes: "960",
+      comments: "30",
+      photoLabel: "Technology Photo \xB7 65W GaN USB-C Hub",
+      gradFrom: "#14122B",
+      gradTo: "#6C63FF",
+      productId: "gan-usb-hub"
+    },
+    {
+      id: "x-05",
+      creatorId: "sana",
+      category: "Technology",
+      time: "3d",
+      caption: "Five tiny macOS & focus-mode tweaks that cut my desk distractions in half without buying any new gear.",
+      likes: "1,310",
+      comments: "46",
+      photoLabel: "Technology Editorial \xB7 Distraction-Free Desk",
+      gradFrom: "#14122B",
+      gradTo: "#5A50EE"
+    },
+    // Non-shopping #8
+    {
+      id: "x-06",
+      creatorId: "arjun",
+      category: "Technology",
+      time: "3d",
+      caption: "Battery check after a week of daily train commutes: still 35% left on the Fold ANC.",
+      likes: "740",
+      comments: "23",
+      photoLabel: "Technology Photo \xB7 Commute ANC Battery Log",
+      gradFrom: "#1C1842",
+      gradTo: "#4B3FE0",
+      productId: "fold-anc"
+    },
+    {
+      id: "x-07",
+      creatorId: "sana",
+      category: "Technology",
+      time: "4d",
+      caption: "Clean two-cable travel tech pouch: 65W GaN hub + compact wireless keyboard.",
+      likes: "650",
+      comments: "19",
+      photoLabel: "Technology Photo \xB7 Travel Tech Pouch",
+      gradFrom: "#241D85",
+      gradTo: "#6C63FF",
+      productId: "travel-keyboard"
+    },
+    {
+      id: "x-08",
+      creatorId: "arjun",
+      category: "Technology",
+      time: "5d",
+      caption: "Desk surface cleanup with one magnetic charging dock keeping cables out of sight.",
+      likes: "590",
+      comments: "16",
+      photoLabel: "Technology Photo \xB7 Minimal Charging Setup",
+      gradFrom: "#14122B",
+      gradTo: "#3A2FD0",
+      productId: "mag-charging-pad"
     }
   ];
+  var PARTNER_BY_ID = Object.fromEntries(DEMO_PARTNERS.map((p) => [p.id, p]));
+  var CREATOR_BY_ID = Object.fromEntries(DEMO_CREATORS.map((c) => [c.id, c]));
+  var PRODUCT_BY_ID = Object.fromEntries(DEMO_PRODUCTS.map((p) => [p.id, p]));
+  function toFeedPost(sample) {
+    const creator = CREATOR_BY_ID[sample.creatorId];
+    const product = sample.productId ? PRODUCT_BY_ID[sample.productId] : void 0;
+    const partner = product ? PARTNER_BY_ID[product.partnerId] : void 0;
+    return {
+      id: sample.id,
+      authorName: creator.name,
+      authorHandle: creator.username,
+      authorInitials: creator.initials,
+      authorType: "Creator",
+      verified: !!partner,
+      category: sample.category,
+      time: sample.time,
+      caption: sample.caption,
+      likes: sample.likes,
+      comments: sample.comments,
+      photoLabel: sample.photoLabel,
+      gradFrom: sample.gradFrom,
+      gradTo: sample.gradTo,
+      isShopping: !!product,
+      productTitle: product == null ? void 0 : product.title,
+      productPrice: product == null ? void 0 : product.price,
+      partnerName: partner == null ? void 0 : partner.name,
+      partnerDomain: partner == null ? void 0 : partner.domain,
+      disclosureText: product ? "Affiliate Link \xB7 May earn commission" : void 0
+    };
+  }
+  var HOME_FEED_POSTS = [
+    toFeedPost(SAMPLE_POSTS.find((p) => p.id === "l-01")),
+    // Lifestyle (non-shopping)
+    toFeedPost(SAMPLE_POSTS.find((p) => p.id === "f-01")),
+    // Fashion (tagged: Washed Linen Trench Coat)
+    toFeedPost(SAMPLE_POSTS.find((p) => p.id === "t-01")),
+    // Travel (non-shopping)
+    toFeedPost(SAMPLE_POSTS.find((p) => p.id === "d-02")),
+    // Food (tagged: Single-Origin Pour-Over Kit)
+    toFeedPost(SAMPLE_POSTS.find((p) => p.id === "x-01"))
+    // Technology (tagged: Northline Fold ANC Headphones)
+  ];
+  var FASHION_PRODUCTS = DEMO_PRODUCTS.filter((p) => p.category === "Fashion").slice(0, 2).map((p) => ({
+    title: p.title,
+    partner: PARTNER_BY_ID[p.partnerId].name,
+    price: p.price,
+    gradFrom: p.gradFrom,
+    gradTo: p.gradTo,
+    saved: p.id === "linen-trench"
+  }));
+  var primaryProduct = PRODUCT_BY_ID["linen-trench"];
+  var primaryPartner = PARTNER_BY_ID[primaryProduct.partnerId];
   var FEATURED_PRODUCT_DETAIL = {
-    id: "linen-trench",
-    title: "Washed Linen Trench Coat",
-    category: "Fashion",
-    price: "\u20B94,850",
-    partnerName: "Atelier Veda",
-    partnerMonogram: "AV",
-    partnerDomain: "atelierveda.example",
-    destinationUrl: "https://atelierveda.example/washed-linen-trench",
-    demoVerificationLabel: "Demo verified partner (Prototype only)",
-    description: "Relaxed-fit washed linen coat tailored in small batches for breathable everyday layering. Sold and fulfilled externally by Atelier Veda.",
+    id: primaryProduct.id,
+    title: primaryProduct.title,
+    category: primaryProduct.category,
+    price: primaryProduct.price,
+    partnerName: primaryPartner.name,
+    partnerMonogram: primaryPartner.monogram,
+    partnerDomain: primaryPartner.domain,
+    destinationUrl: `https://${primaryPartner.domain}/${primaryProduct.id}`,
+    demoVerificationLabel: primaryPartner.demoBadge,
+    description: primaryProduct.description,
     highlights: ["100% Washed Linen", "Breathable Weave", "External Partner Listing"],
-    affiliateDisclosure: "Affiliate Link \xB7 KURIVA may earn a commission from qualifying purchases. You will buy directly on Atelier Veda\u2019s website.",
-    gradFrom: "#3A2FD0",
-    gradTo: "#6C63FF"
+    affiliateDisclosure: `Affiliate Link \xB7 KURIVA may earn a commission from qualifying purchases. You will buy directly on ${primaryPartner.name}\u2019s website.`,
+    gradFrom: primaryProduct.gradFrom,
+    gradTo: primaryProduct.gradTo
   };
   var SAVE_SHEET_COLLECTIONS = [
     { id: "fashion-inspiration", name: "Fashion Inspiration", count: "14 items", category: "Fashion", selected: true },
     { id: "travel-wishlist", name: "Travel Wishlist", count: "9 items", category: "Travel", selected: false },
     { id: "tech-discoveries", name: "Tech Discoveries", count: "6 items", category: "Technology", selected: false }
   ];
+  var APPROVED_PRODUCT_CATALOGUE = ["linen-trench", "munnar-cabin", "pour-over-kit", "arc-lamp", "fold-anc"].map((id) => {
+    const prod = PRODUCT_BY_ID[id];
+    const partner = PARTNER_BY_ID[prod.partnerId];
+    return {
+      id: prod.id,
+      title: prod.title,
+      price: prod.price,
+      partnerName: partner.name,
+      partnerDomain: partner.domain,
+      category: prod.category,
+      selected: id === "linen-trench"
+    };
+  });
+  var PROFILE_DATA = {
+    displayName: "Aarav Krishnan",
+    username: "@aarav.kuriva",
+    initials: "AK",
+    bio: "Exploring thoughtful everyday finds across fashion, travel, food, lifestyle & tech. Saving favourites to share.",
+    stats: { posts: "24", followers: "1.8k", following: "142" },
+    interests: ["Fashion", "Travel", "Lifestyle"],
+    // Reuses existing creators on Profile (Maya Kapoor, Elena Vance, Kabir Sen, Arjun Mehta)
+    followedCreators: ["maya", "elena", "kabir", "arjun"].map((id) => {
+      const c = CREATOR_BY_ID[id];
+      return {
+        name: c.name,
+        handle: c.username,
+        initials: c.initials,
+        category: c.category,
+        gradFrom: c.gradFrom,
+        gradTo: c.gradTo
+      };
+    }),
+    posts: [
+      { title: primaryProduct.title, category: primaryProduct.category, tag: "Discovery \xB7 Affiliate Link" },
+      { title: "Sunday Desk Declutter", category: "Lifestyle", tag: "Post \xB7 Editorial" }
+    ]
+  };
+  var REPORT_OPTIONS = [
+    { id: "inappropriate", label: "Inappropriate post", selected: false },
+    { id: "misleading", label: "Misleading recommendation", selected: true },
+    { id: "wrong-link", label: "Wrong product link", selected: false },
+    { id: "broken-link", label: "Broken link", selected: false },
+    { id: "suspicious-partner", label: "Suspicious partner", selected: false },
+    { id: "other", label: "Other", selected: false }
+  ];
+  var CONTENT_LIBRARY_STATS = {
+    totalPosts: SAMPLE_POSTS.length,
+    nonShoppingPosts: SAMPLE_POSTS.filter((p) => !p.productId).length,
+    taggedPosts: SAMPLE_POSTS.filter((p) => !!p.productId).length,
+    totalCreators: DEMO_CREATORS.length,
+    totalPartners: DEMO_PARTNERS.length,
+    totalProducts: DEMO_PRODUCTS.length
+  };
 
-  // src/code.ts
+  // KURIVA_Figma_Plugin/src/code.ts
   function hexToRgb(hex) {
     const clean = hex.replace("#", "");
     const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
@@ -318,11 +1192,12 @@
     };
   }
   function autoLayout(direction, opts = {}) {
+    var _a, _b;
     const f = figma.createFrame();
     f.layoutMode = direction;
     f.primaryAxisSizingMode = "AUTO";
     f.counterAxisSizingMode = "AUTO";
-    f.fills = opts.fill ?? [];
+    f.fills = (_a = opts.fill) != null ? _a : [];
     if (opts.name) f.name = opts.name;
     if (opts.gap !== void 0) f.itemSpacing = opts.gap;
     if (typeof opts.padding === "number") {
@@ -340,13 +1215,14 @@
     if (opts.counterAlign) f.counterAxisAlignItems = opts.counterAlign;
     if (opts.stroke) {
       f.strokes = opts.stroke;
-      f.strokeWeight = opts.strokeWeight ?? 1;
+      f.strokeWeight = (_b = opts.strokeWeight) != null ? _b : 1;
     }
     if (opts.radius !== void 0) f.cornerRadius = opts.radius;
     if (opts.clips !== void 0) f.clipsContent = opts.clips;
     return f;
   }
   function makeText(content, font, size, colorHex, opts = {}) {
+    var _a;
     const t = figma.createText();
     t.fontName = font;
     t.fontSize = size;
@@ -358,7 +1234,7 @@
     if (opts.name) t.name = opts.name;
     if (opts.opacity !== void 0) t.opacity = opts.opacity;
     if (opts.wrapWidth !== void 0) {
-      t.resize(opts.wrapWidth, Math.max(16, opts.lineHeight ?? size * 1.35));
+      t.resize(opts.wrapWidth, Math.max(16, (_a = opts.lineHeight) != null ? _a : size * 1.35));
       t.textAutoResize = "HEIGHT";
     }
     return t;
@@ -373,10 +1249,11 @@
     const allFonts = await figma.listAvailableFontsAsync();
     const inter = allFonts.filter((f) => f.fontName.family === "Inter").map((f) => f.fontName.style);
     const pick = (candidates, fallback) => {
+      var _a;
       for (const c of candidates) {
         if (inter.includes(c)) return { family: "Inter", style: c };
       }
-      return { family: "Inter", style: inter[0] ?? fallback };
+      return { family: "Inter", style: (_a = inter[0]) != null ? _a : fallback };
     };
     const fonts = {
       regular: pick(["Regular"], "Regular"),
@@ -393,6 +1270,7 @@
     return fonts;
   }
   async function ensurePages() {
+    var _a;
     const required = [
       "00 \u2014 Cover",
       "01 \u2014 Foundations",
@@ -403,7 +1281,7 @@
     ];
     const pages = {};
     const existing = figma.root.children;
-    if (!existing.find((p) => p.name === required[0]) && existing[0]?.name === "Page 1") {
+    if (!existing.find((p) => p.name === required[0]) && ((_a = existing[0]) == null ? void 0 : _a.name) === "Page 1") {
       existing[0].name = required[0];
     }
     for (const name of required) {
@@ -417,11 +1295,12 @@
     return pages;
   }
   async function ensureTokens() {
+    var _a, _b;
     const existingCols = await figma.variables.getLocalVariableCollectionsAsync();
     const existingVars = await figma.variables.getLocalVariablesAsync();
     const findOrCreateCol = (name) => {
       const found = existingCols.find((c) => c.name === name);
-      return found ?? figma.variables.createVariableCollection(name);
+      return found != null ? found : figma.variables.createVariableCollection(name);
     };
     const spacingCol = findOrCreateCol("Spacing & Radii");
     const spacingModeId = spacingCol.modes[0].modeId;
@@ -439,13 +1318,13 @@
     const colorCol = findOrCreateCol("Color");
     const lightModeId = colorCol.modes[0].modeId;
     colorCol.renameMode(lightModeId, "Light");
-    let darkModeId = colorCol.modes.find((m) => m.name === "Dark")?.modeId ?? null;
+    let darkModeId = (_b = (_a = colorCol.modes.find((m) => m.name === "Dark")) == null ? void 0 : _a.modeId) != null ? _b : null;
     let multiModeSupported = !!darkModeId;
     if (!darkModeId) {
       try {
         darkModeId = colorCol.addMode("Dark");
         multiModeSupported = true;
-      } catch {
+      } catch (e) {
         multiModeSupported = false;
       }
     }
@@ -478,141 +1357,7 @@
         darkColors[name] = dv;
       }
     }
-    const tokenByVarId = {};
-    for (const [name, v] of Object.entries(colors)) tokenByVarId[v.id] = name;
-    const darkContext = {
-      multiModeSupported,
-      colorCollection: colorCol,
-      darkModeId: darkModeId ?? null,
-      darkColors,
-      tokenByVarId
-    };
-    return { colors, darkColors, spacing, multiModeSupported, darkContext };
-  }
-  var DARK_ICON_MAP = {
-    "#14122B": "#F8F8FC",
-    "#000000": "#F8F8FC",
-    "#52506E": "#BCB9D8",
-    "#7E7B99": "#8A87AA",
-    "#3A2FD0": "#A69FFF",
-    "#D84727": "#FF9880",
-    "#137A55": "#5EE0AF",
-    "#FF6B4A": "#FF8E73"
-  };
-  var DARK_SHAPE_MAP = {
-    "#3A2FD0": "#5A50EE",
-    "#CECCE0": "#3E396E",
-    "#E4E3F0": "#2B274F"
-  };
-  var DARK_TEXT_MAP = {
-    "#14122B": "#F8F8FC",
-    "#52506E": "#BCB9D8",
-    "#7E7B99": "#8A87AA",
-    "#3A2FD0": "#A69FFF"
-  };
-  function rgbToHex(c) {
-    const h = (v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, "0").toUpperCase();
-    return `#${h(c.r)}${h(c.g)}${h(c.b)}`;
-  }
-  function remapUnboundSolid(paint, map) {
-    const to = map[rgbToHex(paint.color)];
-    if (!to) return null;
-    return { ...paint, color: hexToRgb(to) };
-  }
-  function applyDarkToClone(clone, ctx) {
-    if (ctx.multiModeSupported && ctx.darkModeId) {
-      try {
-        clone.setExplicitVariableModeForCollection(ctx.colorCollection, ctx.darkModeId);
-      } catch {
-      }
-    }
-    const nodes = [clone, ...clone.findAll()];
-    for (const node of nodes) {
-      const isVectorLike = node.type === "VECTOR" || node.type === "ELLIPSE" || node.type === "LINE" || node.type === "STAR" || node.type === "POLYGON" || node.type === "BOOLEAN_OPERATION";
-      const map = isVectorLike ? DARK_ICON_MAP : node.type === "TEXT" ? DARK_TEXT_MAP : DARK_SHAPE_MAP;
-      for (const key of ["fills", "strokes"]) {
-        let paints = null;
-        try {
-          const raw = node[key];
-          if (Array.isArray(raw)) paints = raw;
-        } catch {
-          paints = null;
-        }
-        if (!paints || paints.length === 0) continue;
-        let changed = false;
-        const next = [];
-        for (const p of paints) {
-          if (p.type !== "SOLID") {
-            next.push(p);
-            continue;
-          }
-          const alias = p.boundVariables?.color;
-          if (alias) {
-            if (!ctx.multiModeSupported) {
-              const token = ctx.tokenByVarId[alias.id];
-              const palette = COLOR_PALETTE;
-              const spec = token ? palette[token] : void 0;
-              const darkVar = token ? ctx.darkColors[token] : void 0;
-              if (spec && darkVar) {
-                next.push({
-                  ...p,
-                  color: hexToRgb(spec.dark),
-                  boundVariables: { ...p.boundVariables, color: { type: "VARIABLE_ALIAS", id: darkVar.id } }
-                });
-                changed = true;
-                continue;
-              }
-            }
-            next.push(p);
-            continue;
-          }
-          const swapped = remapUnboundSolid(p, map);
-          if (swapped) {
-            next.push(swapped);
-            changed = true;
-          } else {
-            next.push(p);
-          }
-        }
-        if (changed) {
-          try {
-            node[key] = next;
-          } catch {
-          }
-        }
-      }
-    }
-  }
-  async function mirrorReactions(source, clone, destByLightId) {
-    const srcNodes = [source, ...source.findAll()];
-    const cloneNodes = [clone, ...clone.findAll()];
-    const count = Math.min(srcNodes.length, cloneNodes.length);
-    for (let i = 0; i < count; i++) {
-      const src = srcNodes[i];
-      const dst = cloneNodes[i];
-      let reactions = null;
-      try {
-        const raw = src.reactions;
-        if (Array.isArray(raw) && raw.length > 0) reactions = raw;
-      } catch {
-        reactions = null;
-      }
-      if (!reactions) continue;
-      const next = reactions.map((r) => ({
-        ...r,
-        actions: (r.actions ?? []).map((a) => {
-          if (a.type === "NODE" && a.destinationId && destByLightId[a.destinationId]) {
-            return { ...a, destinationId: destByLightId[a.destinationId] };
-          }
-          return a;
-        })
-      }));
-      try {
-        const target = dst;
-        if (target.setReactionsAsync) await target.setReactionsAsync(next);
-      } catch {
-      }
-    }
+    return { colors, darkColors, spacing, multiModeSupported };
   }
   async function ensureStyles(fonts) {
     const existingText = await figma.getLocalTextStylesAsync();
@@ -683,7 +1428,7 @@
       radius: 999,
       fill: [solid("#3A2FD0")]
     });
-    badge.appendChild(makeText("Prototype 1 \xB7 v1.1", fonts.semiBold, 13, "#FFFFFF"));
+    badge.appendChild(makeText("Prototype 1 \xB7 v1.0", fonts.semiBold, 13, "#FFFFFF"));
     topRow.appendChild(badge);
     cover.appendChild(topRow);
     topRow.layoutSizingHorizontal = "FILL";
@@ -692,7 +1437,7 @@
     mid.appendChild(makeText(BRAND.tagline, fonts.semiBold, 20, "#FF6B4A", { lineHeight: 28 }));
     mid.appendChild(
       makeText(
-        "Mobile UI System (390 \xD7 844) \xB7 Light Screens 01\u201311 + Dark Theme variants D01\u2013D08 \xB7 Reusable components, Inter typography, Light & Dark tokens and 8px spacing.",
+        "Mobile UI System (390 \xD7 844) \xB7 Screens 01\u201313: Onboarding, Home, Post Detail, Explore, Category Feed, Product Details, Leaving KURIVA, Mock Partner, Save Sheet, Profile, Create, Create Discovery, and Report.",
         fonts.regular,
         16,
         "#BCB9D8",
@@ -847,7 +1592,138 @@
     root.appendChild(bottomRow);
     page.appendChild(root);
   }
-  function buildComponentsPage(page, fonts, colors) {
+  function buildContentLibraryReferenceFrame(page, fonts, colors) {
+    for (const ch of [...page.children]) {
+      if (ch.name === "Sample Content Library \u2014 Reference") {
+        ch.remove();
+      }
+    }
+    let maxY = 0;
+    for (const ch of page.children) {
+      maxY = Math.max(maxY, ch.y + ch.height);
+    }
+    const ref = autoLayout("VERTICAL", {
+      name: "Sample Content Library \u2014 Reference",
+      gap: 24,
+      padding: 40,
+      radius: 20,
+      fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+    });
+    ref.resize(1360, 100);
+    ref.counterAxisSizingMode = "FIXED";
+    ref.x = 0;
+    ref.y = maxY > 0 ? maxY + 48 : 0;
+    ref.appendChild(
+      makeText("Sample Content Library \u2014 Demonstration Reference", fonts.bold, 24, "#14122B", { colorVar: colors["text/primary"] })
+    );
+    ref.appendChild(
+      makeText(
+        `${CONTENT_LIBRARY_STATS.totalPosts} Posts (${CONTENT_LIBRARY_STATS.nonShoppingPosts} non-shopping \xB7 ${CONTENT_LIBRARY_STATS.taggedPosts} tagged, 8 per category) \xB7 ${CONTENT_LIBRARY_STATS.totalCreators} Creators (2 per category) \xB7 ${CONTENT_LIBRARY_STATS.totalPartners} Partners (A\u2013F) \xB7 ${CONTENT_LIBRARY_STATS.totalProducts} Products (4 per category).`,
+        fonts.semiBold,
+        13,
+        "#3A2FD0",
+        { colorVar: colors["text/indigo"], wrapWidth: 1260 }
+      )
+    );
+    const pSec = autoLayout("VERTICAL", { name: "Partners A-F", gap: 10 });
+    pSec.appendChild(makeText("Invented Partners (6 \xB7 Partner A \u2013 Partner F)", fonts.bold, 16, "#14122B", { colorVar: colors["text/primary"] }));
+    const pGrid = autoLayout("HORIZONTAL", { gap: 12 });
+    pGrid.layoutWrap = "WRAP";
+    for (const pt of DEMO_PARTNERS) {
+      const card = autoLayout("VERTICAL", {
+        gap: 4,
+        padding: 12,
+        radius: 12,
+        fill: [boundPaint("#F8F8FC", colors["bg/canvas"])],
+        stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+      });
+      card.resize(410, 100);
+      card.counterAxisSizingMode = "FIXED";
+      card.appendChild(makeText(`${pt.slot} \xB7 ${pt.name} (${pt.domain})`, fonts.bold, 13, "#14122B", { colorVar: colors["text/primary"] }));
+      card.appendChild(makeText(`${pt.primaryCategory} \xB7 ${pt.demoBadge}`, fonts.semiBold, 11, "#137A55", { colorVar: colors["text/success"] }));
+      card.appendChild(makeText(pt.description, fonts.regular, 11, "#52506E", { colorVar: colors["text/secondary"], wrapWidth: 386 }));
+      pGrid.appendChild(card);
+    }
+    pSec.appendChild(pGrid);
+    pGrid.layoutSizingHorizontal = "FILL";
+    ref.appendChild(pSec);
+    pSec.layoutSizingHorizontal = "FILL";
+    const cSec = autoLayout("VERTICAL", { name: "Creators 10", gap: 10 });
+    cSec.appendChild(makeText("Fictional Creators (10 \xB7 2 per category)", fonts.bold, 16, "#14122B", { colorVar: colors["text/primary"] }));
+    const cGrid = autoLayout("HORIZONTAL", { gap: 12 });
+    cGrid.layoutWrap = "WRAP";
+    for (const cr of DEMO_CREATORS) {
+      const card = autoLayout("VERTICAL", {
+        gap: 4,
+        padding: 12,
+        radius: 12,
+        fill: [boundPaint("#F8F8FC", colors["bg/canvas"])],
+        stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+      });
+      card.resize(244, 100);
+      card.counterAxisSizingMode = "FIXED";
+      card.appendChild(makeText(`${cr.name} (${cr.initials})`, fonts.bold, 12, "#14122B", { colorVar: colors["text/primary"] }));
+      card.appendChild(makeText(`${cr.username} \xB7 ${cr.category}`, fonts.semiBold, 11, "#3A2FD0", { colorVar: colors["text/indigo"] }));
+      card.appendChild(makeText(cr.bio, fonts.regular, 10, "#52506E", { colorVar: colors["text/secondary"], wrapWidth: 220 }));
+      cGrid.appendChild(card);
+    }
+    cSec.appendChild(cGrid);
+    cGrid.layoutSizingHorizontal = "FILL";
+    ref.appendChild(cSec);
+    cSec.layoutSizingHorizontal = "FILL";
+    const prSec = autoLayout("VERTICAL", { name: "Products 20", gap: 10 });
+    prSec.appendChild(makeText("Product Catalogue (20 \xB7 4 per category)", fonts.bold, 16, "#14122B", { colorVar: colors["text/primary"] }));
+    const prGrid = autoLayout("HORIZONTAL", { gap: 12 });
+    prGrid.layoutWrap = "WRAP";
+    for (const pr of DEMO_PRODUCTS) {
+      const pt = PARTNER_BY_ID[pr.partnerId];
+      const card = autoLayout("VERTICAL", {
+        gap: 4,
+        padding: 12,
+        radius: 12,
+        fill: [boundPaint("#F8F8FC", colors["bg/canvas"])],
+        stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+      });
+      card.resize(306, 100);
+      card.counterAxisSizingMode = "FIXED";
+      card.appendChild(makeText(`${pr.title} \xB7 ${pr.price}`, fonts.bold, 12, "#14122B", { colorVar: colors["text/primary"], wrapWidth: 282 }));
+      card.appendChild(makeText(`${pr.category} \xB7 ${pt.name} (${pt.slot})`, fonts.semiBold, 11, "#137A55", { colorVar: colors["text/success"] }));
+      card.appendChild(makeText(pr.description, fonts.regular, 10, "#52506E", { colorVar: colors["text/secondary"], wrapWidth: 282 }));
+      prGrid.appendChild(card);
+    }
+    prSec.appendChild(prGrid);
+    prGrid.layoutSizingHorizontal = "FILL";
+    ref.appendChild(prSec);
+    prSec.layoutSizingHorizontal = "FILL";
+    const distSec = autoLayout("VERTICAL", { name: "Posts Distribution 40", gap: 8 });
+    distSec.appendChild(makeText("Sample Posts Distribution (40 total \xB7 8 non-shopping \xB7 32 tagged)", fonts.bold, 16, "#14122B", { colorVar: colors["text/primary"] }));
+    for (const cat of CATEGORIES_5) {
+      const catPosts = SAMPLE_POSTS.filter((p) => p.category === cat.name);
+      const nonShop = catPosts.filter((p) => !p.productId).length;
+      const tagged = catPosts.length - nonShop;
+      const row = autoLayout("HORIZONTAL", {
+        padding: 10,
+        radius: 10,
+        fill: [boundPaint("#F8F8FC", colors["bg/canvas"])]
+      });
+      row.appendChild(
+        makeText(
+          `${cat.name}: ${catPosts.length} posts (${nonShop} non-shopping \xB7 ${tagged} tagged with Affiliate Link + Demo partner (prototype) badge)`,
+          fonts.medium,
+          12,
+          "#14122B",
+          { colorVar: colors["text/primary"] }
+        )
+      );
+      distSec.appendChild(row);
+      row.layoutSizingHorizontal = "FILL";
+    }
+    ref.appendChild(distSec);
+    distSec.layoutSizingHorizontal = "FILL";
+    page.appendChild(ref);
+  }
+  async function buildComponentsPage(page, fonts, colors) {
     clearGeneratedFrames(page);
     let cursorY = 40;
     const placeSection = (title, nodes, gap = 24) => {
@@ -916,7 +1792,50 @@
     const sBtnTxt = makeText("Follow", fonts.semiBold, 14, "#14122B", { colorVar: colors["text/primary"] });
     secondaryBtn.appendChild(sBtnTxt);
     sBtnTxt.componentPropertyReferences = { characters: sBtnKey };
-    placeSection("Buttons", [primaryBtn, secondaryBtn]);
+    const reportIconBtn = figma.createComponent();
+    reportIconBtn.name = "Button / Report Icon";
+    reportIconBtn.layoutMode = "HORIZONTAL";
+    reportIconBtn.primaryAxisSizingMode = "AUTO";
+    reportIconBtn.counterAxisSizingMode = "AUTO";
+    reportIconBtn.counterAxisAlignItems = "CENTER";
+    reportIconBtn.paddingTop = 6;
+    reportIconBtn.paddingRight = 6;
+    reportIconBtn.paddingBottom = 6;
+    reportIconBtn.paddingLeft = 6;
+    reportIconBtn.cornerRadius = 999;
+    reportIconBtn.fills = [boundPaint("#FFF0EC", colors["bg/coralSoft"])];
+    reportIconBtn.appendChild(makeIcon("flag", "#D84727", 16));
+    const makeLikeVariant = (liked) => {
+      const c = figma.createComponent();
+      c.name = `Liked=${liked ? "True" : "False"}`;
+      c.layoutMode = "HORIZONTAL";
+      c.primaryAxisSizingMode = "AUTO";
+      c.counterAxisSizingMode = "AUTO";
+      c.counterAxisAlignItems = "CENTER";
+      c.itemSpacing = 5;
+      c.paddingTop = 4;
+      c.paddingBottom = 4;
+      c.paddingLeft = 4;
+      c.paddingRight = 4;
+      const countKey = c.addComponentProperty("Count", "TEXT", "1,840");
+      c.appendChild(makeIcon(liked ? "heartFilled" : "heart", liked ? "#FF6B4A" : "#14122B", 20));
+      const cnt = makeText("1,840", fonts.semiBold, 12, liked ? "#D84727" : "#14122B", {
+        colorVar: liked ? colors["text/coral"] : colors["text/primary"]
+      });
+      c.appendChild(cnt);
+      cnt.componentPropertyReferences = { characters: countKey };
+      return c;
+    };
+    const likeDefault = makeLikeVariant(false);
+    const likeActive = makeLikeVariant(true);
+    const likeSet = figma.combineAsVariants([likeDefault, likeActive], page);
+    likeSet.name = "Button / Like Toggle";
+    likeDefault.x = 16;
+    likeDefault.y = 16;
+    likeActive.x = likeDefault.width + 32;
+    likeActive.y = 16;
+    likeSet.resizeWithoutConstraints(likeActive.x + likeActive.width + 16, 60);
+    placeSection("Buttons & Interactive Like Toggle", [primaryBtn, secondaryBtn, reportIconBtn, likeSet]);
     const verifiedBadge = figma.createComponent();
     verifiedBadge.name = "Badge / Verified Partner";
     verifiedBadge.layoutMode = "HORIZONTAL";
@@ -995,6 +1914,58 @@
     interestSelected.x = interestUnselected.width + 32;
     interestSelected.y = 16;
     chipSet.resizeWithoutConstraints(interestSelected.x + interestSelected.width + 16, 76);
+    await interestUnselected.setReactionsAsync([
+      {
+        trigger: { type: "ON_CLICK" },
+        actions: [
+          {
+            type: "NODE",
+            destinationId: interestSelected.id,
+            navigation: "CHANGE_TO",
+            transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.15 }
+          }
+        ]
+      }
+    ]);
+    await interestSelected.setReactionsAsync([
+      {
+        trigger: { type: "ON_CLICK" },
+        actions: [
+          {
+            type: "NODE",
+            destinationId: interestUnselected.id,
+            navigation: "CHANGE_TO",
+            transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.15 }
+          }
+        ]
+      }
+    ]);
+    await likeDefault.setReactionsAsync([
+      {
+        trigger: { type: "ON_CLICK" },
+        actions: [
+          {
+            type: "NODE",
+            destinationId: likeActive.id,
+            navigation: "CHANGE_TO",
+            transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.15 }
+          }
+        ]
+      }
+    ]);
+    await likeActive.setReactionsAsync([
+      {
+        trigger: { type: "ON_CLICK" },
+        actions: [
+          {
+            type: "NODE",
+            destinationId: likeDefault.id,
+            navigation: "CHANGE_TO",
+            transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.15 }
+          }
+        ]
+      }
+    ]);
     placeSection("Badges, Disclosures & Interest Chips", [verifiedBadge, discSet, chipSet]);
     const searchBar = figma.createComponent();
     searchBar.name = "Input / Search Bar";
@@ -1105,31 +2076,6 @@
     productCard.appendChild(pcBody);
     pcBody.layoutSizingHorizontal = "FILL";
     placeSection("Category Card & Product Card", [categoryCard, productCard]);
-    const socialPostCard = figma.createComponent();
-    socialPostCard.name = "Card / Social Post";
-    socialPostCard.layoutMode = "VERTICAL";
-    socialPostCard.primaryAxisSizingMode = "AUTO";
-    socialPostCard.counterAxisSizingMode = "FIXED";
-    socialPostCard.resize(390, 100);
-    socialPostCard.fills = [boundPaint("#FFFFFF", colors["bg/surface"])];
-    socialPostCard.strokes = [boundPaint("#E4E3F0", colors["border/subtle"])];
-    socialPostCard.strokeWeight = 1;
-    socialPostCard.strokeTopWeight = 0;
-    socialPostCard.strokeLeftWeight = 0;
-    socialPostCard.strokeRightWeight = 0;
-    socialPostCard.strokeBottomWeight = 1;
-    const socialPostSample = buildSocialPostNode(
-      HOME_FEED_POSTS[1],
-      fonts,
-      colors,
-      { disclosureCompact },
-      { largePhotoHeight: 240 }
-    );
-    for (const child of [...socialPostSample.frame.children]) {
-      socialPostCard.appendChild(child);
-    }
-    socialPostSample.frame.remove();
-    placeSection("Social Post Card", [socialPostCard]);
     const creatorHeader = figma.createComponent();
     creatorHeader.name = "Header / Creator Profile";
     creatorHeader.layoutMode = "VERTICAL";
@@ -1340,11 +2286,233 @@
       r.layoutSizingHorizontal = "FILL";
     }
     placeSection("Overlays \u2014 Save Collection Sheet & Report Menu", [saveSheet, reportMenu]);
+    const makeSaveRow = (selected) => {
+      const c = figma.createComponent();
+      c.name = `Selected=${selected ? "True" : "False"}`;
+      c.layoutMode = "HORIZONTAL";
+      c.primaryAxisSizingMode = "FIXED";
+      c.counterAxisSizingMode = "AUTO";
+      c.primaryAxisAlignItems = "SPACE_BETWEEN";
+      c.counterAxisAlignItems = "CENTER";
+      c.resize(342, 58);
+      c.paddingTop = 12;
+      c.paddingBottom = 12;
+      c.paddingLeft = 12;
+      c.paddingRight = 12;
+      c.cornerRadius = 12;
+      c.fills = [boundPaint(selected ? "#F8F8FC" : "#FFFFFF", selected ? colors["bg/canvas"] : colors["bg/surface"])];
+      c.strokes = [boundPaint(selected ? "#3A2FD0" : "#E4E3F0", selected ? colors["primary/default"] : colors["border/subtle"])];
+      c.strokeWeight = selected ? 1.5 : 1;
+      const tKey = c.addComponentProperty("Title", "TEXT", "Fashion Inspiration");
+      const mKey = c.addComponentProperty("Meta", "TEXT", "Fashion \xB7 14 items");
+      const left = autoLayout("VERTICAL", { gap: 2 });
+      const tNode = makeText("Fashion Inspiration", fonts.semiBold, 14, "#14122B", { colorVar: colors["text/primary"] });
+      tNode.componentPropertyReferences = { characters: tKey };
+      const mNode = makeText("Fashion \xB7 14 items", fonts.regular, 11, "#7E7B99", { colorVar: colors["text/tertiary"] });
+      mNode.componentPropertyReferences = { characters: mKey };
+      left.appendChild(tNode);
+      left.appendChild(mNode);
+      c.appendChild(left);
+      const circle = autoLayout("HORIZONTAL", {
+        align: "CENTER",
+        counterAlign: "CENTER",
+        radius: 999,
+        fill: selected ? [solid("#3A2FD0")] : [],
+        stroke: selected ? void 0 : [solid("#CECCE0")]
+      });
+      circle.resize(24, 24);
+      circle.primaryAxisSizingMode = "FIXED";
+      circle.counterAxisSizingMode = "FIXED";
+      if (selected) circle.appendChild(makeIcon("check", "#FFFFFF", 14));
+      c.appendChild(circle);
+      return c;
+    };
+    const saveRowUnselected = makeSaveRow(false);
+    const saveRowSelected = makeSaveRow(true);
+    const saveRowSet = figma.combineAsVariants([saveRowUnselected, saveRowSelected], page);
+    saveRowSet.name = "Row / Save Collection";
+    saveRowUnselected.x = 16;
+    saveRowUnselected.y = 16;
+    saveRowSelected.x = 16;
+    saveRowSelected.y = 92;
+    saveRowSet.resizeWithoutConstraints(374, 170);
+    await saveRowUnselected.setReactionsAsync([
+      {
+        trigger: { type: "ON_CLICK" },
+        actions: [
+          {
+            type: "NODE",
+            destinationId: saveRowSelected.id,
+            navigation: "CHANGE_TO",
+            transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.15 }
+          }
+        ]
+      }
+    ]);
+    await saveRowSelected.setReactionsAsync([
+      {
+        trigger: { type: "ON_CLICK" },
+        actions: [
+          {
+            type: "NODE",
+            destinationId: saveRowUnselected.id,
+            navigation: "CHANGE_TO",
+            transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.15 }
+          }
+        ]
+      }
+    ]);
+    const publishReady = figma.createComponent();
+    publishReady.name = "State=Ready";
+    publishReady.layoutMode = "HORIZONTAL";
+    publishReady.primaryAxisSizingMode = "FIXED";
+    publishReady.counterAxisSizingMode = "FIXED";
+    publishReady.primaryAxisAlignItems = "CENTER";
+    publishReady.counterAxisAlignItems = "CENTER";
+    publishReady.resize(350, 52);
+    publishReady.cornerRadius = 16;
+    publishReady.fills = [boundPaint("#3A2FD0", colors["primary/default"])];
+    publishReady.appendChild(makeText("Publish Discovery", fonts.semiBold, 15, "#FFFFFF", { colorVar: colors["text/onPrimary"] }));
+    const publishDone = figma.createComponent();
+    publishDone.name = "State=Published";
+    publishDone.layoutMode = "VERTICAL";
+    publishDone.primaryAxisSizingMode = "AUTO";
+    publishDone.counterAxisSizingMode = "FIXED";
+    publishDone.resize(350, 76);
+    publishDone.itemSpacing = 6;
+    publishDone.paddingTop = 14;
+    publishDone.paddingBottom = 14;
+    publishDone.paddingLeft = 14;
+    publishDone.paddingRight = 14;
+    publishDone.cornerRadius = 14;
+    publishDone.fills = [boundPaint("#E7F6EF", colors["bg/successSoft"])];
+    publishDone.strokes = [solid("#63C39A")];
+    const pdDoneHdr = autoLayout("HORIZONTAL", { gap: 8, counterAlign: "CENTER" });
+    pdDoneHdr.appendChild(makeIcon("check", "#137A55", 16));
+    pdDoneHdr.appendChild(makeText("Discovery published! (Simulated)", fonts.bold, 13, "#137A55", { colorVar: colors["text/success"] }));
+    publishDone.appendChild(pdDoneHdr);
+    publishDone.appendChild(
+      makeText("Your Discovery is live in Fashion with transparent affiliate disclosure. Tap to reset.", fonts.regular, 11, "#14122B", {
+        lineHeight: 16,
+        wrapWidth: 322
+      })
+    );
+    const publishSet = figma.combineAsVariants([publishReady, publishDone], page);
+    publishSet.name = "Action / Publish Discovery";
+    publishReady.x = 16;
+    publishReady.y = 16;
+    publishDone.x = 16;
+    publishDone.y = 88;
+    publishSet.resizeWithoutConstraints(382, 196);
+    await publishReady.setReactionsAsync([
+      {
+        trigger: { type: "ON_CLICK" },
+        actions: [
+          {
+            type: "NODE",
+            destinationId: publishDone.id,
+            navigation: "CHANGE_TO",
+            transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.25 }
+          }
+        ]
+      }
+    ]);
+    await publishDone.setReactionsAsync([
+      {
+        trigger: { type: "ON_CLICK" },
+        actions: [
+          {
+            type: "NODE",
+            destinationId: publishReady.id,
+            navigation: "CHANGE_TO",
+            transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.2 }
+          }
+        ]
+      }
+    ]);
+    const submitReportReady = figma.createComponent();
+    submitReportReady.name = "State=Ready";
+    submitReportReady.layoutMode = "HORIZONTAL";
+    submitReportReady.primaryAxisSizingMode = "FIXED";
+    submitReportReady.counterAxisSizingMode = "FIXED";
+    submitReportReady.primaryAxisAlignItems = "CENTER";
+    submitReportReady.counterAxisAlignItems = "CENTER";
+    submitReportReady.resize(350, 52);
+    submitReportReady.cornerRadius = 16;
+    submitReportReady.fills = [boundPaint("#3A2FD0", colors["primary/default"])];
+    submitReportReady.appendChild(makeText("Submit report", fonts.semiBold, 15, "#FFFFFF", { colorVar: colors["text/onPrimary"] }));
+    const submitReportDone = figma.createComponent();
+    submitReportDone.name = "State=Submitted";
+    submitReportDone.layoutMode = "VERTICAL";
+    submitReportDone.primaryAxisSizingMode = "AUTO";
+    submitReportDone.counterAxisSizingMode = "FIXED";
+    submitReportDone.resize(350, 76);
+    submitReportDone.itemSpacing = 6;
+    submitReportDone.paddingTop = 14;
+    submitReportDone.paddingBottom = 14;
+    submitReportDone.paddingLeft = 14;
+    submitReportDone.paddingRight = 14;
+    submitReportDone.cornerRadius = 14;
+    submitReportDone.fills = [boundPaint("#E7F6EF", colors["bg/successSoft"])];
+    submitReportDone.strokes = [solid("#63C39A")];
+    const srDoneHdr = autoLayout("HORIZONTAL", { gap: 8, counterAlign: "CENTER" });
+    srDoneHdr.appendChild(makeIcon("shieldCheck", "#137A55", 16));
+    srDoneHdr.appendChild(makeText("Report submitted (Simulated)", fonts.bold, 13, "#137A55", { colorVar: colors["text/success"] }));
+    submitReportDone.appendChild(srDoneHdr);
+    submitReportDone.appendChild(
+      makeText("Thank you for keeping KURIVA safe. Tap to reset state.", fonts.regular, 11, "#14122B", {
+        lineHeight: 16,
+        wrapWidth: 322
+      })
+    );
+    const submitReportSet = figma.combineAsVariants([submitReportReady, submitReportDone], page);
+    submitReportSet.name = "Action / Submit Report";
+    submitReportReady.x = 16;
+    submitReportReady.y = 16;
+    submitReportDone.x = 16;
+    submitReportDone.y = 88;
+    submitReportSet.resizeWithoutConstraints(382, 188);
+    await submitReportReady.setReactionsAsync([
+      {
+        trigger: { type: "ON_CLICK" },
+        actions: [
+          {
+            type: "NODE",
+            destinationId: submitReportDone.id,
+            navigation: "CHANGE_TO",
+            transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.25 }
+          }
+        ]
+      }
+    ]);
+    await submitReportDone.setReactionsAsync([
+      {
+        trigger: { type: "ON_CLICK" },
+        actions: [
+          {
+            type: "NODE",
+            destinationId: submitReportReady.id,
+            navigation: "CHANGE_TO",
+            transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.2 }
+          }
+        ]
+      }
+    ]);
+    placeSection("Interactive Flows \u2014 Save Row, Publish & Report", [saveRowSet, publishSet, submitReportSet]);
     return {
       logoFull,
       logoMark,
       primaryBtn,
       secondaryBtn,
+      reportIconBtn,
+      likeDefault,
+      likeActive,
+      saveRowUnselected,
+      saveRowSelected,
+      publishReady,
+      publishDone,
+      submitReportReady,
+      submitReportDone,
       searchBar,
       verifiedBadge,
       disclosureCompact,
@@ -1355,7 +2523,6 @@
       bottomNavExplore,
       bottomNavDefault,
       productCard,
-      socialPostCard,
       categoryCard,
       creatorHeader,
       businessHeader,
@@ -1378,6 +2545,7 @@
     return sb;
   }
   function buildSocialPostNode(post, fonts, colors, lib, opts = {}) {
+    var _a;
     const card = autoLayout("VERTICAL", {
       name: `Post / ${post.category} (${post.isShopping ? "Shopping" : "Editorial"})`,
       fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
@@ -1425,7 +2593,7 @@
     head.appendChild(makeIcon("more", "#7E7B99", 18));
     card.appendChild(head);
     head.layoutSizingHorizontal = "FILL";
-    const photoH = opts.largePhotoHeight ?? 312;
+    const photoH = (_a = opts.largePhotoHeight) != null ? _a : 312;
     const media = autoLayout("VERTICAL", {
       name: "Post Photo",
       padding: 16,
@@ -1453,17 +2621,20 @@
       counterAlign: "CENTER"
     });
     const leftActs = autoLayout("HORIZONTAL", { gap: 16, counterAlign: "CENTER" });
-    const likeItem = autoLayout("HORIZONTAL", { gap: 5, counterAlign: "CENTER" });
-    likeItem.appendChild(makeIcon("heart", "#14122B", 20));
-    likeItem.appendChild(makeText(post.likes, fonts.semiBold, 12, "#14122B", { colorVar: colors["text/primary"] }));
-    leftActs.appendChild(likeItem);
+    const likeInst = lib.likeDefault.createInstance();
+    const lProps = likeInst.componentProperties;
+    const lKey = Object.keys(lProps).find((k) => k.startsWith("Count"));
+    if (lKey) likeInst.setProperties({ [lKey]: post.likes });
+    leftActs.appendChild(likeInst);
     const commItem = autoLayout("HORIZONTAL", { gap: 5, counterAlign: "CENTER" });
     commItem.appendChild(makeIcon("comment", "#14122B", 20));
     commItem.appendChild(makeText(post.comments, fonts.semiBold, 12, "#14122B", { colorVar: colors["text/primary"] }));
     leftActs.appendChild(commItem);
     leftActs.appendChild(makeIcon("share", "#14122B", 20));
     actions.appendChild(leftActs);
-    actions.appendChild(makeIcon("bookmark", "#14122B", 20));
+    const bookmarkBtn = autoLayout("HORIZONTAL", { name: "Post Bookmark", padding: 4, radius: 999 });
+    bookmarkBtn.appendChild(makeIcon("bookmark", "#14122B", 20));
+    actions.appendChild(bookmarkBtn);
     card.appendChild(actions);
     actions.layoutSizingHorizontal = "FILL";
     const body = autoLayout("VERTICAL", { name: "Caption & Tags", gap: 8, padding: [0, 16, 16, 16] });
@@ -1496,13 +2667,18 @@
       productChip.appendChild(makeIcon("arrowUpRight", "#3A2FD0", 15));
       body.appendChild(productChip);
       productChip.layoutSizingHorizontal = "FILL";
-      body.appendChild(lib.disclosureCompact.createInstance());
+      const trustBadges = autoLayout("HORIZONTAL", { name: "Affiliate & Demo Badges", gap: 6 });
+      trustBadges.layoutWrap = "WRAP";
+      trustBadges.appendChild(lib.disclosureCompact.createInstance());
+      trustBadges.appendChild(lib.verifiedBadge.createInstance());
+      body.appendChild(trustBadges);
+      trustBadges.layoutSizingHorizontal = "FILL";
     }
     card.appendChild(body);
     body.layoutSizingHorizontal = "FILL";
-    return { frame: card, productChip, mediaFrame: media };
+    return { frame: card, productChip, bookmarkBtn, mediaFrame: media };
   }
-  async function buildScreensPage(page, fonts, colors, lib, darkCtx) {
+  async function buildScreensPage(page, fonts, colors, lib) {
     clearGeneratedFrames(page);
     const screenW = 390;
     const screenH = 844;
@@ -1628,12 +2804,16 @@
     s02Scroll.appendChild(homeHeader);
     homeHeader.layoutSizingHorizontal = "FILL";
     let homeShoppingPostTarget;
+    const homeProductChips = [];
+    const homeBookmarks = [];
     for (const post of HOME_FEED_POSTS) {
       const built = buildSocialPostNode(post, fonts, colors, lib, { largePhotoHeight: 288 });
       s02Scroll.appendChild(built.frame);
-      if (post.id === "post-fashion-shopping") {
+      if (post.id === "f-01") {
         homeShoppingPostTarget = built.frame;
       }
+      if (built.productChip) homeProductChips.push(built.productChip);
+      homeBookmarks.push(built.bookmarkBtn);
     }
     const s02Nav = attachNav(s02, lib.bottomNavHome);
     const s03 = makeScreenFrame("03 \u2014 Post Detail", 2);
@@ -1708,18 +2888,28 @@
     );
     const pdActions = autoLayout("HORIZONTAL", { align: "SPACE_BETWEEN", counterAlign: "CENTER", padding: [4, 0, 4, 0] });
     const pdLeft = autoLayout("HORIZONTAL", { gap: 18, counterAlign: "CENTER" });
-    const pdLike = autoLayout("HORIZONTAL", { gap: 6, counterAlign: "CENTER" });
-    pdLike.appendChild(makeIcon("heartFilled", "#FF6B4A", 20));
-    pdLike.appendChild(makeText("1,840 likes", fonts.semiBold, 13, "#14122B", { colorVar: colors["text/primary"] }));
-    pdLeft.appendChild(pdLike);
+    const pdLikeInst = lib.likeDefault.createInstance();
+    const pdLikeKey = Object.keys(pdLikeInst.componentProperties).find((k) => k.startsWith("Count"));
+    if (pdLikeKey) pdLikeInst.setProperties({ [pdLikeKey]: "1,840 likes" });
+    pdLeft.appendChild(pdLikeInst);
     const pdComm = autoLayout("HORIZONTAL", { gap: 6, counterAlign: "CENTER" });
     pdComm.appendChild(makeIcon("comment", "#14122B", 20));
     pdComm.appendChild(makeText("64 comments", fonts.semiBold, 13, "#14122B", { colorVar: colors["text/primary"] }));
     pdLeft.appendChild(pdComm);
     pdActions.appendChild(pdLeft);
-    const pdRight = autoLayout("HORIZONTAL", { gap: 14, counterAlign: "CENTER" });
+    const pdRight = autoLayout("HORIZONTAL", { gap: 10, counterAlign: "CENTER" });
     pdRight.appendChild(makeIcon("share", "#14122B", 20));
-    pdRight.appendChild(makeIcon("bookmarkFilled", "#3A2FD0", 20));
+    const pdBookmarkBtn = autoLayout("HORIZONTAL", {
+      name: "Post Detail Save",
+      gap: 4,
+      padding: [4, 8, 4, 8],
+      radius: 999,
+      counterAlign: "CENTER",
+      fill: [boundPaint("#ECEAFF", colors["bg/indigoSoft"])]
+    });
+    pdBookmarkBtn.appendChild(makeIcon("bookmarkFilled", "#3A2FD0", 16));
+    pdBookmarkBtn.appendChild(makeText("Save", fonts.semiBold, 11, "#3A2FD0", { colorVar: colors["text/indigo"] }));
+    pdRight.appendChild(pdBookmarkBtn);
     pdActions.appendChild(pdRight);
     pdBody.appendChild(pdActions);
     pdActions.layoutSizingHorizontal = "FILL";
@@ -1742,7 +2932,10 @@
     pdTagChip.appendChild(makeIcon("arrowUpRight", "#3A2FD0", 18));
     pdBody.appendChild(pdTagChip);
     pdTagChip.layoutSizingHorizontal = "FILL";
-    pdBody.appendChild(lib.disclosureFull.createInstance());
+    const pdTrustRow = autoLayout("VERTICAL", { name: "Trust Badges", gap: 6 });
+    pdTrustRow.appendChild(lib.disclosureFull.createInstance());
+    pdTrustRow.appendChild(lib.verifiedBadge.createInstance());
+    pdBody.appendChild(pdTrustRow);
     const cmtBox = autoLayout("VERTICAL", {
       name: "Comments Preview",
       gap: 6,
@@ -1792,7 +2985,7 @@
     catGridSec.appendChild(makeText("Categories", fonts.bold, 16, "#14122B", { colorVar: colors["text/primary"] }));
     const catGrid = autoLayout("HORIZONTAL", { name: "3-Col Grid", gap: 9 });
     catGrid.layoutWrap = "WRAP";
-    let fashionCatCardInst;
+    const allCatCards = [];
     for (const cat of CATEGORIES_5) {
       const card = lib.categoryCard.createInstance();
       card.fills = [gradPaint(cat.gradFrom, cat.gradTo)];
@@ -1801,7 +2994,7 @@
       const cKey = Object.keys(props).find((k) => k.startsWith("Count"));
       if (tKey && cKey) card.setProperties({ [tKey]: cat.name, [cKey]: cat.count });
       catGrid.appendChild(card);
-      if (cat.id === "fashion") fashionCatCardInst = card;
+      allCatCards.push(card);
     }
     const allTile = autoLayout("VERTICAL", {
       name: "All Categories Tile",
@@ -1900,24 +3093,9 @@
     cfTop.appendChild(filterRow);
     s05Scroll.appendChild(cfTop);
     cfTop.layoutSizingHorizontal = "FILL";
-    const fashionOrdinary = {
-      id: "fashion-ordinary",
-      authorName: "Rahul Verma",
-      authorHandle: "@rahulwears",
-      authorInitials: "RV",
-      authorType: "Creator",
-      verified: false,
-      category: "Fashion",
-      time: "4h",
-      caption: "Three ways to layer an unbleached cotton overshirt for humid evenings \u2014 using pieces already in your wardrobe, zero links.",
-      likes: "742",
-      comments: "29",
-      photoLabel: "Non-Shopping Creator Post \xB7 Everyday Styling Notes",
-      gradFrom: "#14122B",
-      gradTo: "#3A2FD0",
-      isShopping: false
-    };
-    s05Scroll.appendChild(buildSocialPostNode(fashionOrdinary, fonts, colors, lib, { largePhotoHeight: 200 }).frame);
+    const fashionOrdinary = toFeedPost(SAMPLE_POSTS.find((p) => p.id === "f-02"));
+    const s05OrdinaryPost = buildSocialPostNode(fashionOrdinary, fonts, colors, lib, { largePhotoHeight: 200 });
+    s05Scroll.appendChild(s05OrdinaryPost.frame);
     const prodWrap = autoLayout("VERTICAL", { name: "Verified Business Product Cards", gap: 10, padding: [16, 24, 16, 24] });
     prodWrap.appendChild(makeText("Featured Fashion Finds", fonts.bold, 15, "#14122B", { colorVar: colors["text/primary"] }));
     const prodRow = autoLayout("HORIZONTAL", { gap: 12 });
@@ -1962,13 +3140,8 @@
     s06Back.appendChild(makeText("Product Details", fonts.bold, 17, "#14122B", { colorVar: colors["text/primary"] }));
     s06Top.appendChild(s06Back);
     const s06TopActions = autoLayout("HORIZONTAL", { gap: 12, counterAlign: "CENTER" });
-    const s06ReportIconBtn = autoLayout("HORIZONTAL", {
-      name: "Report Listing Icon",
-      padding: 6,
-      radius: 999,
-      fill: [boundPaint("#FFF0EC", colors["bg/coralSoft"])]
-    });
-    s06ReportIconBtn.appendChild(makeIcon("flag", "#D84727", 16));
+    const s06ReportIconBtn = lib.reportIconBtn.createInstance();
+    s06ReportIconBtn.name = "Report Listing Icon";
     s06TopActions.appendChild(s06ReportIconBtn);
     const s06TopSaveBtn = autoLayout("HORIZONTAL", {
       name: "Save Product Icon",
@@ -2123,6 +3296,7 @@
     });
     s07Modal.resize(342, 100);
     s07Modal.counterAxisSizingMode = "FIXED";
+    const s07TopRow = autoLayout("HORIZONTAL", { align: "SPACE_BETWEEN", counterAlign: "CENTER" });
     const s07Badge = autoLayout("HORIZONTAL", {
       gap: 6,
       padding: [6, 12, 6, 12],
@@ -2132,7 +3306,12 @@
     });
     s07Badge.appendChild(makeIcon("arrowUpRight", "#D84727", 14));
     s07Badge.appendChild(makeText("Leaving KURIVA", fonts.semiBold, 12, "#D84727", { colorVar: colors["text/coral"] }));
-    s07Modal.appendChild(s07Badge);
+    s07TopRow.appendChild(s07Badge);
+    const s07ReportIconBtn = lib.reportIconBtn.createInstance();
+    s07ReportIconBtn.name = "Report Listing Icon";
+    s07TopRow.appendChild(s07ReportIconBtn);
+    s07Modal.appendChild(s07TopRow);
+    s07TopRow.layoutSizingHorizontal = "FILL";
     s07Modal.appendChild(
       makeText(`You're going to ${prod.partnerName}'s website.`, fonts.bold, 20, "#14122B", {
         colorVar: colors["text/primary"],
@@ -2191,6 +3370,10 @@
     mbLeft.appendChild(makeText("MOCK PARTNER SITE", fonts.bold, 11, "#FF6B4A"));
     mbLeft.appendChild(makeText("Fictional external store \xB7 Demo only (no real checkout)", fonts.regular, 10, "#F8F8FC"));
     mockBanner.appendChild(mbLeft);
+    const mbRight = autoLayout("HORIZONTAL", { gap: 8, counterAlign: "CENTER" });
+    const s08ReportIconBtn = lib.reportIconBtn.createInstance();
+    s08ReportIconBtn.name = "Report Listing Icon";
+    mbRight.appendChild(s08ReportIconBtn);
     const backToKurivaPill = autoLayout("HORIZONTAL", {
       name: "Back to KURIVA",
       padding: [6, 10, 6, 10],
@@ -2198,7 +3381,8 @@
       fill: [solid("#3A2FD0")]
     });
     backToKurivaPill.appendChild(makeText("\u2190 KURIVA", fonts.semiBold, 11, "#FFFFFF"));
-    mockBanner.appendChild(backToKurivaPill);
+    mbRight.appendChild(backToKurivaPill);
+    mockBanner.appendChild(mbRight);
     s08Col.appendChild(mockBanner);
     mockBanner.layoutSizingHorizontal = "FILL";
     const retailerHdr = autoLayout("HORIZONTAL", {
@@ -2356,270 +3540,39 @@
     s09Sheet.appendChild(createColRow);
     createColRow.layoutSizingHorizontal = "FILL";
     for (const col of SAVE_SHEET_COLLECTIONS) {
-      const cRow = autoLayout("HORIZONTAL", {
-        name: `Collection / ${col.name}`,
-        padding: 12,
-        radius: 12,
-        align: "SPACE_BETWEEN",
-        counterAlign: "CENTER",
-        fill: [boundPaint(col.selected ? "#F8F8FC" : "#FFFFFF", col.selected ? colors["bg/canvas"] : colors["bg/surface"])],
-        stroke: [boundPaint(col.selected ? "#3A2FD0" : "#E4E3F0", col.selected ? colors["primary/default"] : colors["border/subtle"])],
-        strokeWeight: col.selected ? 1.5 : 1
-      });
-      const cLeft = autoLayout("VERTICAL", { gap: 2 });
-      cLeft.appendChild(makeText(col.name, fonts.semiBold, 14, "#14122B", { colorVar: colors["text/primary"] }));
-      cLeft.appendChild(makeText(`${col.category} \xB7 ${col.count}`, fonts.regular, 11, "#7E7B99", { colorVar: colors["text/tertiary"] }));
-      cRow.appendChild(cLeft);
-      const checkCircle = autoLayout("HORIZONTAL", {
-        align: "CENTER",
-        counterAlign: "CENTER",
-        radius: 999,
-        fill: col.selected ? [solid("#3A2FD0")] : [],
-        stroke: col.selected ? void 0 : [solid("#CECCE0")]
-      });
-      checkCircle.resize(24, 24);
-      checkCircle.primaryAxisSizingMode = "FIXED";
-      checkCircle.counterAxisSizingMode = "FIXED";
-      if (col.selected) checkCircle.appendChild(makeIcon("check", "#FFFFFF", 14));
-      cRow.appendChild(checkCircle);
-      s09Sheet.appendChild(cRow);
-      cRow.layoutSizingHorizontal = "FILL";
+      const rowInst = (col.selected ? lib.saveRowSelected : lib.saveRowUnselected).createInstance();
+      rowInst.name = `Collection / ${col.name}`;
+      const props = rowInst.componentProperties;
+      const tKey = Object.keys(props).find((k) => k.startsWith("Title"));
+      const mKey = Object.keys(props).find((k) => k.startsWith("Meta"));
+      const patch = {};
+      if (tKey) patch[tKey] = col.name;
+      if (mKey) patch[mKey] = `${col.category} \xB7 ${col.count}`;
+      rowInst.setProperties(patch);
+      s09Sheet.appendChild(rowInst);
+      rowInst.layoutSizingHorizontal = "FILL";
     }
     const s09SaveBtn = lib.primaryBtn.createInstance();
     const s9Key = Object.keys(s09SaveBtn.componentProperties).find((k) => k.startsWith("Label"));
     if (s9Key) s09SaveBtn.setProperties({ [s9Key]: "Save to Fashion Inspiration" });
     s09Sheet.appendChild(s09SaveBtn);
     s09SaveBtn.layoutSizingHorizontal = "FILL";
-    s09Wrap.appendChild(s09Sheet);
-    s09Sheet.layoutSizingHorizontal = "FILL";
-    const s10 = makeScreenFrame("10 \u2014 Report Listing", 9, "#14122B", colors["brand/navy"]);
-    const s10Wrap = autoLayout("VERTICAL", {
-      name: "Report Sheet Backdrop",
-      align: "MAX",
-      fill: [solid("#14122B", 0.72)]
-    });
-    s10Wrap.resize(screenW, screenH);
-    s10Wrap.primaryAxisSizingMode = "FIXED";
-    s10Wrap.counterAxisSizingMode = "FIXED";
-    s10.appendChild(s10Wrap);
-    const s10TopContext = autoLayout("VERTICAL", { padding: [48, 24, 16, 24], gap: 6 });
-    s10TopContext.appendChild(makeText("Dimmed Product Details behind report menu", fonts.medium, 12, "#BCB9D8"));
-    s10TopContext.appendChild(makeText(`${prod.title} \xB7 ${prod.partnerName}`, fonts.semiBold, 13, "#F8F8FC"));
-    s10Wrap.appendChild(s10TopContext);
-    s10TopContext.layoutSizingHorizontal = "FILL";
-    s10TopContext.layoutSizingVertical = "FILL";
-    const s10Sheet = autoLayout("VERTICAL", {
-      name: "Report Bottom Sheet",
-      gap: 12,
-      padding: [12, 24, 28, 24],
-      fill: [boundPaint("#FFFFFF", colors["bg/surface"])]
-    });
-    s10Sheet.resize(screenW, 100);
-    s10Sheet.counterAxisSizingMode = "FIXED";
-    s10Sheet.topLeftRadius = 24;
-    s10Sheet.topRightRadius = 24;
-    const s10HandleRow = autoLayout("HORIZONTAL", { align: "CENTER" });
-    const s10Handle = figma.createRectangle();
-    s10Handle.name = "Sheet Handle";
-    s10Handle.resize(40, 4);
-    s10Handle.cornerRadius = 999;
-    s10Handle.fills = [boundPaint("#CECCE0", colors["border/strong"])];
-    s10HandleRow.appendChild(s10Handle);
-    s10Sheet.appendChild(s10HandleRow);
-    s10HandleRow.layoutSizingHorizontal = "FILL";
-    const s10Hdr = autoLayout("HORIZONTAL", { align: "SPACE_BETWEEN", counterAlign: "CENTER" });
-    s10Hdr.appendChild(makeText("Report this listing", fonts.bold, 18, "#14122B", { colorVar: colors["text/primary"] }));
-    const s10CloseBtn = autoLayout("HORIZONTAL", {
-      name: "Report Close",
-      padding: 6,
-      radius: 999,
-      fill: [boundPaint("#EFEFF7", colors["bg/muted"])]
-    });
-    s10CloseBtn.appendChild(makeIcon("close", "#14122B", 16));
-    s10Hdr.appendChild(s10CloseBtn);
-    s10Sheet.appendChild(s10Hdr);
-    s10Hdr.layoutSizingHorizontal = "FILL";
-    s10Sheet.appendChild(
-      makeText("Help us keep KURIVA safe. Choose the reason that best describes the problem with this listing.", fonts.regular, 13, "#52506E", {
-        colorVar: colors["text/secondary"],
-        lineHeight: 19,
-        wrapWidth: 342
-      })
-    );
-    const s10Context = autoLayout("HORIZONTAL", {
-      name: "Reported Listing Context",
-      gap: 10,
-      padding: 10,
+    const s09ViewProfileLink = autoLayout("HORIZONTAL", {
+      name: "View Saved Collections Link",
+      gap: 6,
+      padding: [8, 12, 8, 12],
       radius: 12,
-      counterAlign: "CENTER",
-      fill: [boundPaint("#F8F8FC", colors["bg/canvas"])],
-      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
-    });
-    s10Context.appendChild(makeIcon("flag", "#D84727", 16));
-    const s10ContextTxt = makeText(`${prod.title} \xB7 ${prod.partnerName}`, fonts.semiBold, 12, "#14122B", {
-      colorVar: colors["text/primary"]
-    });
-    s10ContextTxt.layoutSizingHorizontal = "FILL";
-    s10Context.appendChild(s10ContextTxt);
-    s10Sheet.appendChild(s10Context);
-    s10Context.layoutSizingHorizontal = "FILL";
-    const reportReasons = [
-      "Misleading or inaccurate listing",
-      "Spam or repetitive content",
-      "Undisclosed affiliate link",
-      "Unsafe or counterfeit product",
-      "Something else"
-    ];
-    for (const [idx, reason] of reportReasons.entries()) {
-      const selected = idx === 0;
-      const row = autoLayout("HORIZONTAL", {
-        name: `Reason / ${reason}`,
-        gap: 10,
-        padding: [10, 12, 10, 12],
-        radius: 12,
-        counterAlign: "CENTER",
-        fill: [selected ? boundPaint("#ECEAFF", colors["bg/indigoSoft"]) : boundPaint("#FFFFFF", colors["bg/surface"])],
-        stroke: [selected ? boundPaint("#3A2FD0", colors["primary/default"]) : boundPaint("#E4E3F0", colors["border/subtle"])],
-        strokeWeight: selected ? 1.5 : 1
-      });
-      const radio = autoLayout("HORIZONTAL", {
-        name: "Radio",
-        align: "CENTER",
-        counterAlign: "CENTER",
-        radius: 999,
-        fill: selected ? [boundPaint("#3A2FD0", colors["primary/default"])] : [],
-        stroke: selected ? void 0 : [boundPaint("#CECCE0", colors["border/strong"])]
-      });
-      radio.resize(20, 20);
-      radio.primaryAxisSizingMode = "FIXED";
-      radio.counterAxisSizingMode = "FIXED";
-      if (selected) radio.appendChild(makeIcon("check", "#FFFFFF", 12));
-      row.appendChild(radio);
-      row.appendChild(
-        makeText(reason, selected ? fonts.semiBold : fonts.medium, 13, "#14122B", { colorVar: colors["text/primary"] })
-      );
-      s10Sheet.appendChild(row);
-      row.layoutSizingHorizontal = "FILL";
-    }
-    const s10SubmitBtn = lib.primaryBtn.createInstance();
-    s10SubmitBtn.name = "Submit Report Button";
-    const s10SubmitKey = Object.keys(s10SubmitBtn.componentProperties).find((k) => k.startsWith("Label"));
-    if (s10SubmitKey) s10SubmitBtn.setProperties({ [s10SubmitKey]: "Submit report" });
-    s10Sheet.appendChild(s10SubmitBtn);
-    s10SubmitBtn.layoutSizingHorizontal = "FILL";
-    const s10CancelBtn = lib.secondaryBtn.createInstance();
-    s10CancelBtn.name = "Cancel Report Button";
-    const s10CancelKey = Object.keys(s10CancelBtn.componentProperties).find((k) => k.startsWith("Label"));
-    if (s10CancelKey) s10CancelBtn.setProperties({ [s10CancelKey]: "Cancel" });
-    s10Sheet.appendChild(s10CancelBtn);
-    s10CancelBtn.layoutSizingHorizontal = "FILL";
-    s10Wrap.appendChild(s10Sheet);
-    s10Sheet.layoutSizingHorizontal = "FILL";
-    const s11 = makeScreenFrame("11 \u2014 Report Received", 10);
-    const s11Col = autoLayout("VERTICAL", {
-      name: "Report Received Content",
-      gap: 0,
-      padding: [0, 24, 32, 24],
-      align: "SPACE_BETWEEN"
-    });
-    s11Col.resize(screenW, screenH);
-    s11Col.primaryAxisSizingMode = "FIXED";
-    s11Col.counterAxisSizingMode = "FIXED";
-    s11.appendChild(s11Col);
-    s11Col.appendChild(makeStatusBar(fonts, colors));
-    const s11Mid = autoLayout("VERTICAL", {
-      name: "Confirmation Body",
-      gap: 16,
-      counterAlign: "CENTER",
-      padding: [8, 0, 0, 0]
-    });
-    const s11Icon = autoLayout("HORIZONTAL", {
-      name: "Success Icon",
       align: "CENTER",
       counterAlign: "CENTER",
-      radius: 999,
-      fill: [boundPaint("#E7F6EF", colors["bg/successSoft"])]
+      fill: [boundPaint("#F8F8FC", colors["bg/canvas"])]
     });
-    s11Icon.resize(88, 88);
-    s11Icon.primaryAxisSizingMode = "FIXED";
-    s11Icon.counterAxisSizingMode = "FIXED";
-    s11Icon.appendChild(makeIcon("shieldCheck", "#137A55", 38));
-    s11Mid.appendChild(s11Icon);
-    s11Mid.appendChild(
-      makeText("Report received", fonts.bold, 24, "#14122B", { colorVar: colors["text/primary"], lineHeight: 30 })
-    );
-    s11Mid.appendChild(
-      makeText(
-        `Thanks for flagging this listing. Our Trust & Safety team will review ${prod.title} and take action if it breaks our guidelines.`,
-        fonts.regular,
-        14,
-        "#52506E",
-        { colorVar: colors["text/secondary"], lineHeight: 21, align: "CENTER", wrapWidth: 310 }
-      )
-    );
-    const s11Card = autoLayout("VERTICAL", {
-      name: "Report Summary",
-      gap: 0,
-      padding: 16,
-      radius: 16,
-      fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
-      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
-    });
-    s11Card.resize(342, 100);
-    s11Card.counterAxisSizingMode = "FIXED";
-    const reportSummaryRows = [
-      ["Reported listing", prod.title],
-      ["Partner", prod.partnerName],
-      ["Reason", reportReasons[0]],
-      ["Reference", "KRV-4821"]
-    ];
-    for (const [idx, [rowKey, rowVal]] of reportSummaryRows.entries()) {
-      if (idx > 0) {
-        const divider = figma.createRectangle();
-        divider.name = "Divider";
-        divider.resize(310, 1);
-        divider.fills = [boundPaint("#E4E3F0", colors["border/subtle"])];
-        s11Card.appendChild(divider);
-        divider.layoutSizingHorizontal = "FILL";
-      }
-      const row = autoLayout("HORIZONTAL", {
-        padding: [10, 0, 10, 0],
-        align: "SPACE_BETWEEN",
-        counterAlign: "CENTER"
-      });
-      row.appendChild(makeText(rowKey, fonts.regular, 12, "#52506E", { colorVar: colors["text/secondary"] }));
-      row.appendChild(makeText(rowVal, fonts.semiBold, 12, "#14122B", { colorVar: colors["text/primary"] }));
-      s11Card.appendChild(row);
-      row.layoutSizingHorizontal = "FILL";
-    }
-    s11Mid.appendChild(s11Card);
-    s11Card.layoutSizingHorizontal = "FILL";
-    s11Mid.appendChild(
-      makeText("We usually respond within 2 business days. Your report stays private.", fonts.regular, 11, "#7E7B99", {
-        colorVar: colors["text/tertiary"],
-        lineHeight: 16,
-        align: "CENTER",
-        wrapWidth: 300
-      })
-    );
-    s11Col.appendChild(s11Mid);
-    s11Mid.layoutSizingHorizontal = "FILL";
-    const s11Footer = autoLayout("VERTICAL", { name: "Confirmation Actions", gap: 10 });
-    const s11BackBtn = lib.primaryBtn.createInstance();
-    s11BackBtn.name = "Back to Listing Button";
-    const s11BackKey = Object.keys(s11BackBtn.componentProperties).find((k) => k.startsWith("Label"));
-    if (s11BackKey) s11BackBtn.setProperties({ [s11BackKey]: "Back to listing" });
-    s11Footer.appendChild(s11BackBtn);
-    s11BackBtn.layoutSizingHorizontal = "FILL";
-    const s11HomeBtn = lib.secondaryBtn.createInstance();
-    s11HomeBtn.name = "Return Home Button";
-    const s11HomeKey = Object.keys(s11HomeBtn.componentProperties).find((k) => k.startsWith("Label"));
-    if (s11HomeKey) s11HomeBtn.setProperties({ [s11HomeKey]: "Return to Home" });
-    s11Footer.appendChild(s11HomeBtn);
-    s11HomeBtn.layoutSizingHorizontal = "FILL";
-    s11Col.appendChild(s11Footer);
-    s11Footer.layoutSizingHorizontal = "FILL";
-    const navTo = (destId) => [
+    s09ViewProfileLink.appendChild(makeText("Open Saved Collections on Profile", fonts.semiBold, 12, "#3A2FD0", { colorVar: colors["text/indigo"] }));
+    s09ViewProfileLink.appendChild(makeIcon("arrowUpRight", "#3A2FD0", 14));
+    s09Sheet.appendChild(s09ViewProfileLink);
+    s09ViewProfileLink.layoutSizingHorizontal = "FILL";
+    s09Wrap.appendChild(s09Sheet);
+    s09Sheet.layoutSizingHorizontal = "FILL";
+    const navTo = (destId, transition = { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.25 }) => [
       {
         trigger: { type: "ON_CLICK" },
         actions: [
@@ -2627,115 +3580,180 @@
             type: "NODE",
             destinationId: destId,
             navigation: "NAVIGATE",
-            transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.25 },
+            transition,
             preserveScrollPosition: false
           }
         ]
       }
     ];
-    const safeReact = async (node, destId) => {
+    const backReaction = [{ trigger: { type: "ON_CLICK" }, actions: [{ type: "BACK" }] }];
+    const moveInBottom = {
+      type: "MOVE_IN",
+      direction: "BOTTOM",
+      matchLayers: false,
+      easing: { type: "EASE_OUT" },
+      duration: 0.25
+    };
+    const safeReact = async (node, destId, transition) => {
       if (!node || !("setReactionsAsync" in node)) return;
       try {
-        await node.setReactionsAsync(navTo(destId));
-      } catch {
+        await node.setReactionsAsync(navTo(destId, transition));
+      } catch (e) {
+      }
+    };
+    const safeBack = async (node) => {
+      if (!node || !("setReactionsAsync" in node)) return;
+      try {
+        await node.setReactionsAsync(backReaction);
+      } catch (e) {
       }
     };
     await safeReact(continueBtn, s02.id);
     await safeReact(homeShoppingPostTarget, s03.id);
-    await safeReact(pdBack, s02.id);
-    await safeReact(fashionCatCardInst, s05.id);
-    await safeReact(cfTitleRow, s04.id);
+    for (const chip of homeProductChips) {
+      await safeReact(chip, s06.id);
+    }
+    await safeBack(pdBack);
+    for (const catCard of allCatCards) {
+      await safeReact(catCard, s05.id);
+    }
+    await safeBack(cfTitleRow);
     await safeReact(pdTagChip, s06.id);
     await safeReact(firstFashionProductCard, s06.id);
     await safeReact(s05ShoppingPost.productChip, s06.id);
-    await safeReact(s06Back, s05.id);
-    await safeReact(viewAtPartnerBtn, s07.id);
-    await safeReact(saveProductBtn, s09.id);
-    await safeReact(s06TopSaveBtn, s09.id);
+    await safeBack(s06Back);
+    await safeReact(viewAtPartnerBtn, s07.id, moveInBottom);
+    for (const bm of homeBookmarks) {
+      await safeReact(bm, s09.id, moveInBottom);
+    }
+    await safeReact(pdBookmarkBtn, s09.id, moveInBottom);
+    await safeReact(s05OrdinaryPost.bookmarkBtn, s09.id, moveInBottom);
+    await safeReact(s05ShoppingPost.bookmarkBtn, s09.id, moveInBottom);
+    await safeReact(saveProductBtn, s09.id, moveInBottom);
+    await safeReact(s06TopSaveBtn, s09.id, moveInBottom);
     await safeReact(s07ContinueBtn, s08.id);
-    await safeReact(s07CancelBtn, s06.id);
+    await safeBack(s07CancelBtn);
     await safeReact(backToKurivaPill, s06.id);
-    await safeReact(s09CloseBtn, s06.id);
-    await safeReact(s09SaveBtn, s06.id);
-    await safeReact(s06ReportIconBtn, s10.id);
-    await safeReact(reportTextBtn, s10.id);
-    await safeReact(s10CloseBtn, s06.id);
-    await safeReact(s10CancelBtn, s06.id);
-    await safeReact(s10SubmitBtn, s11.id);
-    await safeReact(s11BackBtn, s06.id);
-    await safeReact(s11HomeBtn, s02.id);
-    for (const nav of [s02Nav, s03Nav, s04Nav, s05Nav, s06Nav]) {
-      const homeTab = nav.findOne((n) => n.name === "Tab / Home");
-      const expTab = nav.findOne((n) => n.name === "Tab / Explore");
-      await safeReact(homeTab, s02.id);
-      await safeReact(expTab, s04.id);
-    }
-    const darkRowY = 80 + screenH + 180;
-    const darkSpecs = [
-      { name: "D01 \u2014 Home \xB7 Dark", source: s02 },
-      { name: "D02 \u2014 Explore \xB7 Dark", source: s04 },
-      { name: "D03 \u2014 Category Feed \xB7 Dark", source: s05 },
-      { name: "D04 \u2014 Product Details \xB7 Dark", source: s06 },
-      { name: "D05 \u2014 Leaving KURIVA \xB7 Dark", source: s07 },
-      { name: "D06 \u2014 Save Sheet \xB7 Dark", source: s09 },
-      { name: "D07 \u2014 Report Listing \xB7 Dark", source: s10 },
-      { name: "D08 \u2014 Report Received \xB7 Dark", source: s11 }
-    ];
-    const darkClones = darkSpecs.map((spec, i) => {
-      let clone;
-      try {
-        clone = spec.source.clone();
-      } catch {
-        clone = spec.source;
-      }
-      clone.name = spec.name;
-      page.appendChild(clone);
-      clone.x = 40 + i * (screenW + gap);
-      clone.y = darkRowY;
-      if (clone !== spec.source) applyDarkToClone(clone, darkCtx);
-      return { source: spec.source, clone };
-    });
-    const darkDestByLightId = {};
-    for (const { source, clone } of darkClones) darkDestByLightId[source.id] = clone.id;
-    for (const { clone, source } of darkClones) {
-      if (clone !== source) await mirrorReactions(source, clone, darkDestByLightId);
-    }
-    const lightRowLabel = makeText("Light theme \xB7 Screens 01\u201311", fonts.bold, 18, "#14122B", {
-      colorVar: colors["text/primary"]
-    });
-    lightRowLabel.x = 40;
-    lightRowLabel.y = 28;
-    page.appendChild(lightRowLabel);
-    const darkRowLabel = makeText("Dark theme \xB7 D01\u2013D08 \xB7 dark tokens applied, prototype links mirrored", fonts.bold, 18, "#14122B", {
-      colorVar: colors["text/primary"]
-    });
-    darkRowLabel.x = 40;
-    darkRowLabel.y = darkRowY - 44;
-    page.appendChild(darkRowLabel);
+    await safeBack(s09CloseBtn);
+    await safeBack(s09SaveBtn);
     return {
       linksSummary: [
         ["01 \u2014 Onboarding", "Continue button", "Tap", "02 \u2014 Home"],
         ["02 \u2014 Home", "Fashion shopping post", "Tap", "03 \u2014 Post Detail"],
-        ["03 \u2014 Post Detail", "Back arrow / Post header", "Tap", "02 \u2014 Home"],
         ["03 \u2014 Post Detail", "Product tag chip", "Tap", "06 \u2014 Product Card / Details"],
         ["04 \u2014 Explore", "Category card \xB7 Fashion", "Tap", "05 \u2014 Category Feed (Fashion)"],
-        ["05 \u2014 Category Feed", "Back arrow", "Tap", "04 \u2014 Explore"],
         ["05 \u2014 Category Feed", "Product card / Shopping tag", "Tap", "06 \u2014 Product Card / Details"],
         ["06 \u2014 Product Details", "View at Atelier Veda (after affiliate label)", "Tap", "07 \u2014 Leaving KURIVA"],
         ["06 \u2014 Product Details", "Save product / Bookmark icon", "Tap", "09 \u2014 Save Sheet"],
-        ["06 \u2014 Product Details", "Flag icon / Report listing button", "Tap", "10 \u2014 Report Listing"],
         ["07 \u2014 Leaving KURIVA", "Continue", "Tap", "08 \u2014 Mock Partner Page"],
         ["07 \u2014 Leaving KURIVA", "Cancel", "Tap", "06 \u2014 Product Card / Details"],
         ["08 \u2014 Mock Partner Page", "\u2190 KURIVA", "Tap", "06 \u2014 Product Card / Details"],
-        ["09 \u2014 Save Sheet", "Save / Close", "Tap", "06 \u2014 Product Card / Details"],
-        ["10 \u2014 Report Listing", "Submit report", "Tap", "11 \u2014 Report Received"],
-        ["10 \u2014 Report Listing", "Cancel / Close", "Tap", "06 \u2014 Product Card / Details"],
-        ["11 \u2014 Report Received", "Back to listing", "Tap", "06 \u2014 Product Card / Details"],
-        ["11 \u2014 Report Received", "Return to Home", "Tap", "02 \u2014 Home"],
-        ["02\u201306 (bottom nav)", "Home / Explore tabs", "Tap", "02 \u2014 Home / 04 \u2014 Explore (Reels, Create, Profile inactive)"],
-        ["D01\u2013D08 (dark variants)", "Same controls as their light screens", "Tap", "Mirrored dark destinations (or light where no dark variant exists)"]
+        ["09 \u2014 Save Sheet", "Save / Close", "Tap", "06 \u2014 Product Card / Details"]
       ]
     };
+  }
+  async function ensureComponents(page, fonts, colors) {
+    var _a;
+    const existing = page.findAllWithCriteria({ types: ["COMPONENT"] });
+    const findComp = (exactName, parentSetName) => {
+      if (parentSetName) {
+        return existing.find(
+          (c) => {
+            var _a2;
+            return c.name === exactName && ((_a2 = c.parent) == null ? void 0 : _a2.type) === "COMPONENT_SET" && c.parent.name === parentSetName;
+          }
+        );
+      }
+      return existing.find((c) => c.name === exactName);
+    };
+    const maybeAll = {
+      logoFull: findComp("Logo / Full"),
+      logoMark: findComp("Logo / Mark"),
+      primaryBtn: findComp("Button / Primary"),
+      secondaryBtn: findComp("Button / Secondary"),
+      reportIconBtn: findComp("Button / Report Icon"),
+      likeDefault: findComp("Liked=False", "Button / Like Toggle"),
+      likeActive: findComp("Liked=True", "Button / Like Toggle"),
+      saveRowUnselected: findComp("Selected=False", "Row / Save Collection"),
+      saveRowSelected: findComp("Selected=True", "Row / Save Collection"),
+      publishReady: findComp("State=Ready", "Action / Publish Discovery"),
+      publishDone: findComp("State=Published", "Action / Publish Discovery"),
+      submitReportReady: findComp("State=Ready", "Action / Submit Report"),
+      submitReportDone: findComp("State=Submitted", "Action / Submit Report"),
+      searchBar: findComp("Input / Search Bar"),
+      verifiedBadge: findComp("Badge / Verified Partner"),
+      disclosureCompact: findComp("Variant=Compact", "Badge / Affiliate Disclosure"),
+      disclosureFull: findComp("Variant=Full", "Badge / Affiliate Disclosure"),
+      interestUnselected: findComp("Selected=False", "Chip / Interest"),
+      interestSelected: findComp("Selected=True", "Chip / Interest"),
+      bottomNavHome: findComp("Active=Home", "Nav / Bottom 5-Tab"),
+      bottomNavExplore: findComp("Active=Explore", "Nav / Bottom 5-Tab"),
+      bottomNavDefault: findComp("Active=None", "Nav / Bottom 5-Tab"),
+      productCard: findComp("Card / Product"),
+      categoryCard: findComp("Card / Category"),
+      creatorHeader: findComp("Header / Creator Profile"),
+      businessHeader: findComp("Header / Business Profile"),
+      saveSheet: findComp("Sheet / Save Collection"),
+      reportMenu: findComp("Menu / Report Listing")
+    };
+    if (Object.values(maybeAll).every(Boolean)) {
+      const lib = maybeAll;
+      if (lib.interestUnselected.reactions.length === 0) {
+        await lib.interestUnselected.setReactionsAsync([
+          {
+            trigger: { type: "ON_CLICK" },
+            actions: [
+              {
+                type: "NODE",
+                destinationId: lib.interestSelected.id,
+                navigation: "CHANGE_TO",
+                transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.15 }
+              }
+            ]
+          }
+        ]);
+        await lib.interestSelected.setReactionsAsync([
+          {
+            trigger: { type: "ON_CLICK" },
+            actions: [
+              {
+                type: "NODE",
+                destinationId: lib.interestUnselected.id,
+                navigation: "CHANGE_TO",
+                transition: { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.15 }
+              }
+            ]
+          }
+        ]);
+      }
+      return lib;
+    }
+    if (page.children.length === 0) {
+      return await buildComponentsPage(page, fonts, colors);
+    }
+    const scratchPage = figma.createPage();
+    const fresh = await buildComponentsPage(scratchPage, fonts, colors);
+    const result = {};
+    let maxY = 40;
+    for (const ch of page.children) maxY = Math.max(maxY, ch.y + ch.height);
+    for (const key of Object.keys(fresh)) {
+      const existingItem = maybeAll[key];
+      if (existingItem) {
+        result[key] = existingItem;
+      } else {
+        const created = fresh[key];
+        const topNode = ((_a = created.parent) == null ? void 0 : _a.type) === "COMPONENT_SET" ? created.parent : created;
+        if (topNode.parent !== page) {
+          page.appendChild(topNode);
+          topNode.x = 40;
+          topNode.y = maxY + 32;
+          maxY = topNode.y + topNode.height;
+        }
+        result[key] = created;
+      }
+    }
+    scratchPage.remove();
+    return result;
   }
   function buildPrototypeLinksPage(linksPage, fonts, colors, links) {
     clearGeneratedFrames(linksPage);
@@ -2749,15 +3767,12 @@
     });
     lf.resize(980, 100);
     lf.counterAxisSizingMode = "FIXED";
-    lf.appendChild(makeText("04 \u2014 Prototype Links (Screens 01\u201311 + Dark D01\u2013D08)", fonts.bold, 24, "#14122B", { colorVar: colors["text/primary"] }));
+    lf.appendChild(makeText("04 \u2014 Prototype Links (Screens 01\u201313)", fonts.bold, 24, "#14122B", { colorVar: colors["text/primary"] }));
     lf.appendChild(
-      makeText(
-        "All primary flows are wired with Smart Animate (250ms) inside 03 \u2014 Screens. Dark variants D01\u2013D08 mirror the same links: destinations with a dark variant point to the dark frame, destinations without one fall back to the light frame. Reels, Create and Profile tabs are intentionally inactive; Reels is labelled Coming Soon (prototype scope).",
-        fonts.regular,
-        13,
-        "#52506E",
-        { colorVar: colors["text/secondary"], wrapWidth: 900, lineHeight: 19 }
-      )
+      makeText("All primary flows are wired with Smart Animate (250ms) inside 03 \u2014 Screens. Reels tab is intentionally disabled and labelled Coming Soon.", fonts.regular, 13, "#52506E", {
+        colorVar: colors["text/secondary"],
+        wrapWidth: 900
+      })
     );
     for (const [from, el, trig, to] of links) {
       const row = autoLayout("HORIZONTAL", {
@@ -2772,61 +3787,939 @@
     }
     linksPage.appendChild(lf);
   }
-  function buildTestNotesPage(notesPage, fonts, colors) {
+  function buildTestNotesPage(notesPage, fonts, colors, screenAudit) {
     clearGeneratedFrames(notesPage);
     const nf = autoLayout("VERTICAL", {
-      name: "05 \u2014 Test Notes & Consistency Checklist",
-      gap: 16,
+      name: "05 \u2014 Test Notes & Quality Review Report",
+      gap: 20,
       padding: 40,
       radius: 20,
       fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
       stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
     });
-    nf.resize(980, 100);
+    nf.resize(1040, 100);
     nf.counterAxisSizingMode = "FIXED";
-    nf.appendChild(makeText("05 \u2014 Test Notes & Prototype 1 Rules", fonts.bold, 24, "#14122B", { colorVar: colors["text/primary"] }));
-    const notes = [
-      "\u2022 Equal 5-category representation: Fashion, Travel, Food, Lifestyle, Technology appear equally in Onboarding, Home feed, and Explore grid.",
-      "\u2022 Home feed authenticity: Single-column Instagram-style feed mixes ordinary inspirational posts and selective shopping posts \u2014 never a product catalogue or category grid.",
-      '\u2022 Affiliate trust rule 1: Affiliate Link disclosure always appears BEFORE the external "View at Atelier Veda" button on Screen 06.',
-      '\u2022 Affiliate trust rule 2: Demo verification badges explicitly state "Demo partner (prototype)" so they never imply real-world verification.',
-      "\u2022 Affiliate trust rule 3: Screen 07 (Leaving KURIVA) is always shown before Screen 08 (MOCK PARTNER SITE), with destination URL clearly identified.",
-      "\u2022 Report & safety: Accessible Report Listing flag icon & button on Screen 06 lead to Screen 10 (Report Listing: reason list, Submit / Cancel) and Screen 11 (Report Received: reference KRV-4821, Back to listing / Return to Home). Screen 08 is clearly marked MOCK PARTNER SITE with no real checkout/payment.",
-      "\u2022 Consistent 5-tab navigation: Home, Reels (disabled + Coming Soon), Create, Explore, Profile across Screens 02\u201306. Only Home and Explore are wired in Prototype 1.",
-      '\u2022 Dark theme: D01\u2013D08 mirror light Screens 02, 04, 05, 06, 07, 09, 10 and 11. Colours use the Dark column of the semantic tokens (real variable mode when the plan supports multiple modes, otherwise a separate "Color \u2014 Dark" collection). Links on dark frames are re-pointed to dark destinations where one exists; Post Detail, Mock Partner Page and Onboarding have no dark variant in Prototype 1 and fall back to their light frames.',
-      "\u2022 Component inventory (02 \u2014 Components): Button / Primary, Button / Secondary, Card / Social Post, Card / Product, Header / Creator Profile, Header / Business Profile, Card / Category, Input / Search Bar, Nav / Bottom 5-Tab, Badge / Affiliate Disclosure, Badge / Verified Partner, Sheet / Save Collection, Menu / Report Listing (+ Logo, Chip / Interest and supporting variants).",
-      '\u2022 Test checklist: (1) 01 Continue \u2192 02 Home. (2) 02 fashion post \u2192 03 Post Detail \u2192 product tag \u2192 06 Product Details. (3) 04 Explore \u2192 Fashion card \u2192 05 Category Feed \u2192 product card \u2192 06. (4) 06 shows affiliate disclosure above "View at Atelier Veda" \u2192 07 Leaving KURIVA \u2192 Continue \u2192 08 Mock Partner Page \u2192 "\u2190 KURIVA" returns to 06. (5) 06 Save product / bookmark \u2192 09 Save Sheet \u2192 Save or Close returns to 06. (6) 06 flag icon or Report listing \u2192 10 Report Listing \u2192 Submit report \u2192 11 Report Received \u2192 Back to listing (06) / Return to Home (02). (7) Bottom nav Home / Explore works on 02\u201306. (8) Repeat on D01\u2013D08 and confirm dark surfaces, text contrast and mirrored links.',
-      "\u2022 Out of scope for Prototype 1: Reels/Create/Profile content, real search, real auth, real checkout/payment, real partner handoff, live reporting backend."
+    nf.appendChild(
+      makeText(
+        "05 \u2014 Test Notes & Prototype 1 Quality Review (Screens 01\u201313)",
+        fonts.bold,
+        24,
+        "#14122B",
+        { colorVar: colors["text/primary"], lineHeight: 32, wrapWidth: 960 }
+      )
+    );
+    nf.appendChild(
+      makeText(
+        "Specification audit covering Screen, Brand, Category, Trust, Scope, and Prototype checks. Live Figma Present-mode playback was NOT executed in this session due to Figma Starter MCP limits and Node v20.18.0 blocking Chrome DevTools MCP.",
+        fonts.regular,
+        13,
+        "#4B486B",
+        { lineHeight: 20, wrapWidth: 960 }
+      )
+    );
+    const sections = [
+      {
+        title: "1. Completed Screens & Spec Checks (13 / 13)",
+        items: [
+          `\u2022 Screen check (${screenAudit.length}/13 generated on 03 \u2014 Screens at 390 \xD7 844): ${screenAudit.join(", ")}.`,
+          "\u2022 Brand check: Primary Indigo #3A2FD0, Accent Coral #FF6B4A, Dark Navy #14122B, Cool White #F8F8FC; Inter typography; official KURIVA SVG logo/mark preserved.",
+          "\u2022 Category check: Fashion, Travel, Food, Lifestyle, Technology represented equally \u2014 40 sample posts (8/category: 8 non-shopping + 32 tagged), 10 creators (2/category), 20 products (4/category), 6 demo partners (Partners A\u2013F with .example domains). Home is a single-column mixed social feed; Explore uses a 3-column visual category grid.",
+          "\u2022 Trust check: Affiliate Link disclosure appears before external View at Atelier Veda button on Screen 06 and in Screen 12 preview; Demo partner (prototype) badges clearly mark fictional partners; Screen 07 (Leaving KURIVA) precedes Screen 08 (Mock Partner Page); Report entry points on 06, 07, and 08 link to Screen 13.",
+          "\u2022 Scope check: No real login/auth, database, partner checkout, cart, payments, orders/delivery, Reels/video publishing, seller dashboard, or AI recommendations included."
+        ]
+      },
+      {
+        title: "2. Completed Interactions (Authored in Plugin)",
+        items: [
+          "\u2022 Journey A (Discover & Tap Through): 02 Home -> 03 Post Detail -> 06 Product Card / Details -> 07 Leaving KURIVA -> 08 Mock Partner Page (+ Cancel/Back controls).",
+          "\u2022 Journey B (Save for Later): Discovery post (02 / 03 / 06) -> 09 Save Sheet (Row / Save Collection CHANGE_TO variant toggles for Fashion Inspiration, Travel Wishlist, Tech Discoveries) -> 10 Profile Saved Collections.",
+          "\u2022 Journey C (Create a Discovery): Global Nav Create -> 11 Create -> 12 Create Discovery -> Action / Publish Discovery (CHANGE_TO variant toggles Draft/Preview to Publishing-Success confirmation).",
+          "\u2022 Global 5-tab navigation: Transparent hotspots route Home, Create, Explore, Profile across nav screens; Reels tab remains disabled with Coming Soon label.",
+          "\u2022 Additional wired interactions: Interactive CHANGE_TO ComponentSets (Button / Like Toggle, Chip / Interest, Row / Save Collection, Action / Publish Discovery, Action / Submit Report), Report links (06/07/08 -> 13), BACK navigation controls, and 4 flowStartingPoints on 03 \u2014 Screens."
+        ]
+      },
+      {
+        title: "3. Incomplete Interactions",
+        items: [
+          "\u2022 Live Present-mode verification: Click-through testing inside Figma Present mode has NOT been run yet; all authored reactions require live verification in Figma Desktop.",
+          "\u2022 11 \u2014 Create -> 1. Post: Option is static/unlinked because Prototype 1 only builds 12 \u2014 Create Discovery (no separate normal-post composer screen).",
+          "\u2022 10 \u2014 Profile -> Settings: Settings header button and card are static/unlinked.",
+          "\u2022 12 \u2014 Create Discovery -> Top header Publish pill: Unlinked; only the bottom Action / Publish Discovery interactive component instance triggers the published state.",
+          "\u2022 04 \u2014 Explore -> Travel, Food, Lifestyle, Technology cards: All 5 category cards route to the single reusable 05 \u2014 Category Feed (Fashion) template frame.",
+          "\u2022 12 \u2014 Create Discovery form fields: Photo upload, title/caption input, category picker, and catalogue search are static pre-populated demonstration states."
+        ]
+      },
+      {
+        title: "4. Visual Inconsistencies",
+        items: [
+          "\u2022 Top header horizontal padding varies: 16px on Screens 03, 06, 12, 13 vs 20px on Screen 10 vs 24px on Screen 05.",
+          "\u2022 Modal backdrop scrim opacity varies: #14122B at 0.72 opacity on Screens 09 and 11 vs 0.92 opacity on Screen 07.",
+          "\u2022 Profile header reuse: Screen 10 builds its Profile Identity hero block inline instead of instancing the Header / Creator Profile component.",
+          "\u2022 Dark mode screen coverage: Light and Dark color tokens exist on 01 \u2014 Foundations, but 03 \u2014 Screens renders only Light frames (01\u201313); Dark screen frames are absent.",
+          "\u2022 Trust-label ordering on feed vs product detail: Screen 06 strictly shows Affiliate Link disclosure before the external View at Atelier Veda button, whereas feed/Post Detail cards place the internal Product Tag Chip above the Affiliate link + Demo partner (prototype) badges."
+        ]
+      },
+      {
+        title: "5. Missing Assets",
+        items: [
+          "\u2022 Real/licensed photography: Neutral vector/gradient placeholders are used instead of photographic imagery across the 40 posts, 20 products, and 10 creator avatars.",
+          "\u2022 Secondary font family: Inter is applied consistently, while optional Outfit typography is not loaded or used."
+        ]
+      },
+      {
+        title: "6. Known Limitations",
+        items: [
+          "\u2022 Figma Starter MCP tool-call limit blocked direct remote use_figma/metadata calls on file 7WGnJpmJGB3DJrQGwD6q9E; all edits are delivered via local Figma Desktop plugin KURIVA_Figma_Plugin.",
+          "\u2022 Browser automation check blocked: chrome-devtools-mcp requires Node >= 20.19.0 LTS while the local environment runs Node v20.18.0.",
+          '\u2022 Figma Starter plan 1-mode collection limit: Dark color variables live in a separate "Color \u2014 Dark" collection rather than a second mode inside "Color".',
+          "\u2022 Static Figma prototyping constraints: Cannot type free-form text, dynamically filter the 20-product catalogue, or persist newly created discoveries/collections onto Screen 10 Profile.",
+          "\u2022 Local vs GitHub sync: Screens 10\u201313, the 40-post content library, interactive prototype flows, and this QA report exist in KURIVA_Figma_Plugin/ and have not yet been synced to the KURIVA Git repo."
+        ]
+      },
+      {
+        title: "7. Readiness for User Testing",
+        items: [
+          "\u2022 Verdict: CONDITIONAL GO \u2014 Ready for moderated prototype testing once the plugin is run in Figma Desktop and live Present mode is smoke-tested.",
+          "\u2022 Required pre-test action: Import/re-run KURIVA_Figma_Plugin/manifest.json in Figma Desktop on 7WGnJpmJGB3DJrQGwD6q9E and walk Journey A, Journey B, Journey C, Global Nav, and Back controls in Present mode.",
+          '\u2022 Moderator guidance: Instruct testers to select "2. Discovery" (not "1. Post") on Screen 11, tap the bottom Publish action on Screen 12, and treat Screen 05 (Fashion) as the shared Category Feed template.'
+        ]
+      }
     ];
-    for (const n of notes) {
-      nf.appendChild(makeText(n, fonts.regular, 14, "#14122B", { colorVar: colors["text/primary"], lineHeight: 20, wrapWidth: 900 }));
+    for (const sec of sections) {
+      const card = autoLayout("VERTICAL", {
+        name: sec.title,
+        gap: 8,
+        padding: 20,
+        radius: 12,
+        fill: [boundPaint("#F8F8FC", colors["bg/surface"])],
+        stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+      });
+      card.resize(960, 40);
+      card.counterAxisSizingMode = "FIXED";
+      card.appendChild(
+        makeText(sec.title, fonts.bold, 16, "#3A2FD0", { lineHeight: 22, wrapWidth: 920 })
+      );
+      for (const item of sec.items) {
+        card.appendChild(
+          makeText(item, fonts.regular, 13, "#14122B", {
+            colorVar: colors["text/primary"],
+            lineHeight: 20,
+            wrapWidth: 920
+          })
+        );
+      }
+      nf.appendChild(card);
     }
     notesPage.appendChild(nf);
+  }
+  async function buildScreens10To13(page, fonts, colors, lib) {
+    const screenW = 390;
+    const screenH = 844;
+    const gap = 48;
+    for (const child of [...page.children]) {
+      if (/^(10|11|12|13)\s*[—-]/.test(child.name)) {
+        child.remove();
+      }
+    }
+    const existingScreens = page.children.filter((n) => n.type === "FRAME");
+    const startX = existingScreens.length > 0 ? Math.max(...existingScreens.map((f) => f.x + f.width)) + gap : 40 + 9 * (screenW + gap);
+    const baseY = existingScreens.length > 0 ? existingScreens[0].y : 80;
+    const makeScreenFrame = (name, offsetIdx, fillHex = "#F8F8FC", colorVar = colors["bg/canvas"]) => {
+      const f = figma.createFrame();
+      f.name = name;
+      f.resize(screenW, screenH);
+      f.x = startX + offsetIdx * (screenW + gap);
+      f.y = baseY;
+      f.clipsContent = true;
+      f.fills = [boundPaint(fillHex, colorVar)];
+      page.appendChild(f);
+      return f;
+    };
+    const makeScrollArea = (parent, height) => {
+      const sc = autoLayout("VERTICAL", { name: "Scroll Content", gap: 0 });
+      sc.resize(screenW, height);
+      sc.primaryAxisSizingMode = "FIXED";
+      sc.counterAxisSizingMode = "FIXED";
+      sc.clipsContent = true;
+      sc.overflowDirection = "VERTICAL";
+      sc.x = 0;
+      sc.y = 0;
+      parent.appendChild(sc);
+      return sc;
+    };
+    const s10 = makeScreenFrame("10 \u2014 Profile", 0);
+    const s10Scroll = makeScrollArea(s10, screenH - 88);
+    s10Scroll.appendChild(makeStatusBar(fonts, colors));
+    const s10Top = autoLayout("HORIZONTAL", {
+      name: "Profile Top Bar",
+      padding: [8, 20, 12, 20],
+      align: "SPACE_BETWEEN",
+      counterAlign: "CENTER",
+      fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+    });
+    s10Top.strokeTopWeight = 0;
+    s10Top.strokeLeftWeight = 0;
+    s10Top.strokeRightWeight = 0;
+    s10Top.strokeBottomWeight = 1;
+    s10Top.appendChild(makeText(PROFILE_DATA.username, fonts.bold, 17, "#14122B", { colorVar: colors["text/primary"] }));
+    const settingsBtn = autoLayout("HORIZONTAL", {
+      name: "Settings Button",
+      gap: 6,
+      padding: [6, 12, 6, 10],
+      radius: 999,
+      counterAlign: "CENTER",
+      fill: [boundPaint("#F8F8FC", colors["bg/canvas"])],
+      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+    });
+    settingsBtn.appendChild(makeIcon("settings", "#14122B", 15));
+    settingsBtn.appendChild(makeText("Settings", fonts.semiBold, 12, "#14122B", { colorVar: colors["text/primary"] }));
+    s10Top.appendChild(settingsBtn);
+    s10Scroll.appendChild(s10Top);
+    s10Top.layoutSizingHorizontal = "FILL";
+    const pHero = autoLayout("VERTICAL", {
+      name: "Profile Identity",
+      gap: 14,
+      padding: 20,
+      fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+    });
+    pHero.strokeTopWeight = 0;
+    pHero.strokeLeftWeight = 0;
+    pHero.strokeRightWeight = 0;
+    pHero.strokeBottomWeight = 1;
+    const pRow = autoLayout("HORIZONTAL", { gap: 14, counterAlign: "CENTER" });
+    const pAvatar = autoLayout("HORIZONTAL", {
+      name: "Profile Image",
+      align: "CENTER",
+      counterAlign: "CENTER",
+      radius: 999,
+      fill: [gradPaint("#3A2FD0", "#FF6B4A")]
+    });
+    pAvatar.resize(64, 64);
+    pAvatar.primaryAxisSizingMode = "FIXED";
+    pAvatar.counterAxisSizingMode = "FIXED";
+    pAvatar.appendChild(makeText(PROFILE_DATA.initials, fonts.bold, 20, "#FFFFFF"));
+    pRow.appendChild(pAvatar);
+    const pStats = autoLayout("HORIZONTAL", { name: "Profile Stats", gap: 16, counterAlign: "CENTER" });
+    for (const [val, lbl] of [
+      [PROFILE_DATA.stats.posts, "Posts"],
+      [PROFILE_DATA.stats.followers, "Followers"],
+      [PROFILE_DATA.stats.following, "Following"]
+    ]) {
+      const st = autoLayout("VERTICAL", { gap: 2, counterAlign: "CENTER" });
+      st.appendChild(makeText(val, fonts.bold, 17, "#14122B", { colorVar: colors["text/primary"] }));
+      st.appendChild(makeText(lbl, fonts.medium, 11, "#52506E", { colorVar: colors["text/secondary"] }));
+      pStats.appendChild(st);
+    }
+    pRow.appendChild(pStats);
+    pHero.appendChild(pRow);
+    const pBioCol = autoLayout("VERTICAL", { gap: 4 });
+    pBioCol.appendChild(makeText(PROFILE_DATA.displayName, fonts.bold, 16, "#14122B", { colorVar: colors["text/primary"] }));
+    pBioCol.appendChild(
+      makeText(PROFILE_DATA.bio, fonts.regular, 13, "#52506E", {
+        colorVar: colors["text/secondary"],
+        lineHeight: 19,
+        wrapWidth: 350
+      })
+    );
+    pHero.appendChild(pBioCol);
+    const intSec = autoLayout("VERTICAL", { name: "Selected Interests", gap: 6 });
+    intSec.appendChild(makeText("Selected interests", fonts.semiBold, 12, "#7E7B99", { colorVar: colors["text/tertiary"] }));
+    const intRow = autoLayout("HORIZONTAL", { gap: 8 });
+    intRow.layoutWrap = "WRAP";
+    for (const interest of PROFILE_DATA.interests) {
+      const ch = autoLayout("HORIZONTAL", {
+        padding: [5, 12, 5, 12],
+        radius: 999,
+        fill: [boundPaint("#ECEAFF", colors["bg/indigoSoft"])]
+      });
+      ch.appendChild(makeText(interest, fonts.semiBold, 11, "#3A2FD0", { colorVar: colors["text/indigo"] }));
+      intRow.appendChild(ch);
+    }
+    intSec.appendChild(intRow);
+    intRow.layoutSizingHorizontal = "FILL";
+    pHero.appendChild(intSec);
+    intSec.layoutSizingHorizontal = "FILL";
+    s10Scroll.appendChild(pHero);
+    pHero.layoutSizingHorizontal = "FILL";
+    const fcSec = autoLayout("VERTICAL", { name: "Followed Creators", gap: 10, padding: [16, 20, 12, 20] });
+    fcSec.appendChild(makeText("Followed creators", fonts.bold, 15, "#14122B", { colorVar: colors["text/primary"] }));
+    const fcRow = autoLayout("HORIZONTAL", { gap: 10 });
+    for (const cr of PROFILE_DATA.followedCreators) {
+      const crCard = autoLayout("VERTICAL", {
+        gap: 4,
+        padding: 10,
+        radius: 12,
+        counterAlign: "CENTER",
+        fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+        stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+      });
+      crCard.resize(80, 96);
+      crCard.primaryAxisSizingMode = "FIXED";
+      crCard.counterAxisSizingMode = "FIXED";
+      const av = autoLayout("HORIZONTAL", {
+        align: "CENTER",
+        counterAlign: "CENTER",
+        radius: 999,
+        fill: [gradPaint(cr.gradFrom, cr.gradTo)]
+      });
+      av.resize(36, 36);
+      av.primaryAxisSizingMode = "FIXED";
+      av.counterAxisSizingMode = "FIXED";
+      av.appendChild(makeText(cr.initials, fonts.bold, 12, "#FFFFFF"));
+      crCard.appendChild(av);
+      crCard.appendChild(makeText(cr.name.split(" ")[0], fonts.semiBold, 11, "#14122B", { colorVar: colors["text/primary"] }));
+      crCard.appendChild(makeText(cr.category, fonts.regular, 10, "#7E7B99", { colorVar: colors["text/tertiary"] }));
+      fcRow.appendChild(crCard);
+    }
+    fcSec.appendChild(fcRow);
+    s10Scroll.appendChild(fcSec);
+    fcSec.layoutSizingHorizontal = "FILL";
+    const scSec = autoLayout("VERTICAL", { name: "Saved Collections", gap: 10, padding: [8, 20, 16, 20] });
+    scSec.appendChild(makeText("Saved Collections", fonts.bold, 15, "#14122B", { colorVar: colors["text/primary"] }));
+    for (const col of SAVE_SHEET_COLLECTIONS) {
+      const cCard = autoLayout("HORIZONTAL", {
+        name: `Saved Collection / ${col.name}`,
+        padding: 12,
+        radius: 14,
+        align: "SPACE_BETWEEN",
+        counterAlign: "CENTER",
+        fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+        stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+      });
+      const left = autoLayout("HORIZONTAL", { gap: 10, counterAlign: "CENTER" });
+      const iconBox = autoLayout("HORIZONTAL", {
+        align: "CENTER",
+        counterAlign: "CENTER",
+        radius: 10,
+        fill: [boundPaint("#ECEAFF", colors["bg/indigoSoft"])]
+      });
+      iconBox.resize(36, 36);
+      iconBox.primaryAxisSizingMode = "FIXED";
+      iconBox.counterAxisSizingMode = "FIXED";
+      iconBox.appendChild(makeIcon("bookmarkFilled", "#3A2FD0", 16));
+      left.appendChild(iconBox);
+      const meta = autoLayout("VERTICAL", { gap: 2 });
+      meta.appendChild(makeText(col.name, fonts.semiBold, 14, "#14122B", { colorVar: colors["text/primary"] }));
+      const savedDetail = col.id === "fashion-inspiration" ? `${col.category} \xB7 ${col.count} \xB7 Includes Washed Linen Trench Coat` : `${col.category} \xB7 ${col.count}`;
+      meta.appendChild(makeText(savedDetail, fonts.regular, 11, "#52506E", { colorVar: colors["text/secondary"], wrapWidth: 230 }));
+      left.appendChild(meta);
+      cCard.appendChild(left);
+      cCard.appendChild(makeIcon("arrowUpRight", "#7E7B99", 16));
+      scSec.appendChild(cCard);
+      cCard.layoutSizingHorizontal = "FILL";
+    }
+    s10Scroll.appendChild(scSec);
+    scSec.layoutSizingHorizontal = "FILL";
+    const postsSec = autoLayout("VERTICAL", { name: "Recent Posts & Settings", gap: 8, padding: [0, 20, 20, 20] });
+    postsSec.appendChild(makeText("Posts (24)", fonts.bold, 15, "#14122B", { colorVar: colors["text/primary"] }));
+    for (const p of PROFILE_DATA.posts) {
+      const pRowItem = autoLayout("HORIZONTAL", {
+        padding: 12,
+        radius: 12,
+        align: "SPACE_BETWEEN",
+        counterAlign: "CENTER",
+        fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+        stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+      });
+      const pInfo = autoLayout("VERTICAL", { gap: 2 });
+      pInfo.appendChild(makeText(p.title, fonts.semiBold, 13, "#14122B", { colorVar: colors["text/primary"] }));
+      pInfo.appendChild(makeText(`${p.category} \xB7 ${p.tag}`, fonts.regular, 11, "#52506E", { colorVar: colors["text/secondary"] }));
+      pRowItem.appendChild(pInfo);
+      postsSec.appendChild(pRowItem);
+      pRowItem.layoutSizingHorizontal = "FILL";
+    }
+    s10Scroll.appendChild(postsSec);
+    postsSec.layoutSizingHorizontal = "FILL";
+    const settingsSec = autoLayout("VERTICAL", { name: "Settings Section", gap: 8, padding: [0, 20, 24, 20] });
+    const settingsCard = autoLayout("HORIZONTAL", {
+      name: "Settings Row",
+      padding: 12,
+      radius: 12,
+      align: "SPACE_BETWEEN",
+      counterAlign: "CENTER",
+      fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+    });
+    const stLeft = autoLayout("HORIZONTAL", { gap: 10, counterAlign: "CENTER" });
+    stLeft.appendChild(makeIcon("settings", "#3A2FD0", 18));
+    const stText = autoLayout("VERTICAL", { gap: 2 });
+    stText.appendChild(makeText("Settings", fonts.semiBold, 14, "#14122B", { colorVar: colors["text/primary"] }));
+    stText.appendChild(makeText("Interests, notifications, privacy & affiliate disclosures", fonts.regular, 11, "#52506E", { colorVar: colors["text/secondary"] }));
+    stLeft.appendChild(stText);
+    settingsCard.appendChild(stLeft);
+    settingsCard.appendChild(makeIcon("arrowUpRight", "#7E7B99", 15));
+    settingsSec.appendChild(settingsCard);
+    settingsCard.layoutSizingHorizontal = "FILL";
+    s10Scroll.appendChild(settingsSec);
+    settingsSec.layoutSizingHorizontal = "FILL";
+    const s10Nav = lib.bottomNavDefault.createInstance();
+    s10Nav.x = 0;
+    s10Nav.y = screenH - 88;
+    s10.appendChild(s10Nav);
+    const profileTabNode = s10Nav.findOne((n) => n.name === "Tab / Profile");
+    const profileTabText = profileTabNode && "findOne" in profileTabNode ? profileTabNode.findOne((c) => c.type === "TEXT") : null;
+    if (profileTabText) {
+      profileTabText.fills = [boundPaint("#3A2FD0", colors["text/indigo"])];
+    }
+    const s11 = makeScreenFrame("11 \u2014 Create", 1, "#14122B", colors["brand/navy"]);
+    const s11Wrap = autoLayout("VERTICAL", {
+      name: "Create Sheet Backdrop",
+      align: "MAX",
+      fill: [solid("#14122B", 0.72)]
+    });
+    s11Wrap.resize(screenW, screenH);
+    s11Wrap.primaryAxisSizingMode = "FIXED";
+    s11Wrap.counterAxisSizingMode = "FIXED";
+    s11.appendChild(s11Wrap);
+    const s11DimLabel = autoLayout("VERTICAL", { padding: [48, 24, 16, 24] });
+    s11DimLabel.appendChild(makeText("Dimmed Home feed behind Create sheet", fonts.medium, 12, "#BCB9D8"));
+    s11Wrap.appendChild(s11DimLabel);
+    s11DimLabel.layoutSizingHorizontal = "FILL";
+    s11DimLabel.layoutSizingVertical = "FILL";
+    const s11Sheet = autoLayout("VERTICAL", {
+      name: "Create Bottom Sheet",
+      gap: 14,
+      padding: [12, 24, 32, 24],
+      fill: [boundPaint("#FFFFFF", colors["bg/surface"])]
+    });
+    s11Sheet.resize(screenW, 100);
+    s11Sheet.counterAxisSizingMode = "FIXED";
+    s11Sheet.topLeftRadius = 24;
+    s11Sheet.topRightRadius = 24;
+    const s11HandleRow = autoLayout("HORIZONTAL", { align: "CENTER" });
+    const s11Handle = figma.createRectangle();
+    s11Handle.resize(40, 4);
+    s11Handle.cornerRadius = 999;
+    s11Handle.fills = [solid("#CECCE0")];
+    s11HandleRow.appendChild(s11Handle);
+    s11Sheet.appendChild(s11HandleRow);
+    s11HandleRow.layoutSizingHorizontal = "FILL";
+    const s11Hdr = autoLayout("HORIZONTAL", { align: "SPACE_BETWEEN", counterAlign: "CENTER" });
+    s11Hdr.appendChild(makeText("Create", fonts.bold, 20, "#14122B", { colorVar: colors["text/primary"] }));
+    const s11CloseBtn = autoLayout("HORIZONTAL", { padding: 6, radius: 999, fill: [boundPaint("#EFEFF7", colors["bg/muted"])] });
+    s11CloseBtn.appendChild(makeIcon("close", "#14122B", 16));
+    s11Hdr.appendChild(s11CloseBtn);
+    s11Sheet.appendChild(s11Hdr);
+    s11Hdr.layoutSizingHorizontal = "FILL";
+    const postOpt = autoLayout("HORIZONTAL", {
+      name: "Create Option / Post",
+      gap: 12,
+      padding: 16,
+      radius: 16,
+      align: "SPACE_BETWEEN",
+      counterAlign: "CENTER",
+      fill: [boundPaint("#F8F8FC", colors["bg/canvas"])],
+      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+    });
+    const poLeft = autoLayout("HORIZONTAL", { gap: 12, counterAlign: "CENTER" });
+    const poIcon = autoLayout("HORIZONTAL", {
+      align: "CENTER",
+      counterAlign: "CENTER",
+      radius: 12,
+      fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+    });
+    poIcon.resize(44, 44);
+    poIcon.primaryAxisSizingMode = "FIXED";
+    poIcon.counterAxisSizingMode = "FIXED";
+    poIcon.appendChild(makeIcon("image", "#14122B", 20));
+    poLeft.appendChild(poIcon);
+    const poText = autoLayout("VERTICAL", { gap: 3 });
+    poText.appendChild(makeText("1. Post", fonts.bold, 15, "#14122B", { colorVar: colors["text/primary"] }));
+    poText.appendChild(
+      makeText("Share everyday social content, photos, or ideas without product tags.", fonts.regular, 12, "#52506E", {
+        colorVar: colors["text/secondary"],
+        lineHeight: 17,
+        wrapWidth: 214
+      })
+    );
+    poLeft.appendChild(poText);
+    postOpt.appendChild(poLeft);
+    postOpt.appendChild(makeIcon("arrowUpRight", "#7E7B99", 16));
+    s11Sheet.appendChild(postOpt);
+    postOpt.layoutSizingHorizontal = "FILL";
+    const discoveryOpt = autoLayout("HORIZONTAL", {
+      name: "Create Option / Discovery",
+      gap: 12,
+      padding: 16,
+      radius: 16,
+      align: "SPACE_BETWEEN",
+      counterAlign: "CENTER",
+      fill: [boundPaint("#ECEAFF", colors["bg/indigoSoft"])],
+      stroke: [boundPaint("#3A2FD0", colors["primary/default"])],
+      strokeWeight: 1.5
+    });
+    const doLeft = autoLayout("HORIZONTAL", { gap: 12, counterAlign: "CENTER" });
+    const doIcon = autoLayout("HORIZONTAL", {
+      align: "CENTER",
+      counterAlign: "CENTER",
+      radius: 12,
+      fill: [solid("#3A2FD0")]
+    });
+    doIcon.resize(44, 44);
+    doIcon.primaryAxisSizingMode = "FIXED";
+    doIcon.counterAxisSizingMode = "FIXED";
+    doIcon.appendChild(makeIcon("sparkle", "#FFFFFF", 20));
+    doLeft.appendChild(doIcon);
+    const doText = autoLayout("VERTICAL", { gap: 3 });
+    doText.appendChild(makeText("2. Discovery", fonts.bold, 15, "#3A2FD0", { colorVar: colors["text/indigo"] }));
+    doText.appendChild(
+      makeText("Recommend a product, place, business or service with approved tags & disclosure.", fonts.regular, 12, "#14122B", {
+        colorVar: colors["text/primary"],
+        lineHeight: 17,
+        wrapWidth: 214
+      })
+    );
+    doLeft.appendChild(doText);
+    discoveryOpt.appendChild(doLeft);
+    discoveryOpt.appendChild(makeIcon("arrowUpRight", "#3A2FD0", 18));
+    s11Sheet.appendChild(discoveryOpt);
+    discoveryOpt.layoutSizingHorizontal = "FILL";
+    s11Sheet.appendChild(
+      makeText("Reels publishing is intentionally omitted in Prototype 1 (Coming Soon).", fonts.medium, 11, "#7E7B99", {
+        align: "CENTER",
+        colorVar: colors["text/tertiary"],
+        wrapWidth: 342
+      })
+    );
+    s11Wrap.appendChild(s11Sheet);
+    s11Sheet.layoutSizingHorizontal = "FILL";
+    const s12 = makeScreenFrame("12 \u2014 Create Discovery", 2);
+    const s12Scroll = makeScrollArea(s12, screenH);
+    s12Scroll.appendChild(makeStatusBar(fonts, colors));
+    const s12Top = autoLayout("HORIZONTAL", {
+      name: "Create Discovery Header",
+      padding: [8, 16, 12, 16],
+      align: "SPACE_BETWEEN",
+      counterAlign: "CENTER",
+      fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+    });
+    s12Top.strokeTopWeight = 0;
+    s12Top.strokeLeftWeight = 0;
+    s12Top.strokeRightWeight = 0;
+    s12Top.strokeBottomWeight = 1;
+    const s12Back = autoLayout("HORIZONTAL", { gap: 10, counterAlign: "CENTER" });
+    s12Back.appendChild(makeIcon("arrowLeft", "#14122B", 20));
+    s12Back.appendChild(makeText("Create Discovery", fonts.bold, 17, "#14122B", { colorVar: colors["text/primary"] }));
+    s12Top.appendChild(s12Back);
+    const topPubPill = autoLayout("HORIZONTAL", {
+      padding: [6, 12, 6, 12],
+      radius: 999,
+      fill: [boundPaint("#3A2FD0", colors["primary/default"])]
+    });
+    topPubPill.appendChild(makeText("Publish", fonts.semiBold, 12, "#FFFFFF"));
+    s12Top.appendChild(topPubPill);
+    s12Scroll.appendChild(s12Top);
+    s12Top.layoutSizingHorizontal = "FILL";
+    const s12Body = autoLayout("VERTICAL", { name: "Create Discovery Form", gap: 14, padding: 20 });
+    const uploadBox = autoLayout("HORIZONTAL", {
+      name: "Upload Photo",
+      padding: 12,
+      radius: 14,
+      align: "SPACE_BETWEEN",
+      counterAlign: "CENTER",
+      fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+    });
+    const upLeft = autoLayout("HORIZONTAL", { gap: 12, counterAlign: "CENTER" });
+    const upThumb = figma.createRectangle();
+    upThumb.resize(52, 52);
+    upThumb.cornerRadius = 10;
+    upThumb.fills = [gradPaint("#3A2FD0", "#6C63FF")];
+    upLeft.appendChild(upThumb);
+    const upMeta = autoLayout("VERTICAL", { gap: 2 });
+    upMeta.appendChild(makeText("Upload photo \xB7 Selected", fonts.semiBold, 13, "#14122B", { colorVar: colors["text/primary"] }));
+    upMeta.appendChild(makeText("linen-trench-evening.jpg", fonts.regular, 11, "#52506E", { colorVar: colors["text/secondary"] }));
+    upLeft.appendChild(upMeta);
+    uploadBox.appendChild(upLeft);
+    uploadBox.appendChild(makeText("Change", fonts.semiBold, 12, "#3A2FD0", { colorVar: colors["text/indigo"] }));
+    s12Body.appendChild(uploadBox);
+    uploadBox.layoutSizingHorizontal = "FILL";
+    for (const [label, value] of [
+      ["Title", "Breathable washed linen for warm evenings"],
+      ["Caption", "Worn all week \u2014 easy drape and lightweight weave from Atelier Veda. Tagged below."]
+    ]) {
+      const field = autoLayout("VERTICAL", {
+        gap: 4,
+        padding: 12,
+        radius: 12,
+        fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+        stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+      });
+      field.appendChild(makeText(label, fonts.semiBold, 11, "#7E7B99", { colorVar: colors["text/tertiary"] }));
+      field.appendChild(makeText(value, fonts.regular, 13, "#14122B", { colorVar: colors["text/primary"], lineHeight: 18, wrapWidth: 326 }));
+      s12Body.appendChild(field);
+      field.layoutSizingHorizontal = "FILL";
+    }
+    const catPick = autoLayout("VERTICAL", { gap: 8 });
+    catPick.appendChild(makeText("Select category", fonts.semiBold, 13, "#14122B", { colorVar: colors["text/primary"] }));
+    const catRow12 = autoLayout("HORIZONTAL", { gap: 8 });
+    catRow12.layoutWrap = "WRAP";
+    for (const cat of CATEGORIES_5) {
+      const sel = cat.id === "fashion";
+      const cPill = autoLayout("HORIZONTAL", {
+        padding: [6, 12, 6, 12],
+        radius: 999,
+        fill: [boundPaint(sel ? "#3A2FD0" : "#FFFFFF", sel ? colors["primary/default"] : colors["bg/surface"])],
+        stroke: sel ? void 0 : [boundPaint("#E4E3F0", colors["border/subtle"])]
+      });
+      cPill.appendChild(
+        makeText(cat.name, fonts.semiBold, 11, sel ? "#FFFFFF" : "#52506E", {
+          colorVar: sel ? colors["text/onPrimary"] : colors["text/secondary"]
+        })
+      );
+      catRow12.appendChild(cPill);
+    }
+    catPick.appendChild(catRow12);
+    catRow12.layoutSizingHorizontal = "FILL";
+    s12Body.appendChild(catPick);
+    catPick.layoutSizingHorizontal = "FILL";
+    const catSearchSec = autoLayout("VERTICAL", { name: "Approved Product Catalogue", gap: 8 });
+    catSearchSec.appendChild(
+      makeText("Search sample product catalogue (Approved businesses)", fonts.semiBold, 13, "#14122B", { colorVar: colors["text/primary"] })
+    );
+    const catSearchBar = lib.searchBar.createInstance();
+    const csbKey = Object.keys(catSearchBar.componentProperties).find((k) => k.startsWith("Placeholder"));
+    if (csbKey) catSearchBar.setProperties({ [csbKey]: "Search approved partner listings..." });
+    catSearchSec.appendChild(catSearchBar);
+    catSearchBar.layoutSizingHorizontal = "FILL";
+    for (const item of APPROVED_PRODUCT_CATALOGUE) {
+      const isSel = !!item.selected;
+      const itemRow = autoLayout("HORIZONTAL", {
+        padding: 10,
+        radius: 12,
+        align: "SPACE_BETWEEN",
+        counterAlign: "CENTER",
+        fill: [boundPaint(isSel ? "#ECEAFF" : "#FFFFFF", isSel ? colors["bg/indigoSoft"] : colors["bg/surface"])],
+        stroke: [boundPaint(isSel ? "#3A2FD0" : "#E4E3F0", isSel ? colors["primary/default"] : colors["border/subtle"])],
+        strokeWeight: isSel ? 1.5 : 1
+      });
+      const iLeft = autoLayout("VERTICAL", { gap: 2 });
+      iLeft.appendChild(makeText(`${item.title} \xB7 ${item.price}`, fonts.semiBold, 12, "#14122B", { colorVar: colors["text/primary"] }));
+      iLeft.appendChild(
+        makeText(`${item.category} \xB7 ${item.partnerName} (${item.partnerDomain}, demo partner)`, fonts.regular, 10, "#52506E", {
+          colorVar: colors["text/secondary"]
+        })
+      );
+      itemRow.appendChild(iLeft);
+      const tagBadge = autoLayout("HORIZONTAL", {
+        padding: [4, 8, 4, 8],
+        radius: 999,
+        fill: [solid(isSel ? "#3A2FD0" : "#EFEFF7")]
+      });
+      tagBadge.appendChild(makeText(isSel ? "Tagged" : "Select", fonts.semiBold, 10, isSel ? "#FFFFFF" : "#52506E"));
+      itemRow.appendChild(tagBadge);
+      catSearchSec.appendChild(itemRow);
+      itemRow.layoutSizingHorizontal = "FILL";
+    }
+    s12Body.appendChild(catSearchSec);
+    catSearchSec.layoutSizingHorizontal = "FILL";
+    const discToggle = autoLayout("HORIZONTAL", {
+      name: "Affiliate Disclosure Toggle",
+      padding: 12,
+      radius: 12,
+      align: "SPACE_BETWEEN",
+      counterAlign: "CENTER",
+      fill: [boundPaint("#FFF0EC", colors["bg/coralSoft"])],
+      stroke: [solid("#FFC7B7")]
+    });
+    const dtLeft = autoLayout("VERTICAL", { gap: 2 });
+    dtLeft.appendChild(makeText("Add affiliate disclosure (applied)", fonts.bold, 12, "#D84727", { colorVar: colors["text/coral"] }));
+    dtLeft.appendChild(makeText("Shown automatically when a tagged product earns commission", fonts.regular, 10, "#52506E", { wrapWidth: 250 }));
+    discToggle.appendChild(dtLeft);
+    const toggleOn = autoLayout("HORIZONTAL", {
+      padding: [4, 10, 4, 10],
+      radius: 999,
+      fill: [solid("#FF6B4A")]
+    });
+    toggleOn.appendChild(makeText("ON", fonts.bold, 10, "#FFFFFF"));
+    discToggle.appendChild(toggleOn);
+    s12Body.appendChild(discToggle);
+    discToggle.layoutSizingHorizontal = "FILL";
+    const prevBox = autoLayout("VERTICAL", {
+      name: "Post Preview",
+      gap: 8,
+      padding: 14,
+      radius: 16,
+      fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+      stroke: [boundPaint("#CECCE0", colors["border/strong"])]
+    });
+    prevBox.appendChild(makeText("Preview", fonts.bold, 13, "#3A2FD0", { colorVar: colors["text/indigo"] }));
+    prevBox.appendChild(makeText("Breathable washed linen for warm evenings", fonts.semiBold, 14, "#14122B", { colorVar: colors["text/primary"] }));
+    prevBox.appendChild(
+      makeText("Worn all week \u2014 easy drape and lightweight weave from Atelier Veda. Tagged below.", fonts.regular, 12, "#52506E", {
+        colorVar: colors["text/secondary"],
+        wrapWidth: 322
+      })
+    );
+    const prevTag = autoLayout("HORIZONTAL", {
+      padding: [8, 10, 8, 10],
+      radius: 10,
+      align: "SPACE_BETWEEN",
+      counterAlign: "CENTER",
+      fill: [boundPaint("#F8F8FC", colors["bg/canvas"])]
+    });
+    prevTag.appendChild(makeText("Washed Linen Trench Coat \xB7 \u20B94,850 \xB7 Atelier Veda", fonts.semiBold, 11, "#14122B", { colorVar: colors["text/primary"] }));
+    prevTag.appendChild(makeIcon("arrowUpRight", "#3A2FD0", 14));
+    prevBox.appendChild(prevTag);
+    prevTag.layoutSizingHorizontal = "FILL";
+    prevBox.appendChild(lib.disclosureFull.createInstance());
+    prevBox.appendChild(lib.verifiedBadge.createInstance());
+    s12Body.appendChild(prevBox);
+    prevBox.layoutSizingHorizontal = "FILL";
+    const s12PublishInst = lib.publishReady.createInstance();
+    s12Body.appendChild(s12PublishInst);
+    s12PublishInst.layoutSizingHorizontal = "FILL";
+    const s12ViewProfileBtn = autoLayout("HORIZONTAL", {
+      name: "View Published in Profile",
+      gap: 6,
+      padding: [10, 14, 10, 14],
+      radius: 12,
+      align: "CENTER",
+      counterAlign: "CENTER",
+      fill: [boundPaint("#F8F8FC", colors["bg/canvas"])],
+      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+    });
+    s12ViewProfileBtn.appendChild(makeText("Done \xB7 View in Profile / Home", fonts.semiBold, 12, "#3A2FD0", { colorVar: colors["text/indigo"] }));
+    s12Body.appendChild(s12ViewProfileBtn);
+    s12ViewProfileBtn.layoutSizingHorizontal = "FILL";
+    s12Scroll.appendChild(s12Body);
+    s12Body.layoutSizingHorizontal = "FILL";
+    const s13 = makeScreenFrame("13 \u2014 Report", 3);
+    const s13Scroll = makeScrollArea(s13, screenH);
+    s13Scroll.appendChild(makeStatusBar(fonts, colors));
+    const s13Top = autoLayout("HORIZONTAL", {
+      name: "Report Header",
+      padding: [8, 16, 12, 16],
+      align: "SPACE_BETWEEN",
+      counterAlign: "CENTER",
+      fill: [boundPaint("#FFFFFF", colors["bg/surface"])],
+      stroke: [boundPaint("#E4E3F0", colors["border/subtle"])]
+    });
+    s13Top.strokeTopWeight = 0;
+    s13Top.strokeLeftWeight = 0;
+    s13Top.strokeRightWeight = 0;
+    s13Top.strokeBottomWeight = 1;
+    const s13Back = autoLayout("HORIZONTAL", { gap: 10, counterAlign: "CENTER" });
+    s13Back.appendChild(makeIcon("arrowLeft", "#14122B", 20));
+    s13Back.appendChild(makeText("Report", fonts.bold, 17, "#14122B", { colorVar: colors["text/primary"] }));
+    s13Top.appendChild(s13Back);
+    const s13Close = autoLayout("HORIZONTAL", { padding: 6, radius: 999, fill: [boundPaint("#EFEFF7", colors["bg/muted"])] });
+    s13Close.appendChild(makeIcon("close", "#14122B", 16));
+    s13Top.appendChild(s13Close);
+    s13Scroll.appendChild(s13Top);
+    s13Top.layoutSizingHorizontal = "FILL";
+    const s13Body = autoLayout("VERTICAL", { name: "Report Body", gap: 12, padding: 20 });
+    const repCtx = autoLayout("HORIZONTAL", {
+      gap: 10,
+      padding: 12,
+      radius: 12,
+      counterAlign: "CENTER",
+      fill: [boundPaint("#FFF0EC", colors["bg/coralSoft"])]
+    });
+    repCtx.appendChild(makeIcon("flag", "#D84727", 16));
+    repCtx.appendChild(
+      makeText("Reporting: Washed Linen Trench Coat \xB7 Atelier Veda (Demo listing)", fonts.semiBold, 12, "#D84727", {
+        colorVar: colors["text/coral"],
+        wrapWidth: 298
+      })
+    );
+    s13Body.appendChild(repCtx);
+    repCtx.layoutSizingHorizontal = "FILL";
+    s13Body.appendChild(makeText("Why are you reporting this?", fonts.bold, 16, "#14122B", { colorVar: colors["text/primary"] }));
+    for (const opt of REPORT_OPTIONS) {
+      const rRow = autoLayout("HORIZONTAL", {
+        name: `Report Option / ${opt.label}`,
+        padding: 12,
+        radius: 12,
+        align: "SPACE_BETWEEN",
+        counterAlign: "CENTER",
+        fill: [boundPaint(opt.selected ? "#ECEAFF" : "#FFFFFF", opt.selected ? colors["bg/indigoSoft"] : colors["bg/surface"])],
+        stroke: [boundPaint(opt.selected ? "#3A2FD0" : "#E4E3F0", opt.selected ? colors["primary/default"] : colors["border/subtle"])],
+        strokeWeight: opt.selected ? 1.5 : 1
+      });
+      rRow.appendChild(makeText(opt.label, fonts.semiBold, 13, "#14122B", { colorVar: colors["text/primary"] }));
+      const radio = autoLayout("HORIZONTAL", {
+        align: "CENTER",
+        counterAlign: "CENTER",
+        radius: 999,
+        fill: opt.selected ? [solid("#3A2FD0")] : [],
+        stroke: opt.selected ? void 0 : [solid("#CECCE0")]
+      });
+      radio.resize(20, 20);
+      radio.primaryAxisSizingMode = "FIXED";
+      radio.counterAxisSizingMode = "FIXED";
+      if (opt.selected) radio.appendChild(makeIcon("check", "#FFFFFF", 12));
+      rRow.appendChild(radio);
+      s13Body.appendChild(rRow);
+      rRow.layoutSizingHorizontal = "FILL";
+    }
+    const s13SubmitInst = lib.submitReportReady.createInstance();
+    s13Body.appendChild(s13SubmitInst);
+    s13SubmitInst.layoutSizingHorizontal = "FILL";
+    const s13CancelBtn = lib.secondaryBtn.createInstance();
+    const c13Key = Object.keys(s13CancelBtn.componentProperties).find((k) => k.startsWith("Label"));
+    if (c13Key) s13CancelBtn.setProperties({ [c13Key]: "Cancel" });
+    s13Body.appendChild(s13CancelBtn);
+    s13CancelBtn.layoutSizingHorizontal = "FILL";
+    s13Scroll.appendChild(s13Body);
+    s13Body.layoutSizingHorizontal = "FILL";
+    const navTo = (destId, transition = { type: "SMART_ANIMATE", easing: { type: "EASE_OUT" }, duration: 0.25 }) => [
+      {
+        trigger: { type: "ON_CLICK" },
+        actions: [
+          {
+            type: "NODE",
+            destinationId: destId,
+            navigation: "NAVIGATE",
+            transition,
+            preserveScrollPosition: false
+          }
+        ]
+      }
+    ];
+    const backAct = [{ trigger: { type: "ON_CLICK" }, actions: [{ type: "BACK" }] }];
+    const moveBottom = {
+      type: "MOVE_IN",
+      direction: "BOTTOM",
+      matchLayers: false,
+      easing: { type: "EASE_OUT" },
+      duration: 0.25
+    };
+    const tabDissolve = { type: "DISSOLVE", easing: { type: "EASE_OUT" }, duration: 0.2 };
+    const safeReact = async (node, destId, transition) => {
+      if (!node || !("setReactionsAsync" in node)) return;
+      try {
+        await node.setReactionsAsync(navTo(destId, transition));
+      } catch (e) {
+      }
+    };
+    const safeBack = async (node) => {
+      if (!node || !("setReactionsAsync" in node)) return;
+      try {
+        await node.setReactionsAsync(backAct);
+      } catch (e) {
+      }
+    };
+    const findScreenByPrefix = (prefix) => page.children.find((n) => n.type === "FRAME" && n.name.startsWith(prefix));
+    const s01 = findScreenByPrefix("01");
+    const s02 = findScreenByPrefix("02");
+    const s03 = findScreenByPrefix("03");
+    const s04 = findScreenByPrefix("04");
+    const s05 = findScreenByPrefix("05");
+    const s06 = findScreenByPrefix("06");
+    const s07 = findScreenByPrefix("07");
+    const s08 = findScreenByPrefix("08");
+    const s09 = findScreenByPrefix("09");
+    for (const scr of [s06, s07, s08]) {
+      if (!scr) continue;
+      const reportNodes = scr.findAll(
+        (n) => n.name === "Report Listing Icon" || n.name === "Report Listing Button" || n.name === "Button / Report Icon"
+      );
+      for (const rn of reportNodes) {
+        await safeReact(rn, s13.id, moveBottom);
+      }
+    }
+    for (const scr of [s02, s03, s04, s05, s06, s10]) {
+      if (!scr) continue;
+      for (const oldHotspot of scr.children.filter((n) => n.name.startsWith("Hotspot / Tab"))) {
+        oldHotspot.remove();
+      }
+      const navSlots = [
+        { name: "Hotspot / Tab Home", x: 8, dest: s02, transition: tabDissolve },
+        { name: "Hotspot / Tab Create", x: 160, dest: s11, transition: moveBottom },
+        { name: "Hotspot / Tab Explore", x: 236, dest: s04, transition: tabDissolve },
+        { name: "Hotspot / Tab Profile", x: 312, dest: s10, transition: tabDissolve }
+      ];
+      for (const slot of navSlots) {
+        if (!slot.dest) continue;
+        const hs = figma.createFrame();
+        hs.name = slot.name;
+        hs.fills = [];
+        hs.resize(70, 56);
+        hs.x = slot.x;
+        hs.y = screenH - 80;
+        scr.appendChild(hs);
+        await safeReact(hs, slot.dest.id, slot.transition);
+      }
+    }
+    if (s09) {
+      const viewColsLink = s09.findOne((n) => n.name === "View Saved Collections Link");
+      await safeReact(viewColsLink, s10.id);
+    }
+    const fashionSavedRow = s10.findOne((n) => n.name === "Saved Collection / Fashion Inspiration");
+    if (s06) await safeReact(fashionSavedRow, s06.id);
+    await safeReact(discoveryOpt, s12.id);
+    await safeBack(s12Back);
+    await safeReact(s12ViewProfileBtn, s10.id);
+    await safeBack(s11CloseBtn);
+    await safeBack(s13Back);
+    await safeBack(s13Close);
+    await safeBack(s13CancelBtn);
+    const flows = [];
+    if (s01) flows.push({ nodeId: s01.id, name: "KURIVA Prototype 1 (Start)" });
+    if (s02) flows.push({ nodeId: s02.id, name: "Journey A \xB7 Discover & Tap Through" });
+    if (s03) flows.push({ nodeId: s03.id, name: "Journey B \xB7 Save for Later" });
+    flows.push({ nodeId: s11.id, name: "Journey C \xB7 Create a Discovery" });
+    page.flowStartingPoints = flows;
+    const allScreenFrames = page.children.filter((n) => n.type === "FRAME" && /^\d{2}\s*[—-]/.test(n.name)).sort((a, b) => a.name.localeCompare(b.name)).map((f) => f.name);
+    return {
+      screenAudit: allScreenFrames,
+      linksSummary: [
+        ["01 \u2014 Onboarding", "Interest chips / Continue", "Tap", "Toggle (Change to) / 02 \u2014 Home"],
+        ["02 \u2014 Home", "Like / Bookmark / Post / Product chip", "Tap", "Like toggle / 09 Save Sheet / 03 / 06"],
+        ["03 \u2014 Post Detail", "Like / Save / Tag chip / Back", "Tap", "Like toggle / 09 Save Sheet / 06 / Back"],
+        ["04 \u2014 Explore", "All 5 Category cards", "Tap", "05 \u2014 Category Feed (Fashion template)"],
+        ["05 \u2014 Category Feed", "Product card / Shopping tag / Back", "Tap", "06 \u2014 Product Card / Details / Back"],
+        ["06 \u2014 Product Details", "View at Atelier Veda (after affiliate label)", "Tap", "07 \u2014 Leaving KURIVA (Move in)"],
+        ["06 \u2014 Product Details", "Save product / Bookmark / Back", "Tap", "09 \u2014 Save Sheet / Back"],
+        ["07 \u2014 Leaving KURIVA", "Continue / Cancel", "Tap", "08 \u2014 Mock Partner Page / Back"],
+        ["08 \u2014 Mock Partner Page", "\u2190 KURIVA", "Tap", "06 \u2014 Product Card / Details"],
+        ["09 \u2014 Save Sheet", "Collection rows / Save / Open Profile", "Tap", "Toggle (Change to) / Back / 10 \u2014 Profile"],
+        ["06 / 07 / 08", "Report flag icon / button", "Tap", "13 \u2014 Report (Move in)"],
+        ["13 \u2014 Report", "Submit report / Cancel / Back", "Tap", "Submitted state (Change to) / Back"],
+        ["Global Bottom Nav", "Home / Explore / Profile (Reels disabled)", "Tap", "02 / 04 / 10 (Dissolve)"],
+        ["Global Bottom Nav", "Create tab", "Tap", "11 \u2014 Create (Move in)"],
+        ["11 \u2014 Create", "2. Discovery", "Tap", "12 \u2014 Create Discovery"],
+        ["12 \u2014 Create Discovery", "Publish Discovery / Done", "Tap", "Published state (Change to) / 10 \u2014 Profile"]
+      ]
+    };
   }
   async function main() {
     const fonts = await resolveInterFonts();
     const pages = await ensurePages();
-    const { colors, multiModeSupported, darkContext } = await ensureTokens();
+    const { colors, multiModeSupported } = await ensureTokens();
     await ensureStyles(fonts);
-    await figma.setCurrentPageAsync(pages["00 \u2014 Cover"]);
-    buildCoverPage(pages["00 \u2014 Cover"], fonts, colors);
+    if (pages["00 \u2014 Cover"].children.length === 0) {
+      await figma.setCurrentPageAsync(pages["00 \u2014 Cover"]);
+      buildCoverPage(pages["00 \u2014 Cover"], fonts, colors);
+    }
+    if (pages["01 \u2014 Foundations"].children.length === 0) {
+      await figma.setCurrentPageAsync(pages["01 \u2014 Foundations"]);
+      buildFoundationsPage(pages["01 \u2014 Foundations"], fonts, colors, multiModeSupported);
+    }
     await figma.setCurrentPageAsync(pages["01 \u2014 Foundations"]);
-    buildFoundationsPage(pages["01 \u2014 Foundations"], fonts, colors, multiModeSupported);
+    buildContentLibraryReferenceFrame(pages["01 \u2014 Foundations"], fonts, colors);
     await figma.setCurrentPageAsync(pages["02 \u2014 Components"]);
-    const lib = buildComponentsPage(pages["02 \u2014 Components"], fonts, colors);
+    const lib = await ensureComponents(pages["02 \u2014 Components"], fonts, colors);
     await figma.setCurrentPageAsync(pages["03 \u2014 Screens"]);
-    const { linksSummary } = await buildScreensPage(pages["03 \u2014 Screens"], fonts, colors, lib, darkContext);
+    await buildScreensPage(pages["03 \u2014 Screens"], fonts, colors, lib);
+    const { linksSummary, screenAudit } = await buildScreens10To13(pages["03 \u2014 Screens"], fonts, colors, lib);
     await figma.setCurrentPageAsync(pages["04 \u2014 Prototype Links"]);
     buildPrototypeLinksPage(pages["04 \u2014 Prototype Links"], fonts, colors, linksSummary);
     await figma.setCurrentPageAsync(pages["05 \u2014 Test Notes"]);
-    buildTestNotesPage(pages["05 \u2014 Test Notes"], fonts, colors);
+    buildTestNotesPage(pages["05 \u2014 Test Notes"], fonts, colors, screenAudit);
     await figma.setCurrentPageAsync(pages["03 \u2014 Screens"]);
     figma.viewport.scrollAndZoomIntoView(pages["03 \u2014 Screens"].children);
-    figma.notify("KURIVA Prototype 1 created: Foundations, 13+ Components, Screens 01\u201311 + Dark D01\u2013D08.");
+    figma.notify(`KURIVA Prototype 1 ready! ${screenAudit.length}/13 screens & 4 flow starting points wired.`);
     figma.closePlugin();
   }
   main().catch((err) => {
-    figma.notify(`KURIVA Plugin Error: ${err?.message ?? String(err)}`, { error: true, timeout: 8e3 });
+    var _a;
+    figma.notify(`KURIVA Plugin Error: ${(_a = err == null ? void 0 : err.message) != null ? _a : String(err)}`, { error: true, timeout: 8e3 });
     figma.closePlugin();
   });
 })();

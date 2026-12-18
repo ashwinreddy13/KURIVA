@@ -1,11 +1,12 @@
-// KURIVA Prototype 1 — Design Tokens, Official Vector Logo & Balanced 5-Category Content
+// KURIVA Prototype 1 — Single Canonical Design & Demonstration Content Library
+// Zero real retailer names, zero copyrighted logos, zero real user data.
 
 export const BRAND = {
   name: 'KURIVA',
   tagline: 'Discover · Explore · Connect',
   projectName: 'KURIVA — Prototype 1 — Discovery & Affiliate Links',
   intro:
-    'Discover trusted creator picks, inspiring ideas and verified businesses across every category you care about.',
+    'Discover trusted creator picks, inspiring ideas and verified partners across every category you care about.',
 } as const;
 
 export const OFFICIAL_COLORS = {
@@ -14,6 +15,8 @@ export const OFFICIAL_COLORS = {
   navy: '#14122B',
   coolWhite: '#F8F8FC',
 } as const;
+
+export type CategoryName = 'Fashion' | 'Travel' | 'Food' | 'Lifestyle' | 'Technology';
 
 // Exact vector path geometry from KURIVA/KURIVA_Prototype_Assets (logo.svg & logo-mark.svg)
 export const OFFICIAL_LOGO = {
@@ -66,6 +69,9 @@ export const ICONS: Record<string, string> = {
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   bag: '<path d="M5.5 8h13l1 12h-15zM8.5 8a3.5 3.5 0 0 1 7 0"/>',
+  sparkle: '<path d="M12 3.5 13.8 9l5.5 1.8-5.5 1.8L12 18l-1.8-5.4L4.7 10.8 10.2 9z"/><path d="M19 3v3M17.5 4.5h3"/>',
+  image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="m4 17 5-4.5 3.5 3 2.5-2 5 4"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M4.9 6.5l1.6 1.1M17.5 16.4l1.6 1.1M3.5 12h2M18.5 12h2M4.9 17.5l1.6-1.1M17.5 7.6l1.6-1.1"/>',
 };
 
 export function iconSvg(name: keyof typeof ICONS, hex: string, size = 20): string {
@@ -73,21 +79,16 @@ export function iconSvg(name: keyof typeof ICONS, hex: string, size = 20): strin
 }
 
 export const COLOR_PALETTE = {
-  // Official Brand
   'brand/indigo': { light: '#3A2FD0', dark: '#3A2FD0', scopes: ['FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL'] as VariableScope[] },
   'brand/coral': { light: '#FF6B4A', dark: '#FF6B4A', scopes: ['FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL'] as VariableScope[] },
   'brand/navy': { light: '#14122B', dark: '#14122B', scopes: ['FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL'] as VariableScope[] },
   'brand/coolWhite': { light: '#F8F8FC', dark: '#F8F8FC', scopes: ['FRAME_FILL', 'SHAPE_FILL', 'TEXT_FILL'] as VariableScope[] },
-
-  // Surfaces
   'bg/canvas': { light: '#F8F8FC', dark: '#0D0B1D', scopes: ['FRAME_FILL', 'SHAPE_FILL'] as VariableScope[] },
   'bg/surface': { light: '#FFFFFF', dark: '#14122B', scopes: ['FRAME_FILL', 'SHAPE_FILL'] as VariableScope[] },
   'bg/muted': { light: '#EFEFF7', dark: '#1E1B3D', scopes: ['FRAME_FILL', 'SHAPE_FILL'] as VariableScope[] },
   'bg/indigoSoft': { light: '#ECEAFF', dark: '#241E66', scopes: ['FRAME_FILL', 'SHAPE_FILL'] as VariableScope[] },
   'bg/coralSoft': { light: '#FFF0EC', dark: '#3D201B', scopes: ['FRAME_FILL', 'SHAPE_FILL'] as VariableScope[] },
   'bg/successSoft': { light: '#E7F6EF', dark: '#113428', scopes: ['FRAME_FILL', 'SHAPE_FILL'] as VariableScope[] },
-
-  // Text
   'text/primary': { light: '#14122B', dark: '#F8F8FC', scopes: ['TEXT_FILL'] as VariableScope[] },
   'text/secondary': { light: '#52506E', dark: '#BCB9D8', scopes: ['TEXT_FILL'] as VariableScope[] },
   'text/tertiary': { light: '#7E7B99', dark: '#8A87AA', scopes: ['TEXT_FILL'] as VariableScope[] },
@@ -95,8 +96,6 @@ export const COLOR_PALETTE = {
   'text/indigo': { light: '#3A2FD0', dark: '#A69FFF', scopes: ['TEXT_FILL'] as VariableScope[] },
   'text/coral': { light: '#D84727', dark: '#FF9880', scopes: ['TEXT_FILL'] as VariableScope[] },
   'text/success': { light: '#137A55', dark: '#5EE0AF', scopes: ['TEXT_FILL'] as VariableScope[] },
-
-  // Borders & Actions
   'border/subtle': { light: '#E4E3F0', dark: '#2B274F', scopes: ['STROKE_COLOR'] as VariableScope[] },
   'border/strong': { light: '#CECCE0', dark: '#3E396E', scopes: ['STROKE_COLOR'] as VariableScope[] },
   'primary/default': { light: '#3A2FD0', dark: '#5A50EE', scopes: ['FRAME_FILL', 'SHAPE_FILL'] as VariableScope[] },
@@ -121,7 +120,7 @@ export const SPACING_TOKENS: Record<string, { value: number; scopes: VariableSco
 
 export interface CategoryItem {
   id: string;
-  name: string;
+  name: CategoryName;
   count: string;
   selectedDefault: boolean;
   gradFrom: string;
@@ -129,54 +128,1001 @@ export interface CategoryItem {
   accent: string;
 }
 
-// Equal representation across all 5 requested categories
 export const CATEGORIES_5: CategoryItem[] = [
+  { id: 'fashion', name: 'Fashion', count: '8 posts · 4 items', selectedDefault: true, gradFrom: '#3A2FD0', gradTo: '#6C63FF', accent: '#FF6B4A' },
+  { id: 'travel', name: 'Travel', count: '8 posts · 4 items', selectedDefault: true, gradFrom: '#14122B', gradTo: '#3A2FD0', accent: '#FF6B4A' },
+  { id: 'food', name: 'Food', count: '8 posts · 4 items', selectedDefault: false, gradFrom: '#FF6B4A', gradTo: '#FF9E87', accent: '#14122B' },
+  { id: 'lifestyle', name: 'Lifestyle', count: '8 posts · 4 items', selectedDefault: true, gradFrom: '#4B3FE0', gradTo: '#A19BFF', accent: '#FF6B4A' },
+  { id: 'technology', name: 'Technology', count: '8 posts · 4 items', selectedDefault: false, gradFrom: '#1C1842', gradTo: '#4B3FE0', accent: '#F8F8FC' },
+];
+
+// =============================================================================
+// 6 INVENTED PARTNERS (Partner A – Partner F, .example domains)
+// =============================================================================
+export interface DemoPartner {
+  id: string;
+  slot: 'Partner A' | 'Partner B' | 'Partner C' | 'Partner D' | 'Partner E' | 'Partner F';
+  name: string;
+  monogram: string;
+  domain: string;
+  primaryCategory: CategoryName;
+  demoBadge: 'Demo partner (prototype)';
+  description: string;
+}
+
+export const DEMO_PARTNERS: DemoPartner[] = [
   {
-    id: 'fashion',
-    name: 'Fashion',
-    count: '142 finds',
-    selectedDefault: true,
-    gradFrom: '#3A2FD0',
-    gradTo: '#6C63FF',
-    accent: '#FF6B4A',
+    id: 'partner-a',
+    slot: 'Partner A',
+    name: 'Atelier Veda',
+    monogram: 'AV',
+    domain: 'atelierveda.example',
+    primaryCategory: 'Fashion',
+    demoBadge: 'Demo partner (prototype)',
+    description: 'Small-batch linen tailoring and thoughtful wardrobe staples.',
   },
   {
-    id: 'travel',
-    name: 'Travel',
-    count: '138 finds',
-    selectedDefault: true,
-    gradFrom: '#14122B',
-    gradTo: '#3A2FD0',
-    accent: '#FF6B4A',
+    id: 'partner-b',
+    slot: 'Partner B',
+    name: 'Ridge & Canopy',
+    monogram: 'RC',
+    domain: 'ridgecanopy.example',
+    primaryCategory: 'Travel',
+    demoBadge: 'Demo partner (prototype)',
+    description: 'Eco-friendly cabin stays and modular travel packs.',
   },
   {
-    id: 'food',
-    name: 'Food',
-    count: '145 finds',
-    selectedDefault: false,
-    gradFrom: '#FF6B4A',
-    gradTo: '#FF9E87',
-    accent: '#14122B',
+    id: 'partner-c',
+    slot: 'Partner C',
+    name: 'Roast & Hearth',
+    monogram: 'RH',
+    domain: 'roasthearth.example',
+    primaryCategory: 'Food',
+    demoBadge: 'Demo partner (prototype)',
+    description: 'Single-origin coffee brewers, stoneware and pantry staples.',
   },
   {
-    id: 'lifestyle',
-    name: 'Lifestyle',
-    count: '140 finds',
-    selectedDefault: true,
-    gradFrom: '#4B3FE0',
-    gradTo: '#A19BFF',
-    accent: '#FF6B4A',
+    id: 'partner-d',
+    slot: 'Partner D',
+    name: 'Loom & Light',
+    monogram: 'LL',
+    domain: 'loomlight.example',
+    primaryCategory: 'Lifestyle',
+    demoBadge: 'Demo partner (prototype)',
+    description: 'Warm home lighting, handwoven textiles and table objects.',
   },
   {
-    id: 'technology',
-    name: 'Technology',
-    count: '139 finds',
-    selectedDefault: false,
-    gradFrom: '#1C1842',
-    gradTo: '#4B3FE0',
-    accent: '#F8F8FC',
+    id: 'partner-e',
+    slot: 'Partner E',
+    name: 'Northline Audio',
+    monogram: 'NA',
+    domain: 'northlineaudio.example',
+    primaryCategory: 'Technology',
+    demoBadge: 'Demo partner (prototype)',
+    description: 'Minimal audio gear, keyboards and desk charging essentials.',
+  },
+  {
+    id: 'partner-f',
+    slot: 'Partner F',
+    name: 'Kora Goods',
+    monogram: 'KG',
+    domain: 'koragoods.example',
+    primaryCategory: 'Fashion',
+    demoBadge: 'Demo partner (prototype)',
+    description: 'Heavyweight canvas carry goods, knitwear and everyday bags.',
   },
 ];
+
+// =============================================================================
+// 10 FICTIONAL CREATORS (2 per category; reuses all creators on Profile)
+// =============================================================================
+export interface DemoCreator {
+  id: string;
+  name: string;
+  username: string;
+  initials: string;
+  category: CategoryName;
+  bio: string;
+  gradFrom: string;
+  gradTo: string;
+}
+
+export const DEMO_CREATORS: DemoCreator[] = [
+  // Fashion (2)
+  {
+    id: 'elena',
+    name: 'Elena Vance',
+    username: '@elenastyles',
+    initials: 'EV',
+    category: 'Fashion',
+    bio: 'Breathable tailoring, natural fibres and capsule wardrobe notes.',
+    gradFrom: '#3A2FD0',
+    gradTo: '#6C63FF',
+  },
+  {
+    id: 'rahul',
+    name: 'Rahul Verma',
+    username: '@rahulwears',
+    initials: 'RV',
+    category: 'Fashion',
+    bio: 'Everyday menswear proportions, layering and textile care.',
+    gradFrom: '#14122B',
+    gradTo: '#3A2FD0',
+  },
+  // Travel (2)
+  {
+    id: 'kabir',
+    name: 'Kabir Sen',
+    username: '@kabirwanders',
+    initials: 'KS',
+    category: 'Travel',
+    bio: 'Slow hill-station itineraries, early hikes and carry-on packing.',
+    gradFrom: '#14122B',
+    gradTo: '#3A2FD0',
+  },
+  {
+    id: 'tara',
+    name: 'Tara Menon',
+    username: '@taratrails',
+    initials: 'TM',
+    category: 'Travel',
+    bio: 'Weekend train routes, coastal stays and light travel kits.',
+    gradFrom: '#2C249E',
+    gradTo: '#6C63FF',
+  },
+  // Food (2)
+  {
+    id: 'devika',
+    name: 'Devika Iyer',
+    username: '@devika.bakes',
+    initials: 'DI',
+    category: 'Food',
+    bio: 'Home baking experiments, skillet dinners and pantry favourites.',
+    gradFrom: '#FF6B4A',
+    gradTo: '#FF9E87',
+  },
+  {
+    id: 'rohan',
+    name: 'Rohan Kulkarni',
+    username: '@rohanbrews',
+    initials: 'RK',
+    category: 'Food',
+    bio: 'Manual pour-over recipes, local roasters and ceramic tableware.',
+    gradFrom: '#D84727',
+    gradTo: '#FF8A6B',
+  },
+  // Lifestyle (2)
+  {
+    id: 'maya',
+    name: 'Maya Kapoor',
+    username: '@mayamakes.space',
+    initials: 'MK',
+    category: 'Lifestyle',
+    bio: 'Finding calm corners, warm lighting and objects that last.',
+    gradFrom: '#4B3FE0',
+    gradTo: '#A19BFF',
+  },
+  {
+    id: 'nisha',
+    name: 'Nisha Rao',
+    username: '@nisha.slowliving',
+    initials: 'NR',
+    category: 'Lifestyle',
+    bio: 'Evening routines, desk organization and tactile home textures.',
+    gradFrom: '#5B52F0',
+    gradTo: '#B8B3FF',
+  },
+  // Technology (2)
+  {
+    id: 'arjun',
+    name: 'Arjun Mehta',
+    username: '@arjun.tech',
+    initials: 'AM',
+    category: 'Technology',
+    bio: 'Honest everyday audio and commuter tech tested for weeks.',
+    gradFrom: '#1C1842',
+    gradTo: '#4B3FE0',
+  },
+  {
+    id: 'sana',
+    name: 'Sana Qureshi',
+    username: '@sana.setups',
+    initials: 'SQ',
+    category: 'Technology',
+    bio: 'Compact desk setups, low-clutter cabling and portable keyboards.',
+    gradFrom: '#14122B',
+    gradTo: '#5A50EE',
+  },
+];
+
+// =============================================================================
+// 20 FICTIONAL PRODUCTS (4 per category; preserves all 5 existing products!)
+// =============================================================================
+export interface DemoProduct {
+  id: string;
+  title: string;
+  category: CategoryName;
+  price: string;
+  partnerId: string;
+  description: string;
+  imagePlaceholder: string;
+  gradFrom: string;
+  gradTo: string;
+}
+
+export const DEMO_PRODUCTS: DemoProduct[] = [
+  // Fashion (4)
+  {
+    id: 'linen-trench',
+    title: 'Washed Linen Trench Coat',
+    category: 'Fashion',
+    price: '₹4,850',
+    partnerId: 'partner-a',
+    description: 'Relaxed-fit washed linen coat tailored in small batches for breathable everyday layering.',
+    imagePlaceholder: 'Neutral Studio Photo · Washed Linen Trench Coat',
+    gradFrom: '#3A2FD0',
+    gradTo: '#6C63FF',
+  },
+  {
+    id: 'canvas-tote',
+    title: 'Structured Canvas Tote',
+    category: 'Fashion',
+    price: '₹2,190',
+    partnerId: 'partner-f',
+    description: 'Heavyweight 16oz organic canvas carryall with reinforced base and internal pocket.',
+    imagePlaceholder: 'Neutral Studio Photo · Structured Canvas Tote',
+    gradFrom: '#FF6B4A',
+    gradTo: '#FF9E87',
+  },
+  {
+    id: 'pleated-trousers',
+    title: 'Pleated Cotton Trousers',
+    category: 'Fashion',
+    price: '₹3,190',
+    partnerId: 'partner-a',
+    description: 'Wide-leg breathable cotton twill trousers with crisp front pleats.',
+    imagePlaceholder: 'Neutral Studio Photo · Pleated Cotton Trousers',
+    gradFrom: '#2E25AB',
+    gradTo: '#847BFF',
+  },
+  {
+    id: 'merino-crewneck',
+    title: 'Merino Everyday Crewneck',
+    category: 'Fashion',
+    price: '₹3,450',
+    partnerId: 'partner-f',
+    description: 'Fine-gauge lightweight knit designed for easy three-season layering.',
+    imagePlaceholder: 'Neutral Studio Photo · Merino Everyday Crewneck',
+    gradFrom: '#14122B',
+    gradTo: '#5B52F0',
+  },
+  // Travel (4)
+  {
+    id: 'munnar-cabin',
+    title: 'Munnar Cedar Cabin Stay (2N)',
+    category: 'Travel',
+    price: '₹12,400',
+    partnerId: 'partner-b',
+    description: 'Two-night ridge cabin escape overlooking tea terraces with breakfast included.',
+    imagePlaceholder: 'Neutral Travel Photo · Cedar Cabin Ridge View',
+    gradFrom: '#14122B',
+    gradTo: '#3A2FD0',
+  },
+  {
+    id: 'weekender-duffel',
+    title: 'Packable Weekender Duffel',
+    category: 'Travel',
+    price: '₹3,890',
+    partnerId: 'partner-f',
+    description: 'Overhead-friendly 38L water-resistant weekender with padded laptop sleeve.',
+    imagePlaceholder: 'Neutral Travel Photo · Packable Weekender Duffel',
+    gradFrom: '#2A219E',
+    gradTo: '#5B52F0',
+  },
+  {
+    id: 'coorg-trail-stay',
+    title: 'Coorg Mist Trail Pass & Stay',
+    category: 'Travel',
+    price: '₹8,600',
+    partnerId: 'partner-b',
+    description: 'Guided morning forest walk paired with an overnight courtyard cottage stay.',
+    imagePlaceholder: 'Neutral Travel Photo · Coorg Mist Trail',
+    gradFrom: '#19145C',
+    gradTo: '#4B3FE0',
+  },
+  {
+    id: 'packing-cubes',
+    title: 'Merino Compression Packing Cubes',
+    category: 'Travel',
+    price: '₹1,650',
+    partnerId: 'partner-b',
+    description: 'Set of three breathable mesh compression cubes for organized carry-ons.',
+    imagePlaceholder: 'Neutral Travel Photo · Compression Packing Cubes',
+    gradFrom: '#3A2FD0',
+    gradTo: '#847BFF',
+  },
+  // Food (4)
+  {
+    id: 'pour-over-kit',
+    title: 'Single-Origin Pour-Over Kit',
+    category: 'Food',
+    price: '₹2,299',
+    partnerId: 'partner-c',
+    description: 'Matte stoneware dripper, glass carafe and 250g Chikmagalur medium roast.',
+    imagePlaceholder: 'Neutral Food Photo · Pour-Over Dripper & Carafe',
+    gradFrom: '#FF6B4A',
+    gradTo: '#FF9E87',
+  },
+  {
+    id: 'espresso-cups',
+    title: 'Stoneware Espresso Cup Pair',
+    category: 'Food',
+    price: '₹1,250',
+    partnerId: 'partner-c',
+    description: 'Hand-glazed speckled stoneware cups sized for double shots and cortados.',
+    imagePlaceholder: 'Neutral Food Photo · Stoneware Espresso Cups',
+    gradFrom: '#E85333',
+    gradTo: '#FFA58D',
+  },
+  {
+    id: 'herb-oil-set',
+    title: 'Cold-Pressed Olive & Herb Oil Set',
+    category: 'Food',
+    price: '₹1,480',
+    partnerId: 'partner-c',
+    description: 'Two small-batch finishing oils infused with rosemary and roasted garlic.',
+    imagePlaceholder: 'Neutral Food Photo · Infused Finishing Oil Bottles',
+    gradFrom: '#FF7E61',
+    gradTo: '#FFC7B7',
+  },
+  {
+    id: 'cast-iron-skillet',
+    title: 'Cast-Iron Skillet Pan (26cm)',
+    category: 'Food',
+    price: '₹3,290',
+    partnerId: 'partner-d',
+    description: 'Pre-seasoned everyday skillet for high-heat searing and oven baking.',
+    imagePlaceholder: 'Neutral Kitchen Photo · Pre-Seasoned Skillet',
+    gradFrom: '#14122B',
+    gradTo: '#FF6B4A',
+  },
+  // Lifestyle (4)
+  {
+    id: 'arc-lamp',
+    title: 'Arc Ceramic Table Lamp',
+    category: 'Lifestyle',
+    price: '₹4,499',
+    partnerId: 'partner-d',
+    description: 'Softly curved bedside and desk lamp casting a warm dimmable evening glow.',
+    imagePlaceholder: 'Neutral Home Photo · Arc Ceramic Table Lamp',
+    gradFrom: '#4B3FE0',
+    gradTo: '#A19BFF',
+  },
+  {
+    id: 'cotton-throw',
+    title: 'Woven Cotton Throw Blanket',
+    category: 'Lifestyle',
+    price: '₹2,490',
+    partnerId: 'partner-d',
+    description: 'Breathable honeycomb-weave throw loomed from unbleached organic cotton.',
+    imagePlaceholder: 'Neutral Home Photo · Woven Cotton Throw',
+    gradFrom: '#5B52F0',
+    gradTo: '#C9C4FF',
+  },
+  {
+    id: 'soy-candle',
+    title: 'Cedar & Vetiver Soy Candle',
+    category: 'Lifestyle',
+    price: '₹980',
+    partnerId: 'partner-d',
+    description: 'Clean-burning 45-hour soy wax candle in a reusable ceramic vessel.',
+    imagePlaceholder: 'Neutral Home Photo · Ceramic Soy Candle',
+    gradFrom: '#3A2FD0',
+    gradTo: '#A9A1FF',
+  },
+  {
+    id: 'ash-valet-tray',
+    title: 'Solid Ash Desk Valet Tray',
+    category: 'Lifestyle',
+    price: '₹1,390',
+    partnerId: 'partner-a',
+    description: 'Milled ash wood organizer tray for keys, glasses and daily pocket items.',
+    imagePlaceholder: 'Neutral Desk Photo · Solid Ash Valet Tray',
+    gradFrom: '#19145C',
+    gradTo: '#847BFF',
+  },
+  // Technology (4)
+  {
+    id: 'fold-anc',
+    title: 'Northline Fold ANC Headphones',
+    category: 'Technology',
+    price: '₹7,999',
+    partnerId: 'partner-e',
+    description: 'Balanced sound, calm adaptive noise cancellation and a 40-hour fold-flat battery.',
+    imagePlaceholder: 'Neutral Tech Photo · Matte Fold ANC Headphones',
+    gradFrom: '#1C1842',
+    gradTo: '#4B3FE0',
+  },
+  {
+    id: 'mag-charging-pad',
+    title: 'Magnetic Desk Charging Pad',
+    category: 'Technology',
+    price: '₹2,499',
+    partnerId: 'partner-e',
+    description: 'Weighted aluminum 15W wireless charging dock with braided USB-C cable.',
+    imagePlaceholder: 'Neutral Tech Photo · Magnetic Charging Pad',
+    gradFrom: '#14122B',
+    gradTo: '#3A2FD0',
+  },
+  {
+    id: 'travel-keyboard',
+    title: 'Compact Mechanical Travel Keyboard',
+    category: 'Technology',
+    price: '₹5,490',
+    partnerId: 'partner-e',
+    description: 'Low-profile 65% wireless tactile keyboard built for laptops and tablets.',
+    imagePlaceholder: 'Neutral Tech Photo · Compact 65% Keyboard',
+    gradFrom: '#241D85',
+    gradTo: '#5B52F0',
+  },
+  {
+    id: 'gan-usb-hub',
+    title: 'Braided USB-C GaN 65W Hub',
+    category: 'Technology',
+    price: '₹2,890',
+    partnerId: 'partner-e',
+    description: 'Dual-port compact GaN charger with integrated 4K HDMI and pass-through USB.',
+    imagePlaceholder: 'Neutral Tech Photo · Compact 65W GaN Hub',
+    gradFrom: '#14122B',
+    gradTo: '#6C63FF',
+  },
+];
+
+// =============================================================================
+// 40 SAMPLE POSTS (8 per category; exactly 8 non-shopping + 32 product-tagged)
+// =============================================================================
+export interface SamplePost {
+  id: string;
+  creatorId: string;
+  category: CategoryName;
+  time: string;
+  caption: string;
+  likes: string;
+  comments: string;
+  photoLabel: string;
+  gradFrom: string;
+  gradTo: string;
+  productId?: string; // undefined = non-shopping inspirational/informational post (8 total)
+}
+
+export const SAMPLE_POSTS: SamplePost[] = [
+  // --- FASHION (8 posts: 1 non-shopping + 7 tagged) ---
+  {
+    id: 'f-01',
+    creatorId: 'elena',
+    category: 'Fashion',
+    time: '3h',
+    caption: 'Relaxed tailoring for humid evenings — breathable washed linen that drapes cleanly over wide-leg trousers. Tagged below.',
+    likes: '1,840',
+    comments: '64',
+    photoLabel: 'Fashion Photo · Washed Linen Trench Look',
+    gradFrom: '#3A2FD0',
+    gradTo: '#6C63FF',
+    productId: 'linen-trench',
+  },
+  {
+    id: 'f-02',
+    creatorId: 'rahul',
+    category: 'Fashion',
+    time: '4h',
+    caption: 'Three ways to layer an unbleached overshirt for humid evenings — using pieces already in your wardrobe, zero links.',
+    likes: '742',
+    comments: '29',
+    photoLabel: 'Fashion Editorial · Closet Layering Notes',
+    gradFrom: '#14122B',
+    gradTo: '#3A2FD0',
+  }, // Non-shopping #1
+  {
+    id: 'f-03',
+    creatorId: 'elena',
+    category: 'Fashion',
+    time: '9h',
+    caption: 'Heavyweight 16oz canvas that stands upright on studio floors and fits a 14-inch laptop cleanly.',
+    likes: '980',
+    comments: '31',
+    photoLabel: 'Fashion Photo · Structured Canvas Tote',
+    gradFrom: '#FF6B4A',
+    gradTo: '#FF9E87',
+    productId: 'canvas-tote',
+  },
+  {
+    id: 'f-04',
+    creatorId: 'rahul',
+    category: 'Fashion',
+    time: '1d',
+    caption: 'Crisp pleats in breathable cotton twill — works with loafers at work or sneakers on Sunday.',
+    likes: '615',
+    comments: '18',
+    photoLabel: 'Fashion Photo · Pleated Cotton Trousers',
+    gradFrom: '#2E25AB',
+    gradTo: '#847BFF',
+    productId: 'pleated-trousers',
+  },
+  {
+    id: 'f-05',
+    creatorId: 'elena',
+    category: 'Fashion',
+    time: '1d',
+    caption: 'Light enough for AC offices, warm enough for late flights. My most-worn knit this month.',
+    likes: '890',
+    comments: '24',
+    photoLabel: 'Fashion Photo · Merino Everyday Crewneck',
+    gradFrom: '#14122B',
+    gradTo: '#5B52F0',
+    productId: 'merino-crewneck',
+  },
+  {
+    id: 'f-06',
+    creatorId: 'rahul',
+    category: 'Fashion',
+    time: '2d',
+    caption: 'Paired the washed linen trench over a plain tee for monsoon errands — zero stiffness even after packing.',
+    likes: '540',
+    comments: '14',
+    photoLabel: 'Fashion Photo · Rainy Day Trench Styling',
+    gradFrom: '#3A2FD0',
+    gradTo: '#847BFF',
+    productId: 'linen-trench',
+  },
+  {
+    id: 'f-07',
+    creatorId: 'elena',
+    category: 'Fashion',
+    time: '3d',
+    caption: 'Market morning carryall test: groceries, sketchbook and water bottle with room left over.',
+    likes: '710',
+    comments: '22',
+    photoLabel: 'Fashion Photo · Market Morning Tote',
+    gradFrom: '#FF6B4A',
+    gradTo: '#FFA58D',
+    productId: 'canvas-tote',
+  },
+  {
+    id: 'f-08',
+    creatorId: 'rahul',
+    category: 'Fashion',
+    time: '4d',
+    caption: 'Neutral capsule outfit check with wide cotton trousers and a light merino knit.',
+    likes: '684',
+    comments: '19',
+    photoLabel: 'Fashion Photo · Neutral Trouser Fit',
+    gradFrom: '#241D85',
+    gradTo: '#6C63FF',
+    productId: 'pleated-trousers',
+  },
+
+  // --- TRAVEL (8 posts: 2 non-shopping + 6 tagged) ---
+  {
+    id: 't-01',
+    creatorId: 'kabir',
+    category: 'Travel',
+    time: '5h',
+    caption: '6:15 AM mist rolling over the tea terraces in Munnar before the trails wake up. Save this viewpoint for your next trip.',
+    likes: '2,190',
+    comments: '91',
+    photoLabel: 'Travel Editorial · Dawn Viewpoint Munnar',
+    gradFrom: '#14122B',
+    gradTo: '#3A2FD0',
+  }, // Non-shopping #2
+  {
+    id: 't-02',
+    creatorId: 'tara',
+    category: 'Travel',
+    time: '11h',
+    caption: 'Waking up above the valley clouds in a quiet cedar cabin — zero agenda, just porch coffee.',
+    likes: '1,620',
+    comments: '52',
+    photoLabel: 'Travel Photo · Munnar Cedar Cabin Porch',
+    gradFrom: '#14122B',
+    gradTo: '#3A2FD0',
+    productId: 'munnar-cabin',
+  },
+  {
+    id: 't-03',
+    creatorId: 'kabir',
+    category: 'Travel',
+    time: '1d',
+    caption: 'Four days in one 38L duffel that still slides under regional train seats.',
+    likes: '930',
+    comments: '28',
+    photoLabel: 'Travel Photo · Weekender Duffel Carry',
+    gradFrom: '#2A219E',
+    gradTo: '#5B52F0',
+    productId: 'weekender-duffel',
+  },
+  {
+    id: 't-04',
+    creatorId: 'tara',
+    category: 'Travel',
+    time: '2d',
+    caption: 'Guided forest trail at sunrise followed by filter coffee in the stone courtyard.',
+    likes: '1,110',
+    comments: '35',
+    photoLabel: 'Travel Photo · Coorg Mist Trail Stay',
+    gradFrom: '#19145C',
+    gradTo: '#4B3FE0',
+    productId: 'coorg-trail-stay',
+  },
+  {
+    id: 't-05',
+    creatorId: 'kabir',
+    category: 'Travel',
+    time: '3d',
+    caption: 'My simple 10-minute carry-on checklist before every overnight train — pack half the shirts you think you need.',
+    likes: '845',
+    comments: '41',
+    photoLabel: 'Travel Editorial · Carry-On Checklist',
+    gradFrom: '#1C1842',
+    gradTo: '#5A50EE',
+  }, // Non-shopping #3
+  {
+    id: 't-06',
+    creatorId: 'tara',
+    category: 'Travel',
+    time: '3d',
+    caption: 'Three compression cubes keep knits, rain shell and cables separated without wrinkles.',
+    likes: '590',
+    comments: '17',
+    photoLabel: 'Travel Photo · Organized Packing Cubes',
+    gradFrom: '#3A2FD0',
+    gradTo: '#847BFF',
+    productId: 'packing-cubes',
+  },
+  {
+    id: 't-07',
+    creatorId: 'kabir',
+    category: 'Travel',
+    time: '4d',
+    caption: 'Returned to the cedar cabin for a quiet mid-week writing retreat — still my favourite mountain stay.',
+    likes: '1,240',
+    comments: '38',
+    photoLabel: 'Travel Photo · Cedar Cabin Dusk',
+    gradFrom: '#14122B',
+    gradTo: '#4B3FE0',
+    productId: 'munnar-cabin',
+  },
+  {
+    id: 't-08',
+    creatorId: 'tara',
+    category: 'Travel',
+    time: '5d',
+    caption: 'Quick coastal hop with the packable duffel and two compression cubes — no checked bags.',
+    likes: '670',
+    comments: '20',
+    photoLabel: 'Travel Photo · Coastal Station Platform',
+    gradFrom: '#2C249E',
+    gradTo: '#6C63FF',
+    productId: 'weekender-duffel',
+  },
+
+  // --- FOOD (8 posts: 2 non-shopping + 6 tagged) ---
+  {
+    id: 'd-01',
+    creatorId: 'rohan',
+    category: 'Food',
+    time: '6h',
+    caption: 'Chikmagalur pour-over recipe: 15g medium-fine grind, 250g water at 93°C, three slow pours.',
+    likes: '912',
+    comments: '37',
+    photoLabel: 'Food Editorial · Morning Pour-Over Notes',
+    gradFrom: '#FF6B4A',
+    gradTo: '#FF9E87',
+  }, // Non-shopping #4
+  {
+    id: 'd-02',
+    creatorId: 'rohan',
+    category: 'Food',
+    time: '12h',
+    caption: 'Retired my old plastic dripper for this matte stoneware pour-over kit — holds heat way better.',
+    likes: '1,050',
+    comments: '33',
+    photoLabel: 'Food Photo · Stoneware Pour-Over Kit',
+    gradFrom: '#FF6B4A',
+    gradTo: '#FF9E87',
+    productId: 'pour-over-kit',
+  },
+  {
+    id: 'd-03',
+    creatorId: 'devika',
+    category: 'Food',
+    time: '1d',
+    caption: 'Crusty sourdough flatbread finished with rosemary olive oil straight from the oven.',
+    likes: '1,340',
+    comments: '49',
+    photoLabel: 'Food Photo · Rosemary Olive Oil Drizzle',
+    gradFrom: '#FF7E61',
+    gradTo: '#FFC7B7',
+    productId: 'herb-oil-set',
+  },
+  {
+    id: 'd-04',
+    creatorId: 'devika',
+    category: 'Food',
+    time: '2d',
+    caption: 'Golden blistered focaccia straight out of a well-seasoned 26cm cast-iron skillet.',
+    likes: '1,480',
+    comments: '56',
+    photoLabel: 'Food Photo · Cast-Iron Skillet Focaccia',
+    gradFrom: '#14122B',
+    gradTo: '#FF6B4A',
+    productId: 'cast-iron-skillet',
+  },
+  {
+    id: 'd-05',
+    creatorId: 'rohan',
+    category: 'Food',
+    time: '2d',
+    caption: 'Speckled ceramic cups that fit comfortably in the palm for morning cortados.',
+    likes: '620',
+    comments: '16',
+    photoLabel: 'Food Photo · Espresso Cup Pair',
+    gradFrom: '#E85333',
+    gradTo: '#FFA58D',
+    productId: 'espresso-cups',
+  },
+  {
+    id: 'd-06',
+    creatorId: 'devika',
+    category: 'Food',
+    time: '3d',
+    caption: 'Sunday farmers market haul: heirloom tomatoes, fresh basil and warm sourdough — dinner takes 15 minutes.',
+    likes: '880',
+    comments: '29',
+    photoLabel: 'Food Editorial · Market Tomato Haul',
+    gradFrom: '#FF6B4A',
+    gradTo: '#FFB7A5',
+  }, // Non-shopping #5
+  {
+    id: 'd-07',
+    creatorId: 'rohan',
+    category: 'Food',
+    time: '4d',
+    caption: 'Side-by-side tasting using the same stoneware pour-over dripper with washed vs natural beans.',
+    likes: '530',
+    comments: '15',
+    photoLabel: 'Food Photo · Weekend Coffee Tasting',
+    gradFrom: '#D84727',
+    gradTo: '#FF8A6B',
+    productId: 'pour-over-kit',
+  },
+  {
+    id: 'd-08',
+    creatorId: 'devika',
+    category: 'Food',
+    time: '5d',
+    caption: 'Weeknight roasted cauliflower and garlic oil pasta — two pantry staples, one pan.',
+    likes: '790',
+    comments: '21',
+    photoLabel: 'Food Photo · Pantry Herb Oil Pasta',
+    gradFrom: '#FF7E61',
+    gradTo: '#FFD2C6',
+    productId: 'herb-oil-set',
+  },
+
+  // --- LIFESTYLE (8 posts: 2 non-shopping + 6 tagged) ---
+  {
+    id: 'l-01',
+    creatorId: 'maya',
+    category: 'Lifestyle',
+    time: '1h',
+    caption: 'Sunday afternoon reset — opened the linen curtains, cleared my reading corner and kept only five books out. Calm spaces cost nothing.',
+    likes: '1,240',
+    comments: '48',
+    photoLabel: 'Lifestyle Editorial · Sunlit Reading Corner',
+    gradFrom: '#4B3FE0',
+    gradTo: '#A19BFF',
+  }, // Non-shopping #6
+  {
+    id: 'l-02',
+    creatorId: 'maya',
+    category: 'Lifestyle',
+    time: '7h',
+    caption: 'Warm dimmable glow on the bedside shelf that makes reading before sleep feel effortless.',
+    likes: '1,390',
+    comments: '44',
+    photoLabel: 'Lifestyle Photo · Arc Ceramic Table Lamp',
+    gradFrom: '#4B3FE0',
+    gradTo: '#A19BFF',
+    productId: 'arc-lamp',
+  },
+  {
+    id: 'l-03',
+    creatorId: 'nisha',
+    category: 'Lifestyle',
+    time: '1d',
+    caption: 'Honeycomb organic cotton throw that softens up after the first wash without trapping heat.',
+    likes: '810',
+    comments: '25',
+    photoLabel: 'Lifestyle Photo · Woven Cotton Throw',
+    gradFrom: '#5B52F0',
+    gradTo: '#C9C4FF',
+    productId: 'cotton-throw',
+  },
+  {
+    id: 'l-04',
+    creatorId: 'nisha',
+    category: 'Lifestyle',
+    time: '2d',
+    caption: 'Subtle cedar and vetiver scent after dinner — clean burn and the ceramic jar doubles as a pen cup.',
+    likes: '640',
+    comments: '19',
+    photoLabel: 'Lifestyle Photo · Ceramic Soy Candle',
+    gradFrom: '#3A2FD0',
+    gradTo: '#A9A1FF',
+    productId: 'soy-candle',
+  },
+  {
+    id: 'l-05',
+    creatorId: 'maya',
+    category: 'Lifestyle',
+    time: '2d',
+    caption: 'One carved ash wood tray by the door ended my daily search for keys and glasses.',
+    likes: '755',
+    comments: '21',
+    photoLabel: 'Lifestyle Photo · Ash Desk Valet Tray',
+    gradFrom: '#19145C',
+    gradTo: '#847BFF',
+    productId: 'ash-valet-tray',
+  },
+  {
+    id: 'l-06',
+    creatorId: 'nisha',
+    category: 'Lifestyle',
+    time: '3d',
+    caption: 'Evening phone-off hour: warm tea, stretching and ten pages of fiction before bed.',
+    likes: '920',
+    comments: '34',
+    photoLabel: 'Lifestyle Editorial · Phone-Free Evening Hour',
+    gradFrom: '#5B52F0',
+    gradTo: '#B8B3FF',
+  }, // Non-shopping #7
+  {
+    id: 'l-07',
+    creatorId: 'maya',
+    category: 'Lifestyle',
+    time: '4d',
+    caption: 'Moved the Arc Ceramic Table Lamp onto my work desk — zero glare on calls at dusk.',
+    likes: '690',
+    comments: '18',
+    photoLabel: 'Lifestyle Photo · Evening Desk Lamp Glow',
+    gradFrom: '#3A2FD0',
+    gradTo: '#847BFF',
+    productId: 'arc-lamp',
+  },
+  {
+    id: 'l-08',
+    creatorId: 'nisha',
+    category: 'Lifestyle',
+    time: '5d',
+    caption: 'Layered the woven throw across the reading bench with a soy candle on the side table.',
+    likes: '580',
+    comments: '13',
+    photoLabel: 'Lifestyle Photo · Reading Bench Layers',
+    gradFrom: '#4B3FE0',
+    gradTo: '#C9C4FF',
+    productId: 'cotton-throw',
+  },
+
+  // --- TECHNOLOGY (8 posts: 1 non-shopping + 7 tagged) ---
+  {
+    id: 'x-01',
+    creatorId: 'arjun',
+    category: 'Technology',
+    time: '8h',
+    caption: 'Three weeks of flights and busy cafés later — these compact ANC headphones still fold flat into my coat pocket.',
+    likes: '1,405',
+    comments: '53',
+    photoLabel: 'Technology Photo · Northline Fold ANC',
+    gradFrom: '#1C1842',
+    gradTo: '#4B3FE0',
+    productId: 'fold-anc',
+  },
+  {
+    id: 'x-02',
+    creatorId: 'sana',
+    category: 'Technology',
+    time: '14h',
+    caption: 'Weighted aluminum pad stays put when lifting the phone one-handed off the nightstand.',
+    likes: '870',
+    comments: '27',
+    photoLabel: 'Technology Photo · Magnetic Charging Pad',
+    gradFrom: '#14122B',
+    gradTo: '#3A2FD0',
+    productId: 'mag-charging-pad',
+  },
+  {
+    id: 'x-03',
+    creatorId: 'sana',
+    category: 'Technology',
+    time: '1d',
+    caption: 'Low-profile 65% mechanical keys that fit inside a tablet sleeve for café writing sessions.',
+    likes: '1,120',
+    comments: '39',
+    photoLabel: 'Technology Photo · Compact Travel Keyboard',
+    gradFrom: '#241D85',
+    gradTo: '#5B52F0',
+    productId: 'travel-keyboard',
+  },
+  {
+    id: 'x-04',
+    creatorId: 'arjun',
+    category: 'Technology',
+    time: '2d',
+    caption: 'Replaced both my laptop brick and HDMI dongle with one palm-sized 65W GaN hub.',
+    likes: '960',
+    comments: '30',
+    photoLabel: 'Technology Photo · 65W GaN USB-C Hub',
+    gradFrom: '#14122B',
+    gradTo: '#6C63FF',
+    productId: 'gan-usb-hub',
+  },
+  {
+    id: 'x-05',
+    creatorId: 'sana',
+    category: 'Technology',
+    time: '3d',
+    caption: 'Five tiny macOS & focus-mode tweaks that cut my desk distractions in half without buying any new gear.',
+    likes: '1,310',
+    comments: '46',
+    photoLabel: 'Technology Editorial · Distraction-Free Desk',
+    gradFrom: '#14122B',
+    gradTo: '#5A50EE',
+  }, // Non-shopping #8
+  {
+    id: 'x-06',
+    creatorId: 'arjun',
+    category: 'Technology',
+    time: '3d',
+    caption: 'Battery check after a week of daily train commutes: still 35% left on the Fold ANC.',
+    likes: '740',
+    comments: '23',
+    photoLabel: 'Technology Photo · Commute ANC Battery Log',
+    gradFrom: '#1C1842',
+    gradTo: '#4B3FE0',
+    productId: 'fold-anc',
+  },
+  {
+    id: 'x-07',
+    creatorId: 'sana',
+    category: 'Technology',
+    time: '4d',
+    caption: 'Clean two-cable travel tech pouch: 65W GaN hub + compact wireless keyboard.',
+    likes: '650',
+    comments: '19',
+    photoLabel: 'Technology Photo · Travel Tech Pouch',
+    gradFrom: '#241D85',
+    gradTo: '#6C63FF',
+    productId: 'travel-keyboard',
+  },
+  {
+    id: 'x-08',
+    creatorId: 'arjun',
+    category: 'Technology',
+    time: '5d',
+    caption: 'Desk surface cleanup with one magnetic charging dock keeping cables out of sight.',
+    likes: '590',
+    comments: '16',
+    photoLabel: 'Technology Photo · Minimal Charging Setup',
+    gradFrom: '#14122B',
+    gradTo: '#3A2FD0',
+    productId: 'mag-charging-pad',
+  },
+];
+
+// Helpers to guarantee consistent product/creator/partner data everywhere
+export const PARTNER_BY_ID = Object.fromEntries(DEMO_PARTNERS.map((p) => [p.id, p])) as Record<string, DemoPartner>;
+export const CREATOR_BY_ID = Object.fromEntries(DEMO_CREATORS.map((c) => [c.id, c])) as Record<string, DemoCreator>;
+export const PRODUCT_BY_ID = Object.fromEntries(DEMO_PRODUCTS.map((p) => [p.id, p])) as Record<string, DemoProduct>;
 
 export interface FeedPost {
   id: string;
@@ -185,7 +1131,7 @@ export interface FeedPost {
   authorInitials: string;
   authorType: 'Creator' | 'Business';
   verified: boolean;
-  category: 'Fashion' | 'Travel' | 'Food' | 'Lifestyle' | 'Technology';
+  category: CategoryName;
   time: string;
   caption: string;
   likes: string;
@@ -197,148 +1143,75 @@ export interface FeedPost {
   productTitle?: string;
   productPrice?: string;
   partnerName?: string;
+  partnerDomain?: string;
   disclosureText?: string;
 }
 
-// Home single-column vertical feed: mixed creator & business posts across all 5 categories,
-// combining ordinary inspirational posts and selective shopping posts.
+export function toFeedPost(sample: SamplePost): FeedPost {
+  const creator = CREATOR_BY_ID[sample.creatorId];
+  const product = sample.productId ? PRODUCT_BY_ID[sample.productId] : undefined;
+  const partner = product ? PARTNER_BY_ID[product.partnerId] : undefined;
+  return {
+    id: sample.id,
+    authorName: creator.name,
+    authorHandle: creator.username,
+    authorInitials: creator.initials,
+    authorType: 'Creator',
+    verified: !!partner,
+    category: sample.category,
+    time: sample.time,
+    caption: sample.caption,
+    likes: sample.likes,
+    comments: sample.comments,
+    photoLabel: sample.photoLabel,
+    gradFrom: sample.gradFrom,
+    gradTo: sample.gradTo,
+    isShopping: !!product,
+    productTitle: product?.title,
+    productPrice: product?.price,
+    partnerName: partner?.name,
+    partnerDomain: partner?.domain,
+    disclosureText: product ? 'Affiliate Link · May earn commission' : undefined,
+  };
+}
+
+// Mixed Home single-column vertical feed across all 5 categories (non-shopping + selective tagged posts)
 export const HOME_FEED_POSTS: FeedPost[] = [
-  {
-    id: 'post-lifestyle-ordinary',
-    authorName: 'Maya Kapoor',
-    authorHandle: '@mayamakes.space',
-    authorInitials: 'MK',
-    authorType: 'Creator',
-    verified: false,
-    category: 'Lifestyle',
-    time: '1h',
-    caption:
-      'Sunday afternoon reset — opened the linen curtains, cleared my reading corner and kept only five books on the shelf. Calm spaces cost nothing.',
-    likes: '1,240',
-    comments: '48',
-    photoLabel: 'Editorial Lifestyle Photo · Sunlit Reading Corner',
-    gradFrom: '#4B3FE0',
-    gradTo: '#A19BFF',
-    isShopping: false,
-  },
-  {
-    id: 'post-fashion-shopping',
-    authorName: 'Elena Vance',
-    authorHandle: '@elenastyles',
-    authorInitials: 'EV',
-    authorType: 'Creator',
-    verified: false,
-    category: 'Fashion',
-    time: '3h',
-    caption:
-      'Relaxed tailoring for humid evenings — breathable washed linen that drapes cleanly over wide-leg trousers. Linked the exact trench below.',
-    likes: '1,840',
-    comments: '64',
-    photoLabel: 'Editorial Fashion Photo · Relaxed Linen Trench',
-    gradFrom: '#3A2FD0',
-    gradTo: '#6C63FF',
-    isShopping: true,
-    productTitle: 'Washed Linen Trench Coat',
-    productPrice: '₹4,850',
-    partnerName: 'Atelier Veda',
-    disclosureText: 'Affiliate link · May earn commission',
-  },
-  {
-    id: 'post-travel-ordinary',
-    authorName: 'Kabir Sen',
-    authorHandle: '@kabirwanders',
-    authorInitials: 'KS',
-    authorType: 'Creator',
-    verified: false,
-    category: 'Travel',
-    time: '5h',
-    caption:
-      '6:15 AM mist rolling over the tea terraces in Munnar before the trails wake up. Save this viewpoint if you are heading south next month.',
-    likes: '2,190',
-    comments: '91',
-    photoLabel: 'Editorial Travel Photo · Misty Ridge Trail',
-    gradFrom: '#14122B',
-    gradTo: '#3A2FD0',
-    isShopping: false,
-  },
-  {
-    id: 'post-food-business',
-    authorName: 'Roast & Hearth',
-    authorHandle: '@roastandhearth',
-    authorInitials: 'RH',
-    authorType: 'Business',
-    verified: true,
-    category: 'Food',
-    time: '8h',
-    caption:
-      'Fresh single-origin pour-over notes from Chikmagalur — toasted almond, dark plum and a bright finish. Weekend tasting flights open till 6 PM.',
-    likes: '912',
-    comments: '37',
-    photoLabel: 'Editorial Food Photo · Morning Pour-Over & Pastry',
-    gradFrom: '#FF6B4A',
-    gradTo: '#FF9E87',
-    isShopping: false,
-  },
-  {
-    id: 'post-tech-shopping',
-    authorName: 'Arjun Mehta',
-    authorHandle: '@arjun.tech',
-    authorInitials: 'AM',
-    authorType: 'Creator',
-    verified: false,
-    category: 'Technology',
-    time: '1d',
-    caption:
-      'Three weeks of flights and busy cafés later — these compact ANC headphones still fold flat into my coat pocket with zero creak.',
-    likes: '1,405',
-    comments: '53',
-    photoLabel: 'Editorial Tech Photo · Minimal Matte Headphones',
-    gradFrom: '#1C1842',
-    gradTo: '#4B3FE0',
-    isShopping: true,
-    productTitle: 'Northline Fold ANC Headphones',
-    productPrice: '₹7,999',
-    partnerName: 'Northline Audio',
-    disclosureText: 'Affiliate link · May earn commission',
-  },
+  toFeedPost(SAMPLE_POSTS.find((p) => p.id === 'l-01')!), // Lifestyle (non-shopping)
+  toFeedPost(SAMPLE_POSTS.find((p) => p.id === 'f-01')!), // Fashion (tagged: Washed Linen Trench Coat)
+  toFeedPost(SAMPLE_POSTS.find((p) => p.id === 't-01')!), // Travel (non-shopping)
+  toFeedPost(SAMPLE_POSTS.find((p) => p.id === 'd-02')!), // Food (tagged: Single-Origin Pour-Over Kit)
+  toFeedPost(SAMPLE_POSTS.find((p) => p.id === 'x-01')!), // Technology (tagged: Northline Fold ANC Headphones)
 ];
 
-export const FASHION_PRODUCTS = [
-  {
-    title: 'Washed Linen Trench Coat',
-    partner: 'Atelier Veda',
-    price: '₹4,850',
-    gradFrom: '#3A2FD0',
-    gradTo: '#6C63FF',
-    saved: true,
-  },
-  {
-    title: 'Structured Canvas Tote',
-    partner: 'Kora Goods',
-    price: '₹2,190',
-    gradFrom: '#FF6B4A',
-    gradTo: '#FF9E87',
-    saved: false,
-  },
-];
+export const FASHION_PRODUCTS = DEMO_PRODUCTS.filter((p) => p.category === 'Fashion').slice(0, 2).map((p) => ({
+  title: p.title,
+  partner: PARTNER_BY_ID[p.partnerId].name,
+  price: p.price,
+  gradFrom: p.gradFrom,
+  gradTo: p.gradTo,
+  saved: p.id === 'linen-trench',
+}));
+
+const primaryProduct = PRODUCT_BY_ID['linen-trench'];
+const primaryPartner = PARTNER_BY_ID[primaryProduct.partnerId];
 
 export const FEATURED_PRODUCT_DETAIL = {
-  id: 'linen-trench',
-  title: 'Washed Linen Trench Coat',
-  category: 'Fashion',
-  price: '₹4,850',
-  partnerName: 'Atelier Veda',
-  partnerMonogram: 'AV',
-  partnerDomain: 'atelierveda.example',
-  destinationUrl: 'https://atelierveda.example/washed-linen-trench',
-  demoVerificationLabel: 'Demo verified partner (Prototype only)',
-  description:
-    'Relaxed-fit washed linen coat tailored in small batches for breathable everyday layering. Sold and fulfilled externally by Atelier Veda.',
+  id: primaryProduct.id,
+  title: primaryProduct.title,
+  category: primaryProduct.category,
+  price: primaryProduct.price,
+  partnerName: primaryPartner.name,
+  partnerMonogram: primaryPartner.monogram,
+  partnerDomain: primaryPartner.domain,
+  destinationUrl: `https://${primaryPartner.domain}/${primaryProduct.id}`,
+  demoVerificationLabel: primaryPartner.demoBadge,
+  description: primaryProduct.description,
   highlights: ['100% Washed Linen', 'Breathable Weave', 'External Partner Listing'],
   affiliateDisclosure:
-    'Affiliate Link · KURIVA may earn a commission from qualifying purchases. You will buy directly on Atelier Veda’s website.',
-  gradFrom: '#3A2FD0',
-  gradTo: '#6C63FF',
+    `Affiliate Link · KURIVA may earn a commission from qualifying purchases. You will buy directly on ${primaryPartner.name}’s website.`,
+  gradFrom: primaryProduct.gradFrom,
+  gradTo: primaryProduct.gradTo,
 } as const;
 
 export const SAVE_SHEET_COLLECTIONS = [
@@ -346,3 +1219,63 @@ export const SAVE_SHEET_COLLECTIONS = [
   { id: 'travel-wishlist', name: 'Travel Wishlist', count: '9 items', category: 'Travel', selected: false },
   { id: 'tech-discoveries', name: 'Tech Discoveries', count: '6 items', category: 'Technology', selected: false },
 ] as const;
+
+// One representative approved product per category for Screen 12 catalogue (all 5 categories equally)
+export const APPROVED_PRODUCT_CATALOGUE = (
+  ['linen-trench', 'munnar-cabin', 'pour-over-kit', 'arc-lamp', 'fold-anc'] as const
+).map((id) => {
+  const prod = PRODUCT_BY_ID[id];
+  const partner = PARTNER_BY_ID[prod.partnerId];
+  return {
+    id: prod.id,
+    title: prod.title,
+    price: prod.price,
+    partnerName: partner.name,
+    partnerDomain: partner.domain,
+    category: prod.category,
+    selected: id === 'linen-trench',
+  };
+});
+
+export const PROFILE_DATA = {
+  displayName: 'Aarav Krishnan',
+  username: '@aarav.kuriva',
+  initials: 'AK',
+  bio: 'Exploring thoughtful everyday finds across fashion, travel, food, lifestyle & tech. Saving favourites to share.',
+  stats: { posts: '24', followers: '1.8k', following: '142' },
+  interests: ['Fashion', 'Travel', 'Lifestyle'],
+  // Reuses existing creators on Profile (Maya Kapoor, Elena Vance, Kabir Sen, Arjun Mehta)
+  followedCreators: (['maya', 'elena', 'kabir', 'arjun'] as const).map((id) => {
+    const c = CREATOR_BY_ID[id];
+    return {
+      name: c.name,
+      handle: c.username,
+      initials: c.initials,
+      category: c.category,
+      gradFrom: c.gradFrom,
+      gradTo: c.gradTo,
+    };
+  }),
+  posts: [
+    { title: primaryProduct.title, category: primaryProduct.category, tag: 'Discovery · Affiliate Link' },
+    { title: 'Sunday Desk Declutter', category: 'Lifestyle', tag: 'Post · Editorial' },
+  ],
+} as const;
+
+export const REPORT_OPTIONS = [
+  { id: 'inappropriate', label: 'Inappropriate post', selected: false },
+  { id: 'misleading', label: 'Misleading recommendation', selected: true },
+  { id: 'wrong-link', label: 'Wrong product link', selected: false },
+  { id: 'broken-link', label: 'Broken link', selected: false },
+  { id: 'suspicious-partner', label: 'Suspicious partner', selected: false },
+  { id: 'other', label: 'Other', selected: false },
+] as const;
+
+export const CONTENT_LIBRARY_STATS = {
+  totalPosts: SAMPLE_POSTS.length,
+  nonShoppingPosts: SAMPLE_POSTS.filter((p) => !p.productId).length,
+  taggedPosts: SAMPLE_POSTS.filter((p) => !!p.productId).length,
+  totalCreators: DEMO_CREATORS.length,
+  totalPartners: DEMO_PARTNERS.length,
+  totalProducts: DEMO_PRODUCTS.length,
+} as const;
