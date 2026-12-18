@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{TITLE}} · KURIVA</title>
+  <meta name="description" content="Interactive web prototype of KURIVA Prototype 1 — Discovery & Affiliate Links. 19 mobile screens (11 light + 8 dark), 13 reusable components, design tokens, and every prototype link — rendered from the generated Figma layer tree." />
+  <meta name="theme-color" content="#14122B" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/inter-600.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="KURIVA — back to top">
+        <span class="brand-logo" id="brand-logo" aria-hidden="true"></span>
+      </a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#prototype">Prototype</a>
+        <a href="#screens">Screens</a>
+        <a href="#foundations">Foundations</a>
+        <a href="#components">Components</a>
+        <a href="#links">Links</a>
+        <a href="#notes">Test notes</a>
+      </nav>
+      <a class="btn btn-outline-light btn-sm header-cta" href="https://github.com/ashwinreddy13/KURIVA/tree/main/KURIVA_Figma_Plugin" target="_blank" rel="noopener">
+        Figma plugin <span aria-hidden="true">↗</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================== HERO ============================== -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> KURIVA · Prototype 1 · v1.1</p>
+          <h1>Discovery &amp;<br /><span class="grad-text">Affiliate Links</span></h1>
+          <p class="tagline">{{TAGLINE}}</p>
+          <p class="lede">
+            The complete mobile design file for Prototype&nbsp;1 — onboarding, discovery feed, five categories,
+            product cards with transparent affiliate disclosure, verified partner handoff, save collections and
+            reporting. Designed on a 390&nbsp;×&nbsp;844 grid in light and dark, with 13 reusable components and
+            clickable prototype links.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" type="button" data-open="s01">
+              Open interactive prototype <span aria-hidden="true">→</span>
+            </button>
+            <a class="btn btn-outline-light btn-lg" href="#screens">Browse all 19 screens</a>
+          </div>
+          <dl class="stats" id="hero-stats" aria-label="Project statistics"></dl>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-orb hero-orb-a"></div>
+          <div class="hero-orb hero-orb-b"></div>
+          <div class="hero-phone hero-phone-left" data-hero="s04" title="04 — Explore"></div>
+          <div class="hero-phone hero-phone-right" data-hero="d04" title="D04 — Product Details · Dark"></div>
+          <div class="hero-phone hero-phone-main" data-hero="s02" title="02 — Home"></div>
+        </div>
+      </div>
+      <div class="hero-marquee" aria-hidden="true">
+        <div class="marquee-track" id="hero-marquee"></div>
+      </div>
+    </section>
+
+    <!-- =========================== PROTOTYPE =========================== -->
+    <section class="section" id="prototype">
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker">Interactive prototype</p>
+          <h2>Tap through the real design</h2>
+          <p class="section-lede">
+            Every screen in this viewer is rendered live from the exact layer tree that <code>KURIVA_Figma_Plugin</code>
+            generates in Figma — same frames, auto layout, colour tokens, Inter typography, icons and prototype links.
+            Tap the highlighted hotspots to move through the flows.
+          </p>
+        </div>
+
+        <div class="proto-layout">
+          <div class="proto-phone-col">
+            <div class="proto-toolbar" role="toolbar" aria-label="Prototype controls">
+              <button class="icon-btn" id="proto-back" type="button" title="Back" aria-label="Back" disabled>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <div class="proto-now">
+                <span class="proto-num" id="proto-num">01</span>
+                <span class="proto-title" id="proto-title">Onboarding</span>
+                <span class="theme-chip" id="proto-theme">Light</span>
+              </div>
+              <button class="icon-btn" id="proto-theme-toggle" type="button" title="Switch light / dark" aria-label="Switch light or dark theme">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+              </button>
+              <button class="icon-btn" id="proto-hotspots" type="button" title="Highlight hotspots" aria-label="Highlight hotspots" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button class="icon-btn" id="proto-restart" type="button" title="Restart from Onboarding" aria-label="Restart from Onboarding">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+              </button>
+            </div>
+
+            <div class="phone-shell" id="phone-shell">
+              <div class="phone-clip">
+                <div class="phone-stage" id="phone-stage">
+                  <div class="screen-host" id="phone-screen"></div>
+                </div>
+              </div>
+              <div class="phone-island" aria-hidden="true"></div>
+            </div>
+
+            <p class="proto-hint" id="proto-hint">Tip: press <kbd>H</kbd> to highlight hotspots.</p>
+          </div>
+
+          <aside class="proto-side">
+            <div class="side-card">
+              <div class="side-card-head">
+                <h3>Flow map</h3>
+                <span class="pill">{{COUNTS_SCREENS}} screens</span>
+              </div>
+              <p class="side-sub">Jump straight to any frame. <b>D</b> numbers are the dark variants.</p>
+              <div class="screen-picker" id="screen-picker"></div>
+            </div>
+
+            <div class="side-card">
+              <div class="side-card-head">
+                <h3>Hotspots on this screen</h3>
+                <span class="pill pill-coral" id="proto-hotspot-count">0</span>
+              </div>
+              <div class="hotspot-list" id="proto-hotspot-list"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ SCREENS ============================ -->
+    <section class="section section-tint" id="screens">
+      <div class="container">
+        <div class="section-head section-head-row">
+          <div>
+            <p class="kicker">03 — Screens</p>
+            <h2>All 19 frames, 390 × 844</h2>
+            <p class="section-lede">
+              11 light screens and 8 dark variants — every frame built with reusable components. Click a screen to
+              open it in the interactive prototype.
+            </p>
+          </div>
+          <div class="segmented" id="gallery-filter" role="tablist" aria-label="Filter screens by theme">
+            <button class="seg is-active" type="button" data-gallery="light" role="tab" aria-selected="true">Light <span>11</span></button>
+            <button class="seg" type="button" data-gallery="dark" role="tab" aria-selected="false">Dark <span>8</span></button>
+            <button class="seg" type="button" data-gallery="all" role="tab" aria-selected="false">All <span>19</span></button>
+          </div>
+        </div>
+        <div class="gallery" id="screens-gallery"></div>
+      </div>
+    </section>
+
+    <!-- ========================== FOUNDATIONS ========================== -->
+    <section class="section" id="foundations">
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker">01 — Foundations</p>
+          <h2>Brand &amp; semantic tokens</h2>
+          <p class="section-lede">
+            Four official brand colours anchor the system. 23 semantic colour variables carry the light and dark
+            themes, paired with an Inter type ramp and an 8px spacing &amp; radius scale.
+          </p>
+        </div>
+
+        <div class="brand-swatches" id="found-brand"></div>
+
+        <div class="panel panel-flush">
+          <div class="panel-head">
+            <h3>Semantic colour tokens</h3>
+            <p class="muted">Figma variables in the <code>Color</code> collection — Light &amp; Dark values</p>
+          </div>
+          <div class="palette-head" aria-hidden="true">
+            <span>Token</span><span>Light</span><span>Dark</span>
+          </div>
+          <div class="palette-table" id="found-palette"></div>
+        </div>
+
+        <div class="found-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Typography — Inter</h3>
+              <p class="muted">Local text styles · 11-step ramp</p>
+            </div>
+            <div class="type-list" id="found-type"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Spacing &amp; radii</h3>
+              <p class="muted">8px spacing system · <code>Spacing &amp; Radii</code> variables</p>
+            </div>
+            <div class="space-list" id="found-spacing"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================== COMPONENTS =========================== -->
+    <section class="section section-tint" id="components">
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker">02 — Components</p>
+          <h2>13 reusable components</h2>
+          <p class="section-lede">
+            Every required component lives on <code>02 — Components</code> as a real Figma component or component set,
+            with text properties and variants so screens stay consistent.
+          </p>
+        </div>
+        <div class="comp-grid" id="comp-grid"></div>
+
+        <details class="comp-all">
+          <summary>All components &amp; sets on <code>02 — Components</code> <span class="pill" id="comp-count">16</span></summary>
+          <ul class="comp-all-list" id="comp-all-list"></ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============================== LINKS ============================== -->
+    <section class="section" id="links">
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker">04 — Prototype Links</p>
+          <h2>Every hotspot, trigger &amp; destination</h2>
+          <p class="section-lede">
+            All links use <b>On click → Navigate to</b> with a <b>Smart Animate · 250 ms</b> transition. Dark variants
+            are cloned after wiring, so they inherit the same links and re-point them to the dark destination wherever
+            one exists.
+          </p>
+        </div>
+        <div class="table-wrap">
+          <table class="links-table" id="links-table">
+            <thead>
+              <tr><th scope="col">#</th><th scope="col">From</th><th scope="col">Element</th><th scope="col">Trigger</th><th scope="col">Destination</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== NOTES ============================== -->
+    <section class="section section-tint" id="notes">
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker">05 — Test Notes</p>
+          <h2>Prototype 1 rules, trust &amp; checklist</h2>
+          <p class="section-lede">
+            Scope guardrails, affiliate disclosure rules, dark-theme notes and the manual test script — mirrored
+            from page <code>05 — Test Notes</code> of the Figma file.
+          </p>
+        </div>
+        <div class="notes-grid" id="notes-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <span class="footer-logo" id="footer-logo" aria-hidden="true"></span>
+        <p class="footer-tagline">{{TAGLINE}}</p>
+        <p class="muted">KURIVA — Prototype 1 — Discovery &amp; Affiliate Links</p>
+      </div>
+      <div class="footer-col">
+        <h4>This site</h4>
+        <a href="#prototype">Interactive prototype</a>
+        <a href="#screens">Screen gallery</a>
+        <a href="#foundations">Foundations</a>
+        <a href="#links">Prototype links</a>
+      </div>
+      <div class="footer-col">
+        <h4>Figma plugin</h4>
+        <a href="https://github.com/ashwinreddy13/KURIVA/tree/main/KURIVA_Figma_Plugin" target="_blank" rel="noopener">KURIVA_Figma_Plugin ↗</a>
+        <a href="https://github.com/ashwinreddy13/KURIVA/blob/main/KURIVA_Figma_Plugin/README.txt" target="_blank" rel="noopener">README — run in Figma ↗</a>
+        <a href="https://github.com/ashwinreddy13/KURIVA/blob/main/KURIVA_Figma_Plugin/REPORT.md" target="_blank" rel="noopener">Design file report ↗</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© {{YEAR}} KURIVA · Prototype 1 · v1.1</p>
+      <p class="muted">Rendered from the generated layer tree · <span id="build-date"></span></p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

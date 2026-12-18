@@ -15,8 +15,12 @@
 | `src/data.ts` | Brand tokens, semantic colour palette, spacing tokens, official logo SVG paths, icons, 5-category content, product & save-sheet data. |
 | `package.json` / `package-lock.json` | Dev tooling: TypeScript, esbuild, `@figma/plugin-typings`. |
 | `tsconfig.json` | Strict TypeScript config. |
-| `scripts/run-mock.mjs` | In-memory Figma API mock harness that runs `code.js` and asserts the generated structure. |
+| `scripts/figma-mock.mjs` | Shared in-memory Figma API mock used by both the mock harness and the site generator. |
+| `scripts/run-mock.mjs` | Verification harness that runs `code.js` in the mock and asserts the generated structure. |
+| `scripts/build-site.mjs` | Runs `code.js` in the mock and generates the static showcase site in `../docs`. |
+| `scripts/web/` | Front-end source (`index.html`, `styles.css`, `app.js`) copied into `../docs` by the site build. |
 | `scripts/mock-run-*.json` | Generated verification summaries (git-ignored). |
+| `../docs/` | Built static site published with GitHub Pages at https://ashwinreddy13.github.io/KURIVA/ (interactive prototype, gallery, foundations, components, links, test notes). |
 | `README.txt` | How to import/run the plugin in Figma Desktop and what it builds. |
 | `REPORT.md` | This report. |
 

@@ -106,6 +106,21 @@ components, 390 × 844 frame sizes, screen count (11 light + 8 dark), every key
 prototype link, dark-token remapping and label overrides. It writes its result
 to scripts/mock-run-multi.json / scripts/mock-run-single.json.
 
+Interactive website (GitHub Pages)
+---------------------------------
+  npm run site        # builds the static site into ../docs (KURIVA/docs)
+
+scripts/build-site.mjs runs code.js in the same Figma mock (single-mode so every
+paint resolves to a hex), serializes the generated 03 — Screens layer trees,
+page 04 links and page 05 test notes into ../docs/data.js, and copies the static
+front-end from scripts/web/. The site is live at:
+  https://ashwinreddy13.github.io/KURIVA/
+
+It includes a clickable prototype viewer (19 screens, light/dark toggle,
+hotspot highlighting, flow map, back/restart, #p=s06 deep links), the screen
+gallery, foundations, the 13 required components, the prototype links table and
+the test notes. Re-run `npm run site` after changing src/ to refresh the site.
+
 Notes / limits
 --------------
 - Re-running the plugin clears and regenerates the 6 generated pages.

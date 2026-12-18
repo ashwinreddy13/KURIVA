@@ -9,6 +9,7 @@
     "build": "esbuild src/code.ts --bundle --format=iife --target=es2020 --outfile=code.js",
     "build:watch": "esbuild src/code.ts --bundle --format=iife --target=es2020 --outfile=code.js --watch",
     "mock": "node scripts/run-mock.mjs",
+    "site": "node scripts/build-site.mjs",
     "verify": "npm run typecheck && npm run build && npm run mock"
   },
   "devDependencies": {
