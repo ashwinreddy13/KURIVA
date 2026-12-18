@@ -1,0 +1,11 @@
+{
+  "name": "KURIVA Prototype 1 — Screens 01–05 Builder",
+  "id": "kuriva-prototype-1-screens-builder",
+  "api": "1.0.0",
+  "main": "code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}
