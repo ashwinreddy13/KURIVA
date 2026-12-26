@@ -3,13 +3,14 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { PrototypeProvider } from '@/context/PrototypeContext';
 import { useTheme } from '@/hooks/useTheme';
 
-export default function RootLayout() {
+function RootNavigator() {
   const { colors, isDark } = useTheme();
 
   return (
-    <SafeAreaProvider>
+    <>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -18,13 +19,26 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.bgCanvas },
         }}
       >
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        <Stack.Screen name="post/[id]" options={{ title: 'Post' }} />
-        <Stack.Screen name="product/[id]" options={{ title: 'Product' }} />
+        <Stack.Screen name="post/[id]" options={{ title: 'Discovery' }} />
+        <Stack.Screen name="product/[id]" options={{ title: 'Details & Partner' }} />
+        <Stack.Screen name="leaving/[id]" options={{ title: 'Leaving KURIVA' }} />
+        <Stack.Screen name="partner/[id]" options={{ title: 'Partner Site (Demo)' }} />
         <Stack.Screen name="category/[slug]" options={{ title: 'Category' }} />
-        <Stack.Screen name="profile/[username]" options={{ title: 'Profile' }} />
+        <Stack.Screen name="profile/[username]" options={{ title: 'Creator Profile' }} />
       </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <PrototypeProvider>
+        <RootNavigator />
+      </PrototypeProvider>
     </SafeAreaProvider>
   );
 }

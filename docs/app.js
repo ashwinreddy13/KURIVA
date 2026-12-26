@@ -1,1300 +1,924 @@
-/* ==========================================================================
-   KURIVA — Prototype 1 showcase site
-   Renders the generated Figma layer tree (window.KURIVA_DATA.screens) into
-   DOM, powers the interactive prototype and builds the reference sections.
-   ========================================================================== */
 (function () {
   'use strict';
 
-  var DATA = window.KURIVA_DATA;
-  if (!DATA) return;
+  var LOGO_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 350" fill="none"><g fill="currentColor"><path d="M 58.844 59.339 C 48.049 63.357, 38.839 72.003, 33.640 83 L 30.568 89.500 30.034 123.500 C 29.740 142.200, 29.627 168.892, 29.783 182.815 L 30.066 208.130 36.749 202.879 C 40.424 199.991, 44.796 196.372, 46.465 194.838 C 48.134 193.303, 52.425 189.524, 56 186.440 C 59.575 183.356, 63.625 179.822, 65 178.587 C 68.689 175.273, 94.359 153.321, 101.630 147.263 C 106.544 143.169, 108.161 141.115, 109.038 137.858 C 109.768 135.147, 110.032 125.801, 109.794 111.096 C 109.469 91.041, 109.194 87.920, 107.345 83.343 C 104.084 75.266, 97.688 67.885, 89.656 62.929 C 82.622 58.588, 82.408 58.530, 72.517 58.256 C 65.889 58.072, 61.263 58.438, 58.844 59.339 M 201.500 99.451 C 198.200 100.142, 194.327 101.187, 192.893 101.774 C 189.380 103.213, 180.909 108.875, 173 115.071 C 166.385 120.253, 154.437 129.478, 148.481 134 C 143.467 137.807, 134.463 145.029, 114.196 161.500 C 104.045 169.750, 94.316 177.625, 92.576 179 C 74.787 193.062, 47.596 216.851, 43.871 221.609 C 38.501 228.470, 33.043 238.992, 30.516 247.356 C 29.129 251.948, 28.858 255.400, 29.260 263.356 C 29.823 274.488, 31.463 280.145, 36.117 287.001 C 40.498 293.457, 45.916 297.037, 52.262 297.668 C 56.713 298.112, 58.286 297.762, 62.727 295.345 C 65.602 293.780, 75.992 285.075, 85.817 276 C 103.238 259.909, 110.080 253.852, 127.052 239.500 C 131.605 235.650, 139.711 228.675, 145.067 224 C 150.422 219.325, 158.085 212.800, 162.097 209.500 C 166.108 206.200, 171.889 201.248, 174.945 198.496 C 181.884 192.245, 202.964 174.363, 207.413 170.954 C 209.240 169.553, 211.412 167.753, 212.239 166.954 C 213.066 166.154, 217.738 162.125, 222.622 158 C 241.174 142.328, 244 138.012, 244 125.349 C 244 119.155, 242.645 115.537, 238 109.334 C 235.298 105.725, 228.226 101.831, 220.864 99.898 C 212.661 97.744, 209.957 97.682, 201.500 99.451 M 768 107 L 744.500 107.500 744.500 179.667 C 744.500 219.358, 744.797 252.130, 745.159 252.492 C 745.970 253.303, 778.789 253.544, 779.588 252.745 C 779.905 252.429, 780.190 235.469, 780.223 215.057 C 780.256 194.644, 780.557 177.779, 780.892 177.577 C 781.226 177.376, 786.835 183.908, 793.355 192.091 C 807.105 209.348, 819.395 224.157, 829.419 235.544 C 833.313 239.969, 837.609 245.070, 838.965 246.880 C 843.371 252.763, 845.041 253.134, 867.588 253.239 C 878.814 253.291, 888.111 253.093, 888.249 252.798 C 888.387 252.502, 882.207 245.115, 874.516 236.381 C 856.171 215.548, 854.676 213.887, 846.823 205.610 C 843.151 201.740, 840.328 198.278, 840.551 197.918 C 840.773 197.558, 842.855 196.959, 845.176 196.588 C 852.361 195.439, 862.046 190.114, 868.272 183.888 C 879.540 172.620, 883.835 158.030, 880.386 142.739 C 878.204 133.067, 876.055 129.114, 869.235 122.235 C 857.273 110.168, 846.441 107.189, 813 106.770 C 801.175 106.621, 780.925 106.725, 768 107 M 400.599 107.840 C 400.180 108.517, 399.774 193.828, 399.959 242.274 L 400 253.048 416.750 252.774 L 433.500 252.500 433.765 222.688 L 434.030 192.875 452.029 209.688 C 486.622 242, 494.522 249.192, 497.500 251.086 C 500.225 252.817, 502.589 252.993, 523.250 252.996 C 535.763 252.998, 546.002 252.662, 546.005 252.250 C 546.013 251.061, 496.265 204.183, 475.229 185.557 C 469.053 180.088, 464 175.353, 464 175.035 C 464 174.716, 467.451 171.540, 471.670 167.978 C 475.888 164.415, 482.799 158.575, 487.028 155 C 495.116 148.163, 524.025 122.659, 530 117.089 C 531.925 115.295, 534.962 112.687, 536.750 111.295 C 538.538 109.902, 540 108.366, 540 107.881 C 540 107.397, 529.791 107, 517.314 107 L 494.629 107 489.564 111.204 C 483.202 116.485, 469.308 128.954, 452.479 144.484 C 445.318 151.093, 438.272 157.551, 436.823 158.836 L 434.187 161.173 434.319 135.336 C 434.392 121.126, 434.098 108.938, 433.667 108.250 C 433.093 107.335, 428.620 107, 417 107 C 408.265 107, 400.884 107.378, 400.599 107.840 M 565.402 108.394 C 565.098 109.187, 565.022 131.811, 565.234 158.668 L 565.619 207.500 568.301 214.898 C 571.854 224.703, 575.945 230.873, 583.370 237.621 C 597.033 250.040, 614.653 255.217, 642 254.848 C 676.417 254.383, 701.918 237.189, 708.947 209.708 C 710.697 202.863, 710.906 198.030, 711.079 160.311 C 711.185 137.315, 711.210 115.902, 711.135 112.726 L 711 106.953 693.750 107.226 L 676.500 107.500 676 154.500 L 675.500 201.500 672.710 207.182 C 669.427 213.868, 664.700 218.309, 657.046 221.899 C 651.912 224.307, 650.490 224.498, 637.894 224.473 L 624.288 224.447 616.768 220.730 C 608.993 216.887, 605.401 213.317, 602.199 206.250 C 600.702 202.945, 600.441 196.860, 600 155 L 599.500 107.500 582.728 107.226 C 568.860 106.999, 565.860 107.201, 565.402 108.394 M 920.500 107.813 C 918.850 108, 917.168 108.474, 916.761 108.866 C 915.537 110.045, 915.783 251.183, 917.012 252.412 C 917.653 253.053, 923.901 253.519, 932.786 253.589 C 944.580 253.682, 947.847 253.406, 949.250 252.197 C 950.886 250.788, 951 246.074, 951 179.814 C 951 123.996, 950.734 108.851, 949.750 108.531 C 948.041 107.975, 924.219 107.390, 920.500 107.813 M 974.519 108.969 C 974 109.808, 976.525 115.736, 990.715 147 C 992.088 150.025, 995.360 156.775, 997.987 162 C 1000.614 167.225, 1006.599 179.825, 1011.288 190 C 1015.976 200.175, 1021.371 211.650, 1023.276 215.500 C 1025.181 219.350, 1029.125 227.675, 1032.040 234 C 1041.579 254.700, 1040.629 253.949, 1057.300 253.978 C 1066.705 253.994, 1070.862 253.606, 1072.974 252.514 C 1075.362 251.278, 1078.965 244.728, 1094.287 213.764 C 1114.039 173.848, 1132 137.055, 1132 136.510 C 1132 136.326, 1134.718 130.433, 1138.040 123.415 C 1141.363 116.396, 1143.852 110.056, 1143.572 109.327 C 1143.176 108.295, 1139.205 108, 1125.718 108 L 1108.374 108 1105.750 110.750 C 1104.306 112.263, 1101.576 116.650, 1099.683 120.500 C 1097.789 124.350, 1092.081 136.050, 1086.997 146.500 C 1063.565 194.668, 1058.466 204.949, 1057.994 204.973 C 1057.716 204.988, 1056.853 203.537, 1056.077 201.750 C 1055.301 199.963, 1053.135 195.125, 1051.263 191 C 1049.391 186.875, 1047.796 182.713, 1047.717 181.750 C 1047.639 180.787, 1047.281 180, 1046.923 180 C 1046.565 180, 1043.674 174.262, 1040.499 167.250 C 1037.324 160.238, 1031.680 148.200, 1027.957 140.500 C 1024.233 132.800, 1019.594 123.055, 1017.648 118.845 C 1015.702 114.635, 1013.085 110.472, 1011.832 109.595 C 1009.962 108.285, 1006.479 108, 992.337 108 C 982.300 108, 974.868 108.404, 974.519 108.969 M 1191.109 110.081 C 1189.549 111.030, 1186.666 115.253, 1183.939 120.584 C 1176.629 134.875, 1158.062 171.027, 1148.288 190 C 1120.101 244.718, 1116.019 253.070, 1117.239 253.536 C 1118.215 253.909, 1155.406 253.476, 1155.529 253.090 C 1155.544 253.040, 1158.681 246.700, 1162.500 239 L 1169.443 225 1204.033 225 L 1238.624 225 1245.037 238.153 C 1248.564 245.388, 1252.033 251.890, 1252.746 252.603 C 1253.711 253.568, 1258.840 253.912, 1272.852 253.952 C 1283.197 253.981, 1291.942 253.725, 1292.284 253.383 C 1292.626 253.040, 1291.341 249.777, 1289.428 246.130 C 1287.515 242.484, 1282.864 233.200, 1279.093 225.500 C 1270.940 208.853, 1248.064 163.812, 1242.016 152.500 C 1239.663 148.100, 1233.972 136.978, 1229.368 127.784 C 1224.149 117.364, 1220.175 110.629, 1218.814 109.901 C 1217.559 109.229, 1211.761 108.682, 1205.175 108.613 C 1196.312 108.520, 1193.128 108.853, 1191.109 110.081 M 780.213 154.502 L 779.926 175 803.925 175 C 825.696 175, 828.436 174.809, 833.421 172.944 C 842.492 169.550, 847.575 161.618, 846.662 152.282 C 846.028 145.802, 843.681 141.716, 838.698 138.419 C 833.263 134.822, 826.527 134.012, 802 134.007 L 780.500 134.003 780.213 154.502 M 1199.172 166.199 C 1196.313 172.414, 1193.540 178.175, 1193.009 179 C 1192.478 179.825, 1190.039 184.438, 1187.589 189.250 L 1183.135 198 1204.151 198 C 1215.710 198, 1225.017 197.655, 1224.833 197.233 C 1224.650 196.812, 1221.509 190.399, 1217.854 182.983 C 1214.199 175.567, 1209.670 166.214, 1207.789 162.199 L 1204.369 154.898 1199.172 166.199 M 207.517 196.187 C 204.463 197.349, 199.288 201.188, 189.842 209.300 C 186.904 211.823, 179.457 218.193, 173.293 223.456 C 164.005 231.385, 161.974 233.623, 161.430 236.524 C 161.068 238.449, 161.001 240.897, 161.280 241.964 C 161.559 243.031, 161.273 244.138, 160.644 244.423 C 160.015 244.708, 160.251 244.842, 161.168 244.721 C 162.086 244.599, 168.161 249.068, 174.668 254.651 C 187.676 265.810, 214.624 288.492, 221.418 294 C 223.793 295.925, 229.088 300.274, 233.185 303.665 C 252.072 319.295, 268.410 322.663, 285.025 314.351 C 293.048 310.337, 299.644 303.559, 303.539 295.326 C 307.022 287.964, 307.652 281.095, 305.586 273.029 C 302.963 262.791, 299.163 258.508, 274.515 238 C 269.656 233.958, 249.646 217.053, 240.188 209 C 236.635 205.975, 231.278 201.719, 228.284 199.542 C 223.529 196.084, 222.062 195.551, 216.671 195.319 C 213.277 195.172, 209.158 195.563, 207.517 196.187" fill-rule="evenodd"/></g><g fill="#FF6B4A"><path d="M 288 33.764 C 276.969 34.594, 266.439 39.790, 258.021 48.557 C 250.952 55.919, 247.571 62.631, 245.835 72.755 C 243.400 86.959, 247.841 100.841, 258.104 111.104 C 267.036 120.036, 278.621 125.011, 290.432 124.988 C 313.971 124.942, 333.501 107.384, 336.128 83.904 C 337.240 73.963, 336.166 67.653, 331.913 59.141 C 324.093 43.493, 305.038 32.481, 288 33.764" fill-rule="evenodd"/></g></svg>';
 
-  /* ------------------------------------------------------------------ */
-  /* Helpers                                                             */
-  /* ------------------------------------------------------------------ */
+  var CATEGORIES = [
+    { slug: 'fashion', label: 'Fashion', desc: 'Independent labels & wardrobe staples' },
+    { slug: 'travel', label: 'Travel', desc: 'Heritage stays & slow routes' },
+    { slug: 'food', label: 'Food', desc: 'Roasteries, tastings & kitchen finds' },
+    { slug: 'lifestyle', label: 'Lifestyle', desc: 'Home ceramics & daily rituals' },
+    { slug: 'technology', label: 'Technology', desc: 'Repairable desk & audio gear' },
+  ];
 
-  function $(sel, root) {
-    return (root || document).querySelector(sel);
-  }
-  function $$(sel, root) {
-    return Array.prototype.slice.call((root || document).querySelectorAll(sel));
-  }
-  function esc(value) {
-    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+  var PROFILES = {
+    u_maya: { id: 'u_maya', username: 'maya.lin', name: 'Maya Lin', role: 'Design & Craft Curator', initials: 'ML', bg: '#3A2FD0', bio: 'Documenting independent studios, slow travel stays, and tactile everyday objects.' },
+    u_arjun: { id: 'u_arjun', username: 'arjun.roams', name: 'Arjun Nair', role: 'Slow Travel & Gear', initials: 'AN', bg: '#1E6B52', bio: 'Coastal rail routes, boutique homestays, and carry-on-only packing lists.' },
+    u_solaris: { id: 'u_solaris', username: 'solaris.roasters', name: 'Solaris Roastery', role: 'Verified Local Business', initials: 'SR', bg: '#D84727', bio: 'Small-batch single-origin coffee bar & weekend cupping workshops in Bengaluru.' },
+    u_kenji: { id: 'u_kenji', username: 'kenji.desk', name: 'Kenji Sato', role: 'Audio & Desk Tech', initials: 'KS', bg: '#14122B', bio: 'Testing quiet keyboards, acoustic panels, and repairable everyday electronics.' },
+    u_claire: { id: 'u_claire', username: 'claire.table', name: 'Claire Moreau', role: 'Home & Rituals', initials: 'CM', bg: '#6B4EFF', bio: 'Ceramic tableware and calm Sunday morning routines.' },
+  };
+
+  var PRODUCTS = {
+    prod_courtyard_stay: {
+      id: 'prod_courtyard_stay',
+      title: '2-Night Heritage Courtyard Stay',
+      subtitle: 'Private veranda suite with guided coffee estate walk',
+      partner: 'Kaveri House Stays',
+      domain: 'kaverihouse.example',
+      price: '₹11,400 / 2 nights',
+      category: 'travel',
+      kind: 'Stay / Place',
+      url: 'https://kaverihouse.example/courtyard-suite',
+      disclosure: 'Affiliate disclosure: KURIVA partners with independent stays and may earn a referral fee on confirmed bookings.',
+      highlights: ['Includes morning estate walk', 'High-speed fibre for remote work', 'Zero booking surcharge'],
+    },
+    prod_trench: {
+      id: 'prod_trench',
+      title: 'Washed Linen Trench Coat',
+      subtitle: 'Unlined mid-weight flax coat for transitional weather',
+      partner: 'Atelier Veda',
+      domain: 'atelierveda.example',
+      price: '₹4,850',
+      category: 'fashion',
+      kind: 'Product',
+      url: 'https://atelierveda.example/linen-trench',
+      disclosure: 'Affiliate disclosure: KURIVA may earn a transparent commission if you visit or purchase through this link—at zero extra cost.',
+      highlights: ['Breathable 240gsm washed linen', 'Corozo nut buttons', 'Ethically stitched in small runs'],
+    },
+    prod_cupping_flight: {
+      id: 'prod_cupping_flight',
+      title: 'Single-Origin Pour-Over Flight & Bag',
+      subtitle: 'Guided 45-min tasting for two + 250g whole-bean pack',
+      partner: 'Solaris Coffee Lab',
+      domain: 'solarislab.example',
+      price: '₹1,250',
+      category: 'food',
+      kind: 'Experience',
+      url: 'https://solarislab.example/cupping-flight',
+      disclosure: 'Affiliate disclosure: Local partner experience—KURIVA receives a small mediation fee for reservations via this link.',
+      highlights: ['3 seasonal estates compared', 'Barista brew-ratio card included', 'Weekend slots available'],
+    },
+    prod_koto_headphones: {
+      id: 'prod_koto_headphones',
+      title: 'Koto M1 Modular Studio Headphones',
+      subtitle: 'Closed-back neutral monitors with replaceable parts',
+      partner: 'Koto Acoustics',
+      domain: 'kotoacoustics.example',
+      price: '₹14,900',
+      category: 'technology',
+      kind: 'Product',
+      url: 'https://kotoacoustics.example/m1-modular',
+      disclosure: 'Affiliate disclosure: KURIVA may earn a commission on partner purchases. Creator reviews remain independent.',
+      highlights: ['40mm beryllium-coated drivers', '38-hour battery + USB-C', 'Every component modular'],
+    },
+    prod_stoneware_set: {
+      id: 'prod_stoneware_set',
+      title: 'Hand-Thrown Matcha & Espresso Set',
+      subtitle: 'Speckled clay cup pair with brass tasting spoon',
+      partner: 'Terra & Kiln',
+      domain: 'terrakiln.example',
+      price: '₹2,150',
+      category: 'lifestyle',
+      kind: 'Product',
+      url: 'https://terrakiln.example/stoneware-pair',
+      disclosure: 'Affiliate disclosure: Supporting independent makers—KURIVA earns a small partner commission on referrals.',
+      highlights: ['Kiln-fired at 1240°C', 'Heat-retaining thick rim', 'Gift-ready recycled box'],
+    },
+  };
+
+  var INITIAL_POSTS = [
+    {
+      id: 'post_01',
+      authorId: 'u_arjun',
+      kind: 'Curated Place / Stay',
+      title: 'Why this restored courtyard in Coorg replaced my usual hotel list',
+      caption: 'Three quiet mornings on the veranda listening to rain over the canopy, great Wi-Fi, and a guided estate walk included.',
+      category: 'travel',
+      location: 'Coorg',
+      productId: 'prod_courtyard_stay',
+      likes: 412,
+      emoji: '🌿',
+      comments: [
+        { author: 'Maya Lin', text: 'Added this to my Monsoon Weekend list!' },
+      ],
+    },
+    {
+      id: 'post_02',
+      authorId: 'u_maya',
+      kind: 'Curated Product',
+      title: 'One outer layer for unpredictable monsoon commutes',
+      caption: 'Tested the Washed Linen Trench from Atelier Veda for six weeks—packs flat in a carry-on and breathes on humid afternoons.',
+      category: 'fashion',
+      location: 'Mumbai',
+      productId: 'prod_trench',
+      likes: 329,
+      emoji: '🧥',
+      comments: [{ author: 'Claire Moreau', text: 'The drape on the unlined linen looks effortless.' }],
+    },
+    {
+      id: 'post_03',
+      authorId: 'u_solaris',
+      kind: 'Local Experience',
+      title: 'Saturday Cupping Lab: tasting 3 washed Chikmagalur micro-lots',
+      caption: 'Community notes from our weekend table—compare honey-process vs washed side-by-side in our 45-minute guided flight.',
+      category: 'food',
+      location: 'Bengaluru',
+      productId: 'prod_cupping_flight',
+      likes: 284,
+      emoji: '☕',
+      comments: [{ author: 'Kenji Sato', text: 'Booked the 11 AM slot for next Saturday!' }],
+    },
+    {
+      id: 'post_04',
+      authorId: 'u_kenji',
+      kind: 'Curated Product',
+      title: 'Why repairability won me over on the Koto M1 desk headphones',
+      caption: 'Replacing earpads in 30 seconds without glue feels like how all everyday tech should be built.',
+      category: 'technology',
+      location: 'Online',
+      productId: 'prod_koto_headphones',
+      likes: 518,
+      emoji: '🎧',
+      comments: [],
+    },
+    {
+      id: 'post_05',
+      authorId: 'u_claire',
+      kind: 'Community Editorial',
+      title: 'Community guide: 5 neighbourhood design bookstores worth a detour',
+      caption: 'Pure community editorial—no shopping links, just independent print rooms with zines and reading tables.',
+      category: 'lifestyle',
+      location: 'New Delhi',
+      productId: null,
+      likes: 271,
+      emoji: '📚',
+      comments: [],
+    },
+  ];
+
+  var state = {
+    dark: false,
+    route: 'onboarding',
+    history: [],
+    feedFilter: 'all',
+    searchQuery: '',
+    interests: ['travel', 'food', 'technology'],
+    posts: INITIAL_POSTS.map(function (p) { return Object.assign({}, p); }),
+    liked: { post_01: true },
+    collections: [
+      { id: 'col_1', name: 'Weekend Escapes', items: ['prod_courtyard_stay', 'prod_cupping_flight'] },
+      { id: 'col_2', name: 'Studio & Desk', items: ['prod_koto_headphones'] },
+    ],
+    modal: null,
+    reportReason: 'Missing or unclear affiliate disclosure',
+    reportRef: null,
+  };
+
+  var viewport = document.getElementById('app-viewport');
+  var modalRoot = document.getElementById('modal-root');
+  var phoneFrame = document.getElementById('phone-frame');
+
+  document.getElementById('top-logo').innerHTML = LOGO_SVG;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function px(n) {
-    return Math.round(n * 100) / 100 + 'px';
-  }
-  function truncate(str, n) {
-    var s = String(str == null ? '' : str).replace(/\s+/g, ' ').trim();
-    return s.length > n ? s.slice(0, n - 1) + '…' : s;
-  }
-  function pad2(n) {
-    return String(n).padStart(2, '0');
+
+  function navigate(nextRoute, pushHistory) {
+    if (pushHistory !== false && state.route !== nextRoute) {
+      state.history.push(state.route);
+    }
+    state.route = nextRoute;
+    render();
   }
 
-  var screens = DATA.screens || [];
-  var byKey = {};
-  screens.forEach(function (s) {
-    byKey[s.key] = s;
+  function goBack() {
+    state.route = state.history.pop() || 'feed';
+    render();
+  }
+
+  function isSaved(productId) {
+    return state.collections.some(function (c) {
+      return c.items.indexOf(productId) !== -1;
+    });
+  }
+
+  function renderTabs(activeTab) {
+    var tabs = [
+      { id: 'feed', icon: '⌂', label: 'Feed' },
+      { id: 'explore', icon: '⌕', label: 'Explore' },
+      { id: 'create', icon: '＋', label: 'Create' },
+      { id: 'saved', icon: '★', label: 'Saved' },
+      { id: 'profile', icon: '☺', label: 'Profile' },
+    ];
+    return (
+      '<nav class="tabbar" aria-label="Primary navigation">' +
+      tabs
+        .map(function (t) {
+          return (
+            '<button class="tab-btn' +
+            (activeTab === t.id ? ' is-active' : '') +
+            '" data-nav="' +
+            t.id +
+            '" type="button"><span>' +
+            t.icon +
+            '</span><span>' +
+            t.label +
+            '</span></button>'
+          );
+        })
+        .join('') +
+      '</nav>'
+    );
+  }
+
+  function renderPostCard(post) {
+    var author = PROFILES[post.authorId];
+    var prod = post.productId ? PRODUCTS[post.productId] : null;
+    var liked = !!state.liked[post.id];
+    var saved = prod ? isSaved(prod.id) : false;
+
+    return (
+      '<article class="card">' +
+      '<div class="post-head">' +
+      '<button class="author-btn" data-nav="profile:' +
+      esc(author.username) +
+      '" type="button">' +
+      '<span class="avatar" style="background:' +
+      author.bg +
+      '">' +
+      esc(author.initials) +
+      '</span>' +
+      '<span><div class="author-name">' +
+      esc(author.name) +
+      ' ✓</div><div class="author-meta">' +
+      esc(author.role) +
+      ' · ' +
+      esc(post.location || 'Community') +
+      '</div></span>' +
+      '</button>' +
+      '<span class="cat-tag">' +
+      esc(post.category) +
+      '</span>' +
+      '</div>' +
+      '<div class="hero-tile" data-nav="post:' +
+      esc(post.id) +
+      '"><span class="hero-emoji">' +
+      post.emoji +
+      '</span><span class="hero-kind">' +
+      esc(post.kind) +
+      '</span></div>' +
+      '<h3 class="post-title" data-nav="post:' +
+      esc(post.id) +
+      '">' +
+      esc(post.title) +
+      '</h3>' +
+      '<p class="post-caption">' +
+      esc(post.caption) +
+      '</p>' +
+      (prod
+        ? '<button class="product-chip" data-nav="product:' +
+          esc(prod.id) +
+          '" type="button">' +
+          '<div class="product-chip-top"><span>' +
+          esc(prod.kind) +
+          ' · Demo partner</span><span>' +
+          esc(prod.price) +
+          '</span></div>' +
+          '<div class="product-chip-title">' +
+          esc(prod.title) +
+          '</div>' +
+          '<div class="product-chip-sub">' +
+          esc(prod.partner) +
+          ' · View details &amp; disclosure →</div>' +
+          '</button>'
+        : '') +
+      '<div class="post-actions">' +
+      '<button class="act-btn' +
+      (liked ? ' is-liked' : '') +
+      '" data-like="' +
+      esc(post.id) +
+      '" type="button">' +
+      (liked ? '♥ ' : '♡ ') +
+      post.likes +
+      '</button>' +
+      '<button class="act-btn" data-nav="post:' +
+      esc(post.id) +
+      '" type="button">💬 ' +
+      post.comments.length +
+      '</button>' +
+      (prod
+        ? '<button class="act-btn' +
+          (saved ? ' is-saved' : '') +
+          '" data-open-save="' +
+          esc(prod.id) +
+          '" type="button">' +
+          (saved ? '★ Saved' : '☆ Save') +
+          '</button>'
+        : '') +
+      '</div>' +
+      '</article>'
+    );
+  }
+
+  function render() {
+    phoneFrame.classList.toggle('is-dark', state.dark);
+    var themeBtn = document.getElementById('btn-theme');
+    themeBtn.textContent = state.dark ? '☀ Light mode' : '☾ Dark mode';
+
+    var route = state.route;
+    var html = '';
+
+    if (route === 'onboarding') {
+      html =
+        '<div class="app-scroll" style="justify-content:space-between;padding-top:24px;">' +
+        '<div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;">' +
+        '<div style="width:140px;color:var(--text-primary)">' +
+        LOGO_SVG +
+        '</div>' +
+        '<div style="font-size:12px;font-weight:600;color:var(--text-secondary)">Discover · Explore · Connect</div>' +
+        '<h2 style="margin:6px 0 0;font-size:21px;line-height:1.25">Discover products, places &amp; experiences through people you trust.</h2>' +
+        '<p style="margin:0;font-size:13px;color:var(--text-secondary);line-height:1.5">Transparent creator &amp; local business discoveries—no clutter, no hidden sponsorships.</p>' +
+        '</div>' +
+        '<div>' +
+        '<p style="font-size:13px;font-weight:700;margin:0 0 10px">Pick your interests (' +
+        state.interests.length +
+        ' selected)</p>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
+        CATEGORIES.map(function (c) {
+          var sel = state.interests.indexOf(c.slug) !== -1;
+          return (
+            '<button class="pill-btn' +
+            (sel ? ' is-active' : '') +
+            '" data-interest="' +
+            c.slug +
+            '" type="button">' +
+            (sel ? '✓ ' : '') +
+            c.label +
+            '</button>'
+          );
+        }).join('') +
+        '</div></div>' +
+        '<button class="btn-primary" data-nav="feed" type="button">Continue to Discovery Feed →</button>' +
+        '</div>';
+    } else if (route === 'feed') {
+      var list = state.posts.filter(function (p) {
+        return state.feedFilter === 'all' || p.category === state.feedFilter;
+      });
+      html =
+        '<div class="app-header"><div style="width:96px;color:var(--text-primary)">' +
+        LOGO_SVG +
+        '</div><span class="app-header-sub">Discovery Feed</span></div>' +
+        '<div class="filter-strip">' +
+        '<button class="pill-btn' +
+        (state.feedFilter === 'all' ? ' is-active' : '') +
+        '" data-filter="all" type="button">All</button>' +
+        CATEGORIES.map(function (c) {
+          return (
+            '<button class="pill-btn' +
+            (state.feedFilter === c.slug ? ' is-active' : '') +
+            '" data-filter="' +
+            c.slug +
+            '" type="button">' +
+            c.label +
+            '</button>'
+          );
+        }).join('') +
+        '</div>' +
+        '<div class="app-scroll">' +
+        list.map(renderPostCard).join('') +
+        '</div>' +
+        renderTabs('feed');
+    } else if (route === 'explore') {
+      var q = state.searchQuery.trim().toLowerCase();
+      var matches = Object.keys(PRODUCTS)
+        .map(function (k) { return PRODUCTS[k]; })
+        .filter(function (p) {
+          return (
+            !q ||
+            p.title.toLowerCase().indexOf(q) !== -1 ||
+            p.partner.toLowerCase().indexOf(q) !== -1 ||
+            p.category.indexOf(q) !== -1
+          );
+        });
+      html =
+        '<div class="app-header"><div><h2 class="app-header-title">Explore</h2><p class="app-header-sub">Products, places &amp; experiences</p></div></div>' +
+        '<div class="app-scroll">' +
+        '<input class="input-field" id="explore-search" value="' +
+        esc(state.searchQuery) +
+        '" placeholder="Search stays, coffee labs, tech, fashion..." />' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
+        ['Coorg', 'Coffee', 'Audio', 'Linen', 'Stoneware']
+          .map(function (t) {
+            return '<button class="pill-btn" data-search-tag="' + t + '" type="button">' + t + '</button>';
+          })
+          .join('') +
+        '</div>' +
+        '<div style="font-size:15px;font-weight:700">Categories</div>' +
+        CATEGORIES.map(function (c) {
+          return (
+            '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit" data-nav="category:' +
+            c.slug +
+            '" type="button">' +
+            '<strong style="color:var(--text-primary)">' +
+            c.label +
+            '</strong><span style="font-size:12px;color:var(--text-secondary)">' +
+            c.desc +
+            '</span></button>'
+          );
+        }).join('') +
+        '<div style="font-size:15px;font-weight:700">Partner Picks</div>' +
+        (matches.length
+          ? matches
+              .map(function (p) {
+                return (
+                  '<button class="product-chip" data-nav="product:' +
+                  p.id +
+                  '" type="button"><div class="product-chip-top"><span>' +
+                  esc(p.kind) +
+                  '</span><span>' +
+                  esc(p.price) +
+                  '</span></div><div class="product-chip-title">' +
+                  esc(p.title) +
+                  '</div><div class="product-chip-sub">' +
+                  esc(p.partner) +
+                  '</div></button>'
+                );
+              })
+              .join('')
+          : '<div class="card"><p style="margin:0;font-size:13px;color:var(--text-secondary)">No matching results.</p></div>') +
+        '</div>' +
+        renderTabs('explore');
+    } else if (route === 'create') {
+      html =
+        '<div class="app-header"><div><h2 class="app-header-title">Create Discovery</h2><p class="app-header-sub">Share a product, place, or service</p></div></div>' +
+        '<div class="app-scroll">' +
+        '<label style="font-size:13px;font-weight:700">Headline</label>' +
+        '<input class="input-field" id="create-title" placeholder="e.g., Hidden rooftop bakery in Bandra..." />' +
+        '<label style="font-size:13px;font-weight:700">Category</label>' +
+        '<select class="input-field" id="create-cat">' +
+        CATEGORIES.map(function (c) {
+          return '<option value="' + c.slug + '">' + c.label + '</option>';
+        }).join('') +
+        '</select>' +
+        '<label style="font-size:13px;font-weight:700">Why you recommend it</label>' +
+        '<textarea class="textarea-field" id="create-caption" rows="4" placeholder="Share honest context..."></textarea>' +
+        '<button class="btn-primary" id="btn-publish" type="button">Publish Discovery</button>' +
+        '</div>' +
+        renderTabs('create');
+    } else if (route === 'saved') {
+      html =
+        '<div class="app-header"><div><h2 class="app-header-title">Saved Collections</h2><p class="app-header-sub">Curated lists</p></div></div>' +
+        '<div class="app-scroll">' +
+        '<div style="display:flex;gap:8px"><input class="input-field" id="new-col-name" placeholder="New collection..." /><button class="btn-secondary" style="width:auto" id="btn-add-col" type="button">Add</button></div>' +
+        state.collections
+          .map(function (col) {
+            return (
+              '<div class="card"><div class="post-head"><strong>' +
+              esc(col.name) +
+              '</strong><span class="cat-tag">' +
+              col.items.length +
+              ' items</span></div>' +
+              col.items
+                .map(function (pid) {
+                  var p = PRODUCTS[pid];
+                  if (!p) return '';
+                  return (
+                    '<button class="product-chip" data-nav="product:' +
+                    p.id +
+                    '" type="button"><div class="product-chip-title">' +
+                    esc(p.title) +
+                    '</div><div class="product-chip-sub">' +
+                    esc(p.partner) +
+                    ' · ' +
+                    esc(p.price) +
+                    '</div></button>'
+                  );
+                })
+                .join('') +
+              '</div>'
+            );
+          })
+          .join('') +
+        '</div>' +
+        renderTabs('saved');
+    } else if (route === 'profile') {
+      var me = PROFILES.u_maya;
+      html =
+        '<div class="app-header"><div><h2 class="app-header-title">Profile</h2><p class="app-header-sub">Prototype 1 Account</p></div></div>' +
+        '<div class="app-scroll">' +
+        '<div class="card"><div class="author-btn"><span class="avatar" style="background:' +
+        me.bg +
+        '">' +
+        me.initials +
+        '</span><span><div class="author-name">' +
+        me.name +
+        ' ✓</div><div class="author-meta">@' +
+        me.username +
+        '</div></span></div><p class="post-caption">' +
+        me.bio +
+        '</p></div>' +
+        '<button class="btn-secondary" id="inner-theme-toggle" type="button">' +
+        (state.dark ? 'Switch to Light Theme' : 'Switch to Dark Theme') +
+        '</button>' +
+        '<button class="btn-outline" data-nav="onboarding" type="button">Replay Onboarding</button>' +
+        '</div>' +
+        renderTabs('profile');
+    } else if (route.indexOf('post:') === 0) {
+      var post = state.posts.find(function (p) { return p.id === route.slice(5); });
+      if (post) {
+        var prod = post.productId ? PRODUCTS[post.productId] : null;
+        html =
+          '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Back</button><h2 class="app-header-title">Discovery</h2><span></span></div>' +
+          '<div class="app-scroll">' +
+          '<div class="hero-tile"><span class="hero-emoji">' +
+          post.emoji +
+          '</span><span class="hero-kind">' +
+          esc(post.kind) +
+          '</span></div>' +
+          '<h2 style="margin:0;font-size:20px">' +
+          esc(post.title) +
+          '</h2><p class="post-caption">' +
+          esc(post.caption) +
+          '</p>' +
+          (prod
+            ? '<div class="disclosure-box"><div class="disclosure-label">TRANSPARENT AFFILIATE LINK</div>' +
+              esc(prod.disclosure) +
+              '</div><button class="product-chip" data-nav="product:' +
+              prod.id +
+              '" type="button"><div class="product-chip-top"><span>' +
+              esc(prod.kind) +
+              '</span><span>' +
+              esc(prod.price) +
+              '</span></div><div class="product-chip-title">' +
+              esc(prod.title) +
+              '</div><div class="product-chip-sub">Open details &amp; partner link →</div></button>'
+            : '') +
+          '</div>';
+      }
+    } else if (route.indexOf('product:') === 0) {
+      var item = PRODUCTS[route.slice(8)];
+      if (item) {
+        html =
+          '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Back</button><h2 class="app-header-title">Details</h2><span></span></div>' +
+          '<div class="app-scroll">' +
+          '<span class="cat-tag" style="align-self:flex-start;background:var(--bg-success-soft);color:var(--text-success)">✓ Demo partner (prototype) · ' +
+          esc(item.partner) +
+          '</span>' +
+          '<h2 style="margin:0;font-size:22px">' +
+          esc(item.title) +
+          '</h2><p class="post-caption">' +
+          esc(item.subtitle) +
+          '</p><strong style="font-size:20px">' +
+          esc(item.price) +
+          '</strong>' +
+          '<div class="card">' +
+          item.highlights.map(function (h) { return '<div style="font-size:13px">• ' + esc(h) + '</div>'; }).join('') +
+          '</div>' +
+          '<div class="disclosure-box"><div class="disclosure-label">TRANSPARENT AFFILIATE LINK</div>' +
+          esc(item.disclosure) +
+          '</div>' +
+          '<button class="btn-primary" data-nav="leaving:' +
+          item.id +
+          '" type="button">Visit ' +
+          esc(item.partner) +
+          ' →</button>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<button class="btn-secondary" data-open-save="' +
+          item.id +
+          '" type="button">' +
+          (isSaved(item.id) ? '★ Saved' : '☆ Save') +
+          '</button>' +
+          '<button class="btn-outline" data-open-report="' +
+          item.id +
+          '" type="button">Report Listing</button>' +
+          '</div></div>';
+      }
+    } else if (route.indexOf('leaving:') === 0) {
+      var leavingItem = PRODUCTS[route.slice(8)];
+      if (leavingItem) {
+        html =
+          '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Back</button><h2 class="app-header-title">Leaving KURIVA</h2><span></span></div>' +
+          '<div class="app-scroll" style="justify-content:center">' +
+          '<div class="card">' +
+          '<div class="disclosure-label">EXTERNAL HANDOFF</div>' +
+          '<h2 style="margin:0">You are leaving KURIVA</h2>' +
+          '<p class="post-caption">Opening simulated partner page for <strong>' +
+          esc(leavingItem.partner) +
+          '</strong>. No live tracking or payment occurs in Prototype 1.</p>' +
+          '<div style="background:var(--bg-muted);padding:10px;border-radius:10px;font-size:12px;word-break:break-all;color:var(--text-indigo)">' +
+          esc(leavingItem.url) +
+          '</div>' +
+          '<button class="btn-primary" data-nav="partner:' +
+          leavingItem.id +
+          '" type="button">Continue to ' +
+          esc(leavingItem.domain) +
+          ' →</button>' +
+          '<button class="btn-outline" data-back="1" type="button">Cancel</button>' +
+          '</div></div>';
+      }
+    } else if (route.indexOf('partner:') === 0) {
+      var partnerItem = PRODUCTS[route.slice(8)];
+      if (partnerItem) {
+        html =
+          '<div style="background:#14122B;color:#FFF;padding:8px 12px;font-size:11px;font-weight:700;text-align:center">MOCK PARTNER SITE · ' +
+          esc(partnerItem.domain) +
+          ' · PROTOTYPE 1 DEMO</div>' +
+          '<div class="app-scroll">' +
+          '<h2 style="margin:6px 0 0;font-size:22px">' +
+          esc(partnerItem.partner) +
+          '</h2><p class="post-caption">' +
+          esc(partnerItem.title) +
+          ' — ' +
+          esc(partnerItem.price) +
+          '</p>' +
+          '<div class="card">' +
+          partnerItem.highlights.map(function (h) { return '<div style="font-size:13px">✓ ' + esc(h) + '</div>'; }).join('') +
+          '</div>' +
+          '<button class="btn-primary" disabled style="opacity:0.5" type="button">Partner Checkout Disabled (Demo)</button>' +
+          '<button class="btn-secondary" data-back="1" type="button">← Return to KURIVA</button>' +
+          '</div>';
+      }
+    } else if (route.indexOf('category:') === 0) {
+      var slug = route.slice(9);
+      var catPosts = state.posts.filter(function (p) { return p.category === slug; });
+      html =
+        '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Back</button><h2 class="app-header-title" style="text-transform:capitalize">' +
+        esc(slug) +
+        '</h2><span></span></div>' +
+        '<div class="app-scroll">' +
+        catPosts.map(renderPostCard).join('') +
+        '</div>';
+    } else if (route.indexOf('profile:') === 0) {
+      var uname = route.slice(8);
+      var prof = Object.keys(PROFILES)
+        .map(function (k) { return PROFILES[k]; })
+        .find(function (p) { return p.username === uname; });
+      if (prof) {
+        var profPosts = state.posts.filter(function (p) { return p.authorId === prof.id; });
+        html =
+          '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Back</button><h2 class="app-header-title">@' +
+          esc(prof.username) +
+          '</h2><span></span></div>' +
+          '<div class="app-scroll">' +
+          '<div class="card"><div class="author-btn"><span class="avatar" style="background:' +
+          prof.bg +
+          '">' +
+          prof.initials +
+          '</span><span><div class="author-name">' +
+          esc(prof.name) +
+          '</div><div class="author-meta">' +
+          esc(prof.role) +
+          '</div></span></div><p class="post-caption">' +
+          esc(prof.bio) +
+          '</p></div>' +
+          profPosts.map(renderPostCard).join('') +
+          '</div>';
+      }
+    }
+
+    viewport.innerHTML = html;
+    renderModal();
+    wireEvents();
+  }
+
+  function renderModal() {
+    if (!state.modal) {
+      modalRoot.innerHTML = '';
+      return;
+    }
+    if (state.modal.type === 'save') {
+      var pid = state.modal.id;
+      modalRoot.innerHTML =
+        '<div class="modal-scrim" id="modal-scrim"><div class="modal-sheet">' +
+        '<div class="post-head"><strong>Save to collection</strong><button class="back-btn" id="close-modal" type="button">Done</button></div>' +
+        state.collections
+          .map(function (col) {
+            var has = col.items.indexOf(pid) !== -1;
+            return (
+              '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit;flex-direction:row;justify-content:space-between;align-items:center" data-toggle-col="' +
+              col.id +
+              '" type="button"><span><strong>' +
+              esc(col.name) +
+              '</strong></span><span style="color:var(--text-indigo);font-weight:700;font-size:12px">' +
+              (has ? '✓ Saved' : '+ Save') +
+              '</span></button>'
+            );
+          })
+          .join('') +
+        '</div></div>';
+    } else if (state.modal.type === 'report') {
+      modalRoot.innerHTML =
+        '<div class="modal-scrim" id="modal-scrim"><div class="modal-sheet">' +
+        (state.reportRef
+          ? '<div class="disclosure-label" style="color:var(--text-success)">REPORT RECEIVED</div><strong>Thank you for helping keep KURIVA trustworthy.</strong><p class="post-caption">Reference ' +
+            esc(state.reportRef) +
+            ' · ' +
+            esc(state.reportReason) +
+            '</p><button class="btn-primary" id="close-modal" type="button">Back to listing</button>'
+          : '<div class="post-head"><strong>Report listing</strong><button class="back-btn" id="close-modal" type="button">Cancel</button></div>' +
+            [
+              'Missing or unclear affiliate disclosure',
+              'Misleading product or pricing details',
+              'Broken or suspicious external link',
+              'Spam or repetitive promotion',
+            ]
+              .map(function (r) {
+                return (
+                  '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit;border-color:' +
+                  (state.reportReason === r ? 'var(--coral)' : 'var(--border-subtle)') +
+                  '" data-reason="' +
+                  esc(r) +
+                  '" type="button">' +
+                  esc(r) +
+                  '</button>'
+                );
+              })
+              .join('') +
+            '<button class="btn-primary" id="submit-report" type="button">Submit Report</button>') +
+        '</div></div>';
+    }
+  }
+
+  function wireEvents() {
+    viewport.querySelectorAll('[data-nav]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        navigate(el.getAttribute('data-nav'));
+      });
+    });
+    viewport.querySelectorAll('[data-back]').forEach(function (el) {
+      el.addEventListener('click', goBack);
+    });
+    viewport.querySelectorAll('[data-interest]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var slug = el.getAttribute('data-interest');
+        var idx = state.interests.indexOf(slug);
+        if (idx === -1) state.interests.push(slug);
+        else state.interests.splice(idx, 1);
+        render();
+      });
+    });
+    viewport.querySelectorAll('[data-filter]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.feedFilter = el.getAttribute('data-filter');
+        render();
+      });
+    });
+    viewport.querySelectorAll('[data-like]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var id = el.getAttribute('data-like');
+        var post = state.posts.find(function (p) { return p.id === id; });
+        if (!post) return;
+        state.liked[id] = !state.liked[id];
+        post.likes += state.liked[id] ? 1 : -1;
+        render();
+      });
+    });
+    viewport.querySelectorAll('[data-open-save]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.modal = { type: 'save', id: el.getAttribute('data-open-save') };
+        renderModal();
+        wireModalEvents();
+      });
+    });
+    viewport.querySelectorAll('[data-open-report]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.reportRef = null;
+        state.modal = { type: 'report', id: el.getAttribute('data-open-report') };
+        renderModal();
+        wireModalEvents();
+      });
+    });
+
+    var searchEl = document.getElementById('explore-search');
+    if (searchEl) {
+      searchEl.addEventListener('input', function (e) {
+        state.searchQuery = e.target.value;
+        render();
+        var next = document.getElementById('explore-search');
+        if (next) {
+          next.focus();
+          next.setSelectionRange(next.value.length, next.value.length);
+        }
+      });
+    }
+    viewport.querySelectorAll('[data-search-tag]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.searchQuery = el.getAttribute('data-search-tag');
+        render();
+      });
+    });
+
+    var pubBtn = document.getElementById('btn-publish');
+    if (pubBtn) {
+      pubBtn.addEventListener('click', function () {
+        var t = (document.getElementById('create-title').value || '').trim();
+        var c = (document.getElementById('create-caption').value || '').trim();
+        var cat = document.getElementById('create-cat').value;
+        if (!t || !c) return;
+        state.posts.unshift({
+          id: 'post_' + Date.now(),
+          authorId: 'u_maya',
+          kind: 'Community Discovery',
+          title: t,
+          caption: c,
+          category: cat,
+          location: 'Local Prototype',
+          productId: null,
+          likes: 1,
+          emoji: '✨',
+          comments: [],
+        });
+        state.feedFilter = 'all';
+        navigate('feed', false);
+      });
+    }
+
+    var addColBtn = document.getElementById('btn-add-col');
+    if (addColBtn) {
+      addColBtn.addEventListener('click', function () {
+        var val = (document.getElementById('new-col-name').value || '').trim();
+        if (!val) return;
+        state.collections.unshift({ id: 'col_' + Date.now(), name: val, items: [] });
+        render();
+      });
+    }
+
+    var innerTheme = document.getElementById('inner-theme-toggle');
+    if (innerTheme) {
+      innerTheme.addEventListener('click', function () {
+        state.dark = !state.dark;
+        render();
+      });
+    }
+  }
+
+  function wireModalEvents() {
+    var closeBtn = document.getElementById('close-modal');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        state.modal = null;
+        render();
+      });
+    }
+    var scrim = document.getElementById('modal-scrim');
+    if (scrim) {
+      scrim.addEventListener('click', function (e) {
+        if (e.target === scrim) {
+          state.modal = null;
+          render();
+        }
+      });
+    }
+    modalRoot.querySelectorAll('[data-toggle-col]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var cid = el.getAttribute('data-toggle-col');
+        var pid = state.modal.id;
+        var col = state.collections.find(function (c) { return c.id === cid; });
+        if (!col) return;
+        var idx = col.items.indexOf(pid);
+        if (idx === -1) col.items.push(pid);
+        else col.items.splice(idx, 1);
+        renderModal();
+        wireModalEvents();
+      });
+    });
+    modalRoot.querySelectorAll('[data-reason]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.reportReason = el.getAttribute('data-reason');
+        renderModal();
+        wireModalEvents();
+      });
+    });
+    var submitReport = document.getElementById('submit-report');
+    if (submitReport) {
+      submitReport.addEventListener('click', function () {
+        state.reportRef = 'KRV-' + Math.floor(1000 + Math.random() * 9000);
+        renderModal();
+        wireModalEvents();
+      });
+    }
+  }
+
+  document.getElementById('btn-theme').addEventListener('click', function () {
+    state.dark = !state.dark;
+    render();
+  });
+  document.getElementById('btn-reset').addEventListener('click', function () {
+    state.history = [];
+    state.feedFilter = 'all';
+    state.searchQuery = '';
+    navigate('onboarding', false);
+  });
+  document.querySelectorAll('[data-jump]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      navigate(el.getAttribute('data-jump'));
+    });
   });
 
-  var SHORT_LABELS = {
-    s01: 'Onboarding',
-    s02: 'Home',
-    s03: 'Post Detail',
-    s04: 'Explore',
-    s05: 'Category Feed',
-    s06: 'Product Details',
-    s07: 'Leaving KURIVA',
-    s08: 'Partner Page',
-    s09: 'Save Sheet',
-    s10: 'Profile',
-    s11: 'Create',
-    s12: 'Create Discovery',
-    s13: 'Report',
-  };
-  var BACK_FALLBACK = {
-    s03: 's02',
-    s05: 's04',
-    s06: 's05',
-    s07: 's06',
-    s08: 's07',
-    s09: 's06',
-    s11: 's02',
-    s12: 's11',
-    s13: 's06',
-  };
-  function shortLabel(sc) {
-    if (!sc) return '';
-    return SHORT_LABELS[sc.key] || SHORT_LABELS[sc.counterpart] || sc.label;
-  }
-
-  var GENERIC_NAMES = /^(FRAME|Frame|GROUP|Group|Rectangle|Ellipse|Text|Vector|vector|svg|Icon)$/;
-  var INSTANCE_PREFIX = /^(Button|Tab|Card|Chip|Input|Badge|Header|Sheet|Menu|Nav|Logo|Post|Icon|Vector)\s*\/\s*/;
-  var INSTANCE_LABELS = {
-    'Post / Fashion (Shopping)': 'Fashion shopping post',
-    'Card / Category': 'Fashion category card',
-    'Card / Product': 'Product card',
-  };
-  /* Unnamed tappable areas (back arrows, sheet scrim) keyed by screen>destination. */
-  var UNNAMED_LABELS = {
-    's03>s02': 'Back arrow',
-    's05>s04': 'Back arrow',
-    's06>s05': 'Back arrow',
-    's09>s06': 'Close sheet (scrim)',
-    'd03>d02': 'Back arrow',
-    'd04>d03': 'Back arrow',
-    'd06>d04': 'Close sheet (scrim)',
-  };
-
-  function firstText(node) {
-    var kids = node.k || [];
-    for (var i = 0; i < kids.length; i++) {
-      var c = kids[i];
-      if (c.t === 'T' && c.x && String(c.x).trim()) return String(c.x).trim();
-      var nested = firstText(c);
-      if (nested) return nested;
-    }
-    return null;
-  }
-  function firstIcon(node) {
-    var kids = node.k || [];
-    for (var i = 0; i < kids.length; i++) {
-      var c = kids[i];
-      if (c.t === 'S' && c.n) return c.n.replace(/^icon\//, '');
-      var nested = firstIcon(c);
-      if (nested) return nested;
-    }
-    return null;
-  }
-  function labelFor(node, screen) {
-    if (!node) return 'Hotspot';
-    if (node.t === 'T') return truncate(node.x, 44) || 'Text';
-    var name = node.n ? String(node.n) : '';
-    if (name.indexOf('icon/') === 0) return name.slice(5) + ' icon';
-    var txt = firstText(node);
-    var icon = firstIcon(node);
-
-    if (name && !GENERIC_NAMES.test(name) && !INSTANCE_PREFIX.test(name)) {
-      if (/Button$/.test(name) && txt) return truncate(txt, 44);
-      return truncate(name, 44);
-    }
-    if (name && INSTANCE_LABELS[name]) return INSTANCE_LABELS[name];
-    if (!name && screen && node.go && UNNAMED_LABELS[screen.key + '>' + node.go]) {
-      return UNNAMED_LABELS[screen.key + '>' + node.go];
-    }
-    if (txt) return truncate(txt, 44);
-    if (icon) return icon + ' icon';
-    if (name && !GENERIC_NAMES.test(name)) return truncate(name.replace(INSTANCE_PREFIX, ''), 44);
-    return 'Hotspot';
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Figma tree → DOM renderer                                           */
-  /* ------------------------------------------------------------------ */
-
-  var FLEX_ALIGN = {
-    MIN: 'flex-start',
-    CENTER: 'center',
-    MAX: 'flex-end',
-    SPACE_BETWEEN: 'space-between',
-    BASELINE: 'baseline',
-  };
-
-  function boxStyles(el, node, parentLay) {
-    var hasAbs = node.ax !== undefined || node.ay !== undefined;
-
-    if (hasAbs) {
-      el.classList.add('n-abs');
-      el.style.left = px(node.ax || 0);
-      el.style.top = px(node.ay || 0);
-      if (node.w !== undefined) el.style.width = px(node.w);
-      if (node.h !== undefined) el.style.height = px(node.h);
-      return;
-    }
-
-    var inAuto = parentLay === 'H' || parentLay === 'V';
-    var fillMain = inAuto && ((parentLay === 'H' && !!node.fh) || (parentLay === 'V' && !!node.fv));
-    var fillCross = inAuto && ((parentLay === 'H' && !!node.fv) || (parentLay === 'V' && !!node.fh));
-
-    if (fillMain) el.classList.add('fill-main');
-    if (fillCross) el.classList.add('fill-cross');
-
-    var widthFilled = (fillMain && parentLay === 'H') || (fillCross && parentLay === 'V');
-    var heightFilled = (fillMain && parentLay === 'V') || (fillCross && parentLay === 'H');
-
-    if (!widthFilled && node.w !== undefined) el.style.width = px(node.w);
-    if (!heightFilled && node.h !== undefined) el.style.height = px(node.h);
-  }
-
-  function applyPaint(el, node) {
-    if (node.bg) el.style.background = node.bg;
-
-    if (node.b && node.bc) {
-      el.style.borderStyle = 'solid';
-      el.style.borderColor = node.bc;
-      el.style.borderWidth = node.b.join('px ') + 'px';
-      if (!node.bg) el.style.backgroundClip = 'padding-box';
-    }
-
-    if (node.r) {
-      el.style.borderRadius = node.r.map(function (v) {
-        return Math.round(v * 100) / 100 + 'px';
-      }).join(' ');
-    }
-
-    if (node.o !== undefined && node.o !== 1) el.style.opacity = String(node.o);
-  }
-
-  function markHotspot(el, node, interactive, screen, parentLay) {
-    if (!interactive) return;
-    if (node.go && byKey[node.go]) {
-      el.classList.add('hotspot');
-      el.setAttribute('data-go', node.go);
-      el.setAttribute('role', 'button');
-      el.setAttribute('tabindex', '0');
-      el.setAttribute('aria-label', labelFor(node, screen) + ' → ' + byKey[node.go].name);
-    } else if (node.back) {
-      el.classList.add('hotspot');
-      el.setAttribute('data-back', '1');
-      el.setAttribute('role', 'button');
-      el.setAttribute('tabindex', '0');
-      el.setAttribute('aria-label', labelFor(node, screen) + ' → Back');
-    } else if (node.swap && DATA.variants && DATA.variants[node.swap]) {
-      el.classList.add('hotspot');
-      el.setAttribute('data-swap', node.swap);
-      el._parentLay = parentLay;
-      el.setAttribute('role', 'button');
-      el.setAttribute('tabindex', '0');
-      el.setAttribute('aria-label', labelFor(node, screen) + ' (toggle state)');
-    }
-  }
-
-  function renderNode(node, parentLay, interactive, screen) {
-    var el;
-
-    /* Text ----------------------------------------------------------- */
-    if (node.t === 'T') {
-      el = document.createElement('span');
-      el.className = 'n n-text';
-      el.textContent = node.x;
-      var ts = el.style;
-      ts.fontWeight = String(node.fw || 400);
-      ts.fontSize = px(node.fs || 14);
-      if (node.lh) ts.lineHeight = px(node.lh);
-      if (node.ls) ts.letterSpacing = px(node.ls);
-      if (node.ta) ts.textAlign = node.ta;
-      ts.color = node.c || 'inherit';
-      if (node.w !== undefined || node.fh) el.classList.add('is-wrap');
-      boxStyles(el, node, parentLay);
-      markHotspot(el, node, interactive, screen, parentLay);
-      return el;
-    }
-
-    /* SVG (official logo / icons) ------------------------------------ */
-    if (node.t === 'S') {
-      el = document.createElement('span');
-      el.className = 'n n-svg';
-      el.innerHTML = node.svg;
-      boxStyles(el, node, parentLay);
-      markHotspot(el, node, interactive, screen, parentLay);
-      return el;
-    }
-
-    /* Shapes --------------------------------------------------------- */
-    if (node.t === 'R' || node.t === 'E') {
-      el = document.createElement('div');
-      el.className = 'n ' + (node.t === 'E' ? 'n-ellipse' : 'n-shape');
-      boxStyles(el, node, parentLay);
-      applyPaint(el, node);
-      markHotspot(el, node, interactive, screen, parentLay);
-      return el;
-    }
-
-    /* Frames / instances / components -------------------------------- */
-    el = document.createElement('div');
-    el.className = 'n n-frame';
-    var st = el.style;
-
-    if (node.l) {
-      st.display = 'flex';
-      st.flexDirection = node.l === 'H' ? 'row' : 'column';
-      if (node.jc) st.justifyContent = FLEX_ALIGN[node.jc] || node.jc;
-      if (node.ai) st.alignItems = FLEX_ALIGN[node.ai] || node.ai;
-      if (node.gap !== undefined) st.gap = px(node.gap);
-      if (node.pad) st.padding = node.pad.map(px).join(' ');
-      if (node.wrap) st.flexWrap = 'wrap';
-    }
-
-    boxStyles(el, node, parentLay);
-    applyPaint(el, node);
-
-    if (node.scroll) {
-      el.classList.add('n-scroll');
-    } else if (node.oc) {
-      st.overflow = 'visible';
-    }
-
-    markHotspot(el, node, interactive, screen, parentLay);
-
-    var childLay = node.l || null;
-    if (node.k && node.k.length) {
-      for (var i = 0; i < node.k.length; i++) {
-        el.appendChild(renderNode(node.k[i], childLay, interactive, screen));
-      }
-    }
-    return el;
-  }
-
-  function renderScreen(host, screen, opts) {
-    opts = opts || {};
-    host.innerHTML = '';
-    var root = renderNode(screen.tree, 'ROOT', !!opts.interactive, screen);
-    root.classList.add('screen');
-    if (screen.theme === 'dark') root.classList.add('is-dark');
-    if (opts.hotspotsOn) root.classList.add('hotspots-on');
-    if (opts.animate) root.classList.add('is-entering');
-    root.style.width = '390px';
-    root.style.height = '844px';
-    root.setAttribute('data-screen', screen.key);
-    host.appendChild(root);
-    return root;
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Scaled screen mounts (hero phones + gallery thumbnails)             */
-  /* ------------------------------------------------------------------ */
-
-  function fitNow(container) {
-    var w = container.clientWidth;
-    if (!w) return;
-    container._fitW = w;
-    var scale = w / 390;
-    var host = container.firstElementChild;
-    if (host) host.style.transform = 'scale(' + scale + ')';
-    container.style.height = 844 * scale + 'px';
-  }
-
-  var fitObserver = null;
-  if (typeof ResizeObserver !== 'undefined') {
-    fitObserver = new ResizeObserver(function (entries) {
-      entries.forEach(function (entry) {
-        var el = entry.target;
-        var w = entry.contentRect.width;
-        if (Math.abs((el._fitW || 0) - w) < 0.5) return;
-        fitNow(el);
-      });
-    });
-  } else {
-    window.addEventListener('resize', function () {
-      $$('.screen-scale').forEach(fitNow);
-    });
-  }
-
-  function mountScaled(container, screen, opts) {
-    var host = $('.screen-host', container);
-    if (!host) {
-      host = document.createElement('div');
-      host.className = 'screen-host';
-      container.appendChild(host);
-    }
-    renderScreen(host, screen, opts);
-    fitNow(container);
-    if (fitObserver) fitObserver.observe(container);
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Hero                                                                */
-  /* ------------------------------------------------------------------ */
-
-  function buildHero() {
-    var logos = DATA.meta.logos;
-    $('#brand-logo').innerHTML = logos.fullWhite;
-    $('#footer-logo').innerHTML = logos.fullWhite;
-
-    var screenSub = DATA.counts.dark
-      ? DATA.counts.light + ' light · ' + DATA.counts.dark + ' dark'
-      : DATA.counts.light + ' light · 390 × 844';
-    var stats = [
-      [DATA.counts.screens, 'Screens', screenSub],
-      [DATA.counts.requiredComponents, 'Components', 'reusable · 13 required'],
-      [DATA.counts.tokens, 'Colour tokens', 'Light + Dark variables'],
-      [DATA.counts.hotspots, 'Hotspots', DATA.counts.links + '-row link matrix'],
-    ];
-    $('#hero-stats').innerHTML = stats
-      .map(function (st) {
-        return '<div class="stat"><dt>' + esc(st[0]) + '</dt><dd>' + esc(st[1]) + '<span>' + esc(st[2]) + '</span></dd></div>';
-      })
-      .join('');
-
-    var items = [
-      'KURIVA — Prototype 1',
-      'Discovery & Affiliate Links',
-      '390 × 844 mobile',
-      '40 sample posts · 5 categories',
-      '20 sample products · 6 demo partners',
-      '13 reusable components',
-      DATA.counts.tokens + ' semantic colour tokens',
-      'Inter typography',
-      '8px spacing system',
-      'Disclosure before every external link',
-      'Demo partner (prototype)',
-      'Leaving KURIVA interstitial',
-      'Save collections',
-      'Create Discovery & Report (Screen 13)',
-      'Official KURIVA vector logo',
-    ];
-    var group =
-      '<div class="marquee-group">' +
-      items
-        .map(function (t) {
-          return '<span>' + esc(t) + '</span><i></i>';
-        })
-        .join('') +
-      '</div>';
-    $('#hero-marquee').innerHTML = group + group.replace('class="marquee-group"', 'class="marquee-group" aria-hidden="true"');
-
-    $$('.hero-phone').forEach(function (phone) {
-      var sc = byKey[phone.getAttribute('data-hero')];
-      if (!sc) return;
-      var scaleEl = document.createElement('div');
-      scaleEl.className = 'screen-scale hero-screen';
-      var host = document.createElement('div');
-      host.className = 'screen-host';
-      scaleEl.appendChild(host);
-      phone.appendChild(scaleEl);
-      mountScaled(scaleEl, sc, { interactive: false });
-    });
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Prototype viewer                                                    */
-  /* ------------------------------------------------------------------ */
-
-  var phoneScreen = $('#phone-screen');
-  var phoneStage = $('#phone-stage');
-  var state = {
-    key: null,
-    history: [],
-    preferDark: false,
-    hotspotsOn: false,
-  };
-
-  var HINT_DEFAULT = 'Tip: press <kbd>H</kbd> or the dashed-circle button to highlight every hotspot.';
-  var HINT_ON = 'Hotspots highlighted — coral dashed outlines mark tappable areas. <kbd>H</kbd> to hide.';
-
-  function parseHash() {
-    var m = /(?:^|[#&])p=([sd]\d\d)/.exec(location.hash || '');
-    return m && byKey[m[1]] ? m[1] : null;
-  }
-
-  function layoutPhone() {
-    var col = $('.proto-phone-col');
-    if (!col) return;
-    var chrome = 20; /* phone shell padding: 10px each side */
-    var availableW = Math.min(col.clientWidth - 24, 452);
-    var scale = availableW > 0 ? (availableW - chrome) / 390 : 0.8;
-    var availH = Math.max(420, window.innerHeight * 0.82);
-    scale = Math.min(scale, (availH - chrome) / 844);
-    scale = Math.max(0.5, Math.min(1, scale));
-    phoneStage.style.width = px(390 * scale);
-    phoneStage.style.height = px(844 * scale);
-    phoneScreen.style.transform = 'scale(' + scale + ')';
-  }
-
-  function updateBack() {
-    /* history holds only the screens visited before the current one. */
-    $('#proto-back').disabled = state.history.length === 0;
-  }
-
-  function updateHint() {
-    var hint = $('#proto-hint');
-    if (!hint) return;
-    var sc = byKey[state.key];
-    if (state.hotspotsOn) {
-      hint.innerHTML = HINT_ON;
-    } else if (DATA.counts.dark === 0) {
-      hint.innerHTML = 'Light screens 01–13 active (Light & Dark colour tokens are defined in Foundations). ' + HINT_DEFAULT;
-    } else if (sc && sc.theme === 'light' && !sc.counterpart) {
-      hint.innerHTML =
-        'No dark variant for this screen — dark frames D01–D08 cover Home, Explore, Category Feed, Product Details, Leaving KURIVA, Save Sheet and the report flow.';
-    } else {
-      hint.innerHTML = HINT_DEFAULT;
-    }
-  }
-
-  function collectHotspots(node, out) {
-    out = out || [];
-    if ((node.go && byKey[node.go]) || node.back || (node.swap && DATA.variants && DATA.variants[node.swap])) {
-      out.push(node);
-    }
-    var kids = node.k || [];
-    for (var i = 0; i < kids.length; i++) collectHotspots(kids[i], out);
-    return out;
-  }
-
-  function renderPicker(current) {
-    var picker = $('#screen-picker');
-    if (!picker) return;
-    var ordered = screens.filter(function (s) {
-      return s.theme === 'light';
-    }).concat(
-      screens.filter(function (s) {
-        return s.theme === 'dark';
-      })
-    );
-    picker.innerHTML = ordered
-      .map(function (sc) {
-        var cls = ['pick'];
-        if (sc.theme === 'dark') cls.push('is-dark');
-        if (sc.key === current.key) cls.push('is-active');
-        if (current.counterpart === sc.key) cls.push('is-pair');
-        return (
-          '<button type="button" class="' +
-          cls.join(' ') +
-          '" data-key="' +
-          sc.key +
-          '" title="' +
-          esc(sc.name) +
-          '" aria-pressed="' +
-          (sc.key === current.key ? 'true' : 'false') +
-          '"><span class="pick-num">' +
-          esc(sc.num) +
-          '</span><span class="pick-name">' +
-          esc(shortLabel(sc)) +
-          '</span></button>'
-        );
-      })
-      .join('');
-  }
-
-  function renderHotspotList(sc) {
-    var nodes = collectHotspots(sc.tree, []);
-    var seen = {};
-    var items = [];
-    nodes.forEach(function (n) {
-      var label = labelFor(n, sc);
-      var kind = n.go ? 'go:' + n.go : n.back ? 'back' : 'swap:' + n.swap;
-      var key = label + '→' + kind;
-      if (seen[key]) return;
-      seen[key] = true;
-      items.push({ label: label, to: n.go, back: !!n.back, swap: n.swap });
-    });
-
-    $('#proto-hotspot-count').textContent = String(items.length);
-    var list = $('#proto-hotspot-list');
-    if (!items.length) {
-      list.innerHTML = '<p class="hs-empty">This screen has no outgoing prototype links yet.</p>';
-      return;
-    }
-    list.innerHTML = items
-      .map(function (it) {
-        if (it.back) {
-          return (
-            '<button type="button" class="hs-item" data-back="1" title="Go back">' +
-            '<span class="hs-label">' + esc(it.label) + '</span>' +
-            '<span class="hs-go">←</span><span class="hs-dest">Previous</span></button>'
-          );
-        }
-        if (it.swap) {
-          return (
-            '<span class="hs-item" title="Interactive component variant on screen">' +
-            '<span class="hs-label">' + esc(it.label) + '</span>' +
-            '<span class="hs-go">⇄</span><span class="hs-dest">Toggle state</span></span>'
-          );
-        }
-        var dest = byKey[it.to];
-        return (
-          '<button type="button" class="hs-item" data-go="' +
-          it.to +
-          '" title="Go to ' +
-          esc(dest.name) +
-          '"><span class="hs-label">' +
-          esc(it.label) +
-          '</span><span class="hs-go">' +
-          esc(dest.num) +
-          '</span><span class="hs-dest">' +
-          esc(shortLabel(dest)) +
-          '</span></button>'
-        );
-      })
-      .join('');
-  }
-
-  function showScreen(key, opts) {
-    opts = opts || {};
-    var sc = byKey[key];
-    if (!sc) return;
-    state.key = key;
-
-    $('#proto-num').textContent = sc.num;
-    $('#proto-title').textContent = sc.label;
-
-    var chip = $('#proto-theme');
-    chip.textContent = sc.theme === 'dark' ? 'Dark' : 'Light';
-    chip.classList.toggle('is-dark', sc.theme === 'dark');
-
-    var pair = sc.counterpart ? byKey[sc.counterpart] : null;
-    var tgl = $('#proto-theme-toggle');
-    tgl.disabled = !pair;
-    tgl.classList.toggle('is-active', sc.theme === 'dark');
-    tgl.title = pair
-      ? 'Switch to ' + pair.num + ' — ' + pair.label + ' (' + pair.theme + ')'
-      : 'No dark variant for this screen';
-
-    renderScreen(phoneScreen, sc, {
-      interactive: true,
-      animate: opts.animate !== false,
-      hotspotsOn: state.hotspotsOn,
-    });
-    var scroller = $('.n-scroll', phoneScreen);
-    if (scroller) scroller.scrollTop = 0;
-
-    renderPicker(sc);
-    renderHotspotList(sc);
-    updateHint();
-
-    try {
-      window.history.replaceState(null, '', '#p=' + key);
-    } catch (err) {
-      /* file:// or restricted contexts — ignore */
-    }
-  }
-
-  function resolveDestination(key) {
-    if (state.preferDark && key.charAt(0) === 's') {
-      var sc = byKey[key];
-      if (sc && sc.counterpart && byKey[sc.counterpart] && byKey[sc.counterpart].theme === 'dark') {
-        return sc.counterpart;
-      }
-    }
-    return key;
-  }
-
-  function go(key, opts) {
-    opts = opts || {};
-    key = resolveDestination(key);
-    if (!byKey[key]) return;
-    if (opts.push !== false && state.key && state.key !== key) {
-      state.history.push(state.key);
-    }
-    showScreen(key, opts);
-    updateBack();
-  }
-
-  function back() {
-    if (!state.history.length) return;
-    var prev = state.history.pop();
-    if (!byKey[prev]) {
-      updateBack();
-      return;
-    }
-    showScreen(prev, { animate: true });
-    updateBack();
-  }
-
-  function openScreen(key, opts) {
-    opts = opts || {};
-    var sc = byKey[key];
-    if (!sc) return;
-    state.preferDark = sc.theme === 'dark';
-    state.key = null;
-    state.history = [];
-    showScreen(key, { animate: opts.animate === true });
-    updateBack();
-    if (opts.scroll !== false) {
-      var section = $('#prototype');
-      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }
-
-  function restart() {
-    state.preferDark = false;
-    state.hotspotsOn = false;
-    var btn = $('#proto-hotspots');
-    btn.setAttribute('aria-pressed', 'false');
-    state.key = null;
-    state.history = [];
-    showScreen('s01', { animate: true });
-    updateBack();
-  }
-
-  function toggleHotspots() {
-    setHotspots(!state.hotspotsOn);
-  }
-
-  function setHotspots(on) {
-    state.hotspotsOn = !!on;
-    var btn = $('#proto-hotspots');
-    btn.setAttribute('aria-pressed', state.hotspotsOn ? 'true' : 'false');
-    var root = $('.screen', phoneScreen);
-    if (root) root.classList.toggle('hotspots-on', state.hotspotsOn);
-    updateHint();
-  }
-
-  function toggleTheme() {
-    var sc = byKey[state.key];
-    var pair = sc && sc.counterpart ? byKey[sc.counterpart] : null;
-    if (!pair) return;
-    state.preferDark = pair.theme === 'dark';
-    go(pair.key, { animate: true });
-  }
-
-  function swapVariantElement(el) {
-    var swapId = el.getAttribute('data-swap');
-    if (!swapId || !DATA.variants || !DATA.variants[swapId]) return;
-    var oldTexts = $$('.n-text', el).map(function (t) {
-      return t.textContent;
-    });
-    var nextEl = renderNode(DATA.variants[swapId], el._parentLay || 'V', true, byKey[state.key]);
-    var newTexts = $$('.n-text', nextEl);
-    if (oldTexts.length && oldTexts.length === newTexts.length) {
-      for (var i = 0; i < newTexts.length; i++) {
-        newTexts[i].textContent = oldTexts[i];
-      }
-    }
-    if (el.classList.contains('fill-cross')) nextEl.classList.add('fill-cross');
-    if (el.classList.contains('fill-main')) nextEl.classList.add('fill-main');
-    if (el.style.width && !nextEl.style.width && !el.classList.contains('fill-cross')) nextEl.style.width = el.style.width;
-    if (el.parentNode) el.parentNode.replaceChild(nextEl, el);
-  }
-
-  function handleProtoTap(t) {
-    if (!t) return;
-    if (t.hasAttribute('data-go')) {
-      go(t.getAttribute('data-go'));
-    } else if (t.hasAttribute('data-back')) {
-      if (state.history.length) back();
-      else if (BACK_FALLBACK[state.key]) go(BACK_FALLBACK[state.key], { push: false });
-    } else if (t.hasAttribute('data-swap')) {
-      swapVariantElement(t);
-    }
-  }
-
-  function initPrototype() {
-    phoneScreen.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-go], [data-back], [data-swap]') : null;
-      if (t && phoneScreen.contains(t)) {
-        handleProtoTap(t);
-      }
-    });
-    phoneScreen.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      var t = e.target.closest ? e.target.closest('[data-go], [data-back], [data-swap]') : null;
-      if (t) {
-        e.preventDefault();
-        handleProtoTap(t);
-      }
-    });
-
-    $('#proto-back').addEventListener('click', back);
-    $('#proto-restart').addEventListener('click', restart);
-    $('#proto-hotspots').addEventListener('click', toggleHotspots);
-    $('#proto-theme-toggle').addEventListener('click', toggleTheme);
-
-    $('#screen-picker').addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('.pick') : null;
-      if (!b) return;
-      var key = b.getAttribute('data-key');
-      state.preferDark = key.charAt(0) === 'd';
-      go(key);
-    });
-
-    $('#proto-hotspot-list').addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('.hs-item') : null;
-      if (!b) return;
-      if (b.hasAttribute('data-go')) go(b.getAttribute('data-go'));
-      else if (b.hasAttribute('data-back')) {
-        if (state.history.length) back();
-        else if (BACK_FALLBACK[state.key]) go(BACK_FALLBACK[state.key], { push: false });
-      }
-    });
-
-    $$('[data-open]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        openScreen(btn.getAttribute('data-open'));
-      });
-    });
-
-    /* Keyboard shortcuts while the prototype is on screen */
-    var protoVisible = false;
-    if (typeof IntersectionObserver !== 'undefined') {
-      var protoObserver = new IntersectionObserver(
-        function (entries) {
-          protoVisible = entries.some(function (en) {
-            return en.isIntersecting;
-          });
-        },
-        { threshold: 0.35 }
-      );
-      protoObserver.observe($('#prototype'));
-    } else {
-      protoVisible = true;
-    }
-
-    document.addEventListener('keydown', function (e) {
-      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-      var t = e.target;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-      var inProto = t && t.closest && t.closest('#prototype, .proto-side');
-      var k = e.key.toLowerCase();
-      if (k === 'h' && (protoVisible || inProto)) {
-        e.preventDefault();
-        toggleHotspots();
-      } else if (e.key === 'ArrowLeft' && (inProto || (protoVisible && (!t || t === document.body)))) {
-        e.preventDefault();
-        back();
-      }
-    });
-
-    /* Deep links */
-    var initial = parseHash();
-    if (initial) {
-      state.preferDark = byKey[initial].theme === 'dark';
-      state.history = [];
-      showScreen(initial, { animate: false });
-      updateBack();
-    } else {
-      state.history = [];
-      showScreen('s01', { animate: false });
-      updateBack();
-    }
-
-    window.addEventListener('hashchange', function () {
-      var k = parseHash();
-      if (k && k !== state.key) {
-        state.preferDark = byKey[k].theme === 'dark';
-        state.key = null;
-        state.history = [];
-        showScreen(k, { animate: true });
-        updateBack();
-      }
-    });
-
-    layoutPhone();
-    var col = $('.proto-phone-col');
-    if (col && typeof ResizeObserver !== 'undefined') {
-      var lastW = col.clientWidth;
-      var colRO = new ResizeObserver(function (entries) {
-        var w = entries[0].contentRect.width;
-        if (Math.abs(w - lastW) > 0.5) {
-          lastW = w;
-          layoutPhone();
-        }
-      });
-      colRO.observe(col);
-    }
-    window.addEventListener('resize', layoutPhone);
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(layoutPhone);
-    }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Screen gallery                                                      */
-  /* ------------------------------------------------------------------ */
-
-  function buildGallery() {
-    var gallery = $('#screens-gallery');
-    if (!gallery) return;
-    var frag = document.createDocumentFragment();
-
-    screens.forEach(function (sc) {
-      var card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'g-card';
-      card.setAttribute('data-theme', sc.theme);
-      card.setAttribute('data-key', sc.key);
-      card.setAttribute('aria-label', 'Open ' + sc.name + ' in the interactive prototype');
-
-      var thumb = document.createElement('div');
-      thumb.className = 'g-thumb screen-scale';
-      var host = document.createElement('div');
-      host.className = 'screen-host';
-      thumb.appendChild(host);
-
-      var meta = document.createElement('div');
-      meta.className = 'g-meta';
-      meta.innerHTML =
-        '<span class="g-num">' +
-        esc(sc.num) +
-        '</span><span class="g-name">' +
-        esc(sc.label) +
-        '</span><span class="g-go">Open →</span>';
-
-      var sub = document.createElement('div');
-      sub.className = 'g-sub';
-      sub.innerHTML =
-        '<span>' +
-        (sc.theme === 'dark' ? 'Dark variant' : 'Light') +
-        '</span><i></i><span>390 × 844</span><i></i><span>' +
-        sc.hotspots +
-        ' ' +
-        (sc.hotspots === 1 ? 'hotspot' : 'hotspots') +
-        '</span>';
-
-      card.appendChild(thumb);
-      card.appendChild(meta);
-      card.appendChild(sub);
-      card.addEventListener('click', function () {
-        openScreen(sc.key);
-      });
-      frag.appendChild(card);
-    });
-
-    gallery.appendChild(frag);
-
-    $$('.g-card', gallery).forEach(function (card) {
-      var sc = byKey[card.getAttribute('data-key')];
-      if (sc) mountScaled($('.g-thumb', card), sc, { interactive: false });
-    });
-
-    /* Filter */
-    var filter = $('#gallery-filter');
-    if (filter) {
-      filter.addEventListener('click', function (e) {
-        var b = e.target.closest ? e.target.closest('.seg') : null;
-        if (!b) return;
-        var mode = b.getAttribute('data-gallery');
-        $$('.seg', filter).forEach(function (seg) {
-          var on = seg === b;
-          seg.classList.toggle('is-active', on);
-          seg.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        $$('.g-card', gallery).forEach(function (card) {
-          card.classList.toggle('is-hidden', mode !== 'all' && card.getAttribute('data-theme') !== mode);
-        });
-        /* Widths can change after un-hiding; re-fit after layout settles. */
-        requestAnimationFrame(function () {
-          $$('.g-thumb', gallery).forEach(function (el) {
-            if (el.offsetParent !== null) fitNow(el);
-          });
-        });
-      });
-    }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Foundations                                                         */
-  /* ------------------------------------------------------------------ */
-
-  function isDarkHex(hex) {
-    var c = String(hex).replace('#', '');
-    if (c.length === 3) c = c.split('').map(function (ch) { return ch + ch; }).join('');
-    var r = parseInt(c.slice(0, 2), 16) / 255;
-    var g = parseInt(c.slice(2, 4), 16) / 255;
-    var b = parseInt(c.slice(4, 6), 16) / 255;
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.55;
-  }
-
-  function buildFoundations() {
-    /* Official brand swatches */
-    var brand = $('#found-brand');
-    if (brand) {
-      brand.innerHTML = (DATA.officialSwatches || [])
-        .map(function (s) {
-          var fg = isDarkHex(s.hex) ? '#F8F8FC' : '#14122B';
-          return (
-            '<div class="swatch"><div class="swatch-color" style="background:' +
-            esc(s.hex) +
-            ';color:' +
-            fg +
-            '">' +
-            esc(s.hex) +
-            '</div><div class="swatch-body"><div class="swatch-name">' +
-            esc(s.name) +
-            '</div><div class="swatch-use">' +
-            esc(s.usage) +
-            '</div></div></div>'
-          );
-        })
-        .join('');
-    }
-
-    /* Semantic palette */
-    var palette = $('#found-palette');
-    if (palette) {
-      palette.innerHTML = (DATA.palette || [])
-        .map(function (t) {
-          return (
-            '<div class="pal-row"><code class="pal-name">' +
-            esc(t.name) +
-            '</code><div class="pal-cell"><span class="pal-chip" style="background:' +
-            esc(t.light) +
-            '"></span><span class="pal-hex">' +
-            esc(t.light) +
-            '</span></div><div class="pal-cell"><span class="pal-chip" style="background:' +
-            esc(t.dark) +
-            '"></span><span class="pal-hex">' +
-            esc(t.dark) +
-            '</span></div></div>'
-          );
-        })
-        .join('');
-    }
-
-    /* Typography */
-    var type = $('#found-type');
-    if (type) {
-      type.innerHTML = (DATA.typography || [])
-        .map(function (t) {
-          var lh = Math.round((t.line * 10) / 1) / 10;
-          return (
-            '<div class="type-row"><div class="type-sample" style="font-size:' +
-            t.size +
-            'px;line-height:' +
-            lh +
-            'px;font-weight:' +
-            t.weight +
-            '">' +
-            esc(t.sample) +
-            '</div><div class="type-meta"><span class="type-name">' +
-            esc(t.name) +
-            '</span><span class="type-spec">' +
-            t.size +
-            '/' +
-            t.line +
-            ' · ' +
-            t.weight +
-            '</span></div></div>'
-          );
-        })
-        .join('');
-    }
-
-    /* Spacing & radius */
-    var spacingEl = $('#found-spacing');
-    if (spacingEl) {
-      var spacing = (DATA.spacing || []).filter(function (s) {
-        return s.name.indexOf('space/') === 0;
-      });
-      var radii = (DATA.spacing || []).filter(function (s) {
-        return s.name.indexOf('radius/') === 0;
-      });
-      var row = function (t, isRadius) {
-        var maxSpace = 48;
-        var maxRadius = 32;
-        var ratio = isRadius ? Math.min(t.value, maxRadius) / maxRadius : t.value / maxSpace;
-        var width = Math.max(6, Math.round(ratio * 100));
-        return (
-          '<div class="space-row' +
-          (isRadius ? ' is-radius' : '') +
-          '"><code>' +
-          esc(t.name) +
-          '</code><div class="space-track"><div class="space-bar" style="width:' +
-          width +
-          '%"></div></div><span class="space-val">' +
-          t.value +
-          'px</span></div>'
-        );
-      };
-      spacingEl.innerHTML =
-        '<div class="space-group-title">Spacing — 8px system</div>' +
-        spacing.map(function (s) { return row(s, false); }).join('') +
-        '<div class="space-group-title">Corner radius</div>' +
-        radii.map(function (s) { return row(s, true); }).join('');
-    }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Components                                                          */
-  /* ------------------------------------------------------------------ */
-
-  function buildComponents() {
-    var grid = $('#comp-grid');
-    if (!grid) return;
-    var byName = {};
-    (DATA.components || []).forEach(function (c) {
-      byName[c.name] = c;
-    });
-
-    grid.innerHTML = (DATA.requiredComponents || [])
-      .map(function (c, i) {
-        var meta = byName[c.name];
-        var count = meta && meta.type === 'COMPONENT_SET' ? (meta.variants || []).length : 0;
-        var tag = count ? count + (count === 1 ? ' variant' : ' variants') : meta && meta.type === 'COMPONENT_SET' ? 'Component set' : 'Component';
-        var title = count && meta.variants ? ' title="' + esc(meta.variants.join(' · ')) + '"' : '';
-        return (
-          '<article class="comp-card"><div class="comp-top"><span class="comp-idx">' +
-          pad2(i + 1) +
-          '</span><span class="comp-var"' +
-          title +
-          '>' +
-          esc(tag) +
-          '</span></div><div class="comp-label">' +
-          esc(c.label) +
-          '</div><div class="comp-name">' +
-          esc(c.name) +
-          '</div><p class="comp-desc">' +
-          esc(c.desc) +
-          '</p></article>'
-        );
-      })
-      .join('');
-
-    var countEl = $('#comp-count');
-    if (countEl) countEl.textContent = String((DATA.components || []).length);
-
-    var all = $('#comp-all-list');
-    if (all) {
-      all.innerHTML = (DATA.components || [])
-        .map(function (c) {
-          var isSet = c.type === 'COMPONENT_SET';
-          var n = isSet ? (c.variants || []).length : 0;
-          return (
-            '<li><code>' +
-            esc(c.name) +
-            '</code><span>' +
-            (isSet ? n + (n === 1 ? ' variant' : ' variants') : 'component') +
-            '</span></li>'
-          );
-        })
-        .join('');
-    }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Prototype links table                                               */
-  /* ------------------------------------------------------------------ */
-
-  function buildLinks() {
-    var tbody = $('#links-table tbody');
-    if (!tbody) return;
-    tbody.innerHTML = (DATA.links || [])
-      .map(function (l, i) {
-        return (
-          '<tr><td class="c-num">' +
-          pad2(i + 1) +
-          '</td><td class="c-from">' +
-          esc(l.from) +
-          '</td><td class="c-el">' +
-          esc(l.element) +
-          '</td><td><span class="trig">' +
-          esc(l.trigger || 'Tap') +
-          '</span></td><td class="c-to">' +
-          esc(l.to) +
-          '</td></tr>'
-        );
-      })
-      .join('');
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Test notes                                                          */
-  /* ------------------------------------------------------------------ */
-
-  function renderChecklist(text) {
-    var body = text.replace(/^Test checklist:\s*/i, '');
-    var parts = body.split(/\s*\((\d)\)\s*/);
-    var steps = [];
-    for (var i = 1; i + 1 < parts.length; i += 2) {
-      steps.push(parts[i + 1]);
-    }
-    if (!steps.length) return '';
-    return (
-      '<div class="note is-wide"><div class="note-body"><div class="note-title">Test checklist — ' +
-      steps.length +
-      ' steps</div><ol class="check-list">' +
-      steps
-        .map(function (s) {
-          return '<li>' + esc(s.replace(/\s+/g, ' ').trim()) + '</li>';
-        })
-        .join('') +
-      '</ol></div></div>'
-    );
-  }
-
-  function buildNotes() {
-    var grid = $('#notes-grid');
-    if (!grid) return;
-    if (DATA.qaSections && DATA.qaSections.length) {
-      var qaHtml = '';
-      DATA.qaSections.forEach(function (sec) {
-        qaHtml += '<div class="note is-heading">' + esc(sec.title) + '</div>';
-        (sec.items || []).forEach(function (raw) {
-          var text = String(raw).replace(/^•\s*/, '').trim();
-          var idx = text.indexOf(':');
-          var inner =
-            idx > 0 && idx < 64
-              ? '<strong>' + esc(text.slice(0, idx + 1)) + '</strong>' + esc(text.slice(idx + 1))
-              : esc(text);
-          qaHtml += '<div class="note"><div class="note-body">' + inner + '</div></div>';
-        });
-      });
-      grid.innerHTML = qaHtml;
-      return;
-    }
-    var notes = (DATA.notes || []).map(function (n) {
-      return String(n).replace(/^•\s*/, '').trim();
-    });
-
-    var groups = [
-      { title: 'Prototype 1 rules', from: 0, to: 2 },
-      { title: 'Affiliate & trust', from: 2, to: 5 },
-      { title: 'Navigation, reporting & dark theme', from: 5, to: 8 },
-      { title: 'Inventory, checklist & scope', from: 8, to: notes.length },
-    ];
-
-    var html = '';
-    groups.forEach(function (g) {
-      var items = notes.slice(g.from, g.to);
-      if (!items.length) return;
-      html += '<div class="note is-heading">' + esc(g.title) + '</div>';
-      items.forEach(function (text) {
-        if (/^Test checklist:/i.test(text)) {
-          html += renderChecklist(text);
-          return;
-        }
-        var idx = text.indexOf(':');
-        var inner;
-        if (idx > 0 && idx < 64) {
-          inner = '<strong>' + esc(text.slice(0, idx + 1)) + '</strong>' + esc(text.slice(idx + 1));
-        } else {
-          inner = esc(text);
-        }
-        html += '<div class="note"><div class="note-body">' + inner + '</div></div>';
-      });
-    });
-
-    grid.innerHTML = html;
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Chrome: header, nav, scroll-spy                                     */
-  /* ------------------------------------------------------------------ */
-
-  function buildChrome() {
-    var header = $('.site-header');
-    var toggle = $('#nav-toggle');
-
-    if (toggle && header) {
-      toggle.addEventListener('click', function () {
-        var open = header.classList.toggle('nav-open');
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-      $$('.site-nav a').forEach(function (a) {
-        a.addEventListener('click', function () {
-          header.classList.remove('nav-open');
-          toggle.setAttribute('aria-expanded', 'false');
-        });
-      });
-    }
-
-    var onScroll = function () {
-      if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    /* Scroll-spy */
-    var links = $$('.site-nav a');
-    var map = {};
-    links.forEach(function (a) {
-      var id = (a.getAttribute('href') || '').replace(/^#/, '');
-      if (id) map[id] = a;
-    });
-    if (typeof IntersectionObserver !== 'undefined' && links.length) {
-      var spy = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (en) {
-            if (!en.isIntersecting) return;
-            var link = map[en.target.id];
-            if (!link) return;
-            links.forEach(function (a) {
-              a.classList.toggle('is-active', a === link);
-            });
-          });
-        },
-        { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
-      );
-      Object.keys(map).forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) spy.observe(el);
-      });
-    }
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Boot                                                                */
-  /* ------------------------------------------------------------------ */
-
-  function boot() {
-    var buildEl = $('#build-date');
-    if (buildEl && DATA.meta && DATA.meta.generatedAt) {
-      var d = new Date(DATA.meta.generatedAt);
-      buildEl.textContent = 'Built ' + d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-    }
-    buildChrome();
-    buildHero();
-    initPrototype();
-    buildGallery();
-    buildFoundations();
-    buildComponents();
-    buildLinks();
-    buildNotes();
-
-    /* Re-fit scaled mounts once fonts and layout settle. */
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(function () {
-        $$('.screen-scale').forEach(function (el) {
-          if (el.clientWidth) fitNow(el);
-        });
-      });
-    }
-    window.addEventListener('load', function () {
-      $$('.screen-scale').forEach(function (el) {
-        if (el.clientWidth) fitNow(el);
-      });
-      layoutPhone();
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
+  render();
 })();

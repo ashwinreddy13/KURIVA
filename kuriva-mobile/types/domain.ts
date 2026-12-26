@@ -1,47 +1,79 @@
 import type { CategorySlug } from '@/constants/categories';
 
+export type DiscoveryKind = 'editorial' | 'product' | 'place' | 'service';
+
 export interface Profile {
   id: string;
   username: string;
   displayName: string;
-  avatarUrl: string | null;
-  bio: string | null;
+  roleLabel: string;
+  avatarInitials: string;
+  avatarBg: string;
+  bio: string;
   isVerifiedCreator: boolean;
-  createdAt: string;
+  followersCount: number;
+  discoveriesCount: number;
+}
+
+export interface PartnerInfo {
+  id: string;
+  name: string;
+  domain: string;
+  tagline: string;
+  category: CategorySlug;
+  isDemoVerified: boolean;
+  locationOrOrigin: string;
+  highlights: string[];
+  ctaLabel: string;
 }
 
 export interface Product {
   id: string;
   title: string;
+  subtitle: string;
+  partnerId: string;
   partnerName: string;
-  priceCents: number;
-  currency: string;
+  partnerDomain: string;
+  priceLabel: string;
   category: CategorySlug;
+  kind: Exclude<DiscoveryKind, 'editorial'>;
   affiliateUrl: string;
   disclosureText: string;
-  imageUrl: string | null;
+  rating: string;
+  accentHex: string;
+  highlights: string[];
+}
+
+export interface CommentItem {
+  id: string;
+  authorName: string;
+  authorHandle: string;
+  text: string;
+  timeAgo: string;
 }
 
 export interface Post {
   id: string;
   authorId: string;
-  author?: Profile;
+  kind: DiscoveryKind;
+  title: string;
   caption: string;
-  mediaUrl: string | null;
   category: CategorySlug;
+  locationLabel?: string;
   productId: string | null;
-  product?: Product;
   likesCount: number;
   savesCount: number;
-  createdAt: string;
+  comments: CommentItem[];
+  createdAtLabel: string;
+  heroTone: string;
+  heroEmoji: string;
 }
 
 export interface Collection {
   id: string;
-  ownerId: string;
   name: string;
-  itemCount: number;
-  createdAt: string;
+  description: string;
+  itemIds: string[];
 }
 
 export type AsyncStatus = 'idle' | 'loading' | 'success' | 'empty' | 'error';
