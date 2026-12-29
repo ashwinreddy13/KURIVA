@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { SaveCollectionModal } from '@/components/common/SaveCollectionModal';
 import { EmptyState } from '@/components/common/StateView';
 import { BrandCard, CreatorCard, DiscoveryRow, SectionHeading } from '@/components/explore/ExploreCards';
 import { HeaderBar } from '@/components/navigation/HeaderBar';
@@ -22,8 +23,9 @@ function getRatingValue(product: Product): number {
 export default function ExploreScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const { products, posts, profiles, partners, getAuthor } = usePrototype();
+  const { products, posts, profiles, partners, getAuthor, isItemSaved } = usePrototype();
   const [query, setQuery] = useState('');
+  const [saveTarget, setSaveTarget] = useState<{ id: string; title: string } | null>(null);
 
   const trimmedQuery = query.trim();
   const hasQuery = trimmedQuery.length > 0;
@@ -233,6 +235,10 @@ export default function ExploreScreen() {
                         <ProductBadge
                           key={product.id}
                           product={product}
+                          saved={isItemSaved(product.id)}
+                          onPressSave={() =>
+                            setSaveTarget({ id: product.id, title: product.title })
+                          }
                           onPress={() => router.push(`/product/${product.id}`)}
                         />
                       ))}
@@ -285,6 +291,8 @@ export default function ExploreScreen() {
                           key={post.id}
                           post={post}
                           authorName={getAuthor(post.authorId)?.displayName}
+                          saved={isItemSaved(post.id)}
+                          onPressSave={() => setSaveTarget({ id: post.id, title: post.title })}
                           onPress={() => router.push(`/post/${post.id}`)}
                         />
                       ))}
@@ -375,6 +383,8 @@ export default function ExploreScreen() {
                     post={post}
                     authorName={getAuthor(post.authorId)?.displayName}
                     highlightLabel={`Trending #${index + 1}`}
+                    saved={isItemSaved(post.id)}
+                    onPressSave={() => setSaveTarget({ id: post.id, title: post.title })}
                     onPress={() => router.push(`/post/${post.id}`)}
                   />
                 ))}
@@ -421,6 +431,8 @@ export default function ExploreScreen() {
                   <ProductBadge
                     key={product.id}
                     product={product}
+                    saved={isItemSaved(product.id)}
+                    onPressSave={() => setSaveTarget({ id: product.id, title: product.title })}
                     onPress={() => router.push(`/product/${product.id}`)}
                   />
                 ))}
@@ -438,6 +450,8 @@ export default function ExploreScreen() {
                     key={post.id}
                     post={post}
                     authorName={getAuthor(post.authorId)?.displayName}
+                    saved={isItemSaved(post.id)}
+                    onPressSave={() => setSaveTarget({ id: post.id, title: post.title })}
                     onPress={() => router.push(`/post/${post.id}`)}
                   />
                 ))}
@@ -446,6 +460,13 @@ export default function ExploreScreen() {
           </>
         )}
       </ScrollView>
+
+      <SaveCollectionModal
+        visible={saveTarget !== null}
+        itemId={saveTarget?.id ?? null}
+        itemTitle={saveTarget?.title}
+        onClose={() => setSaveTarget(null)}
+      />
     </View>
   );
 }

@@ -480,6 +480,102 @@
     },
   ];
 
+  var COLLECTIONS_STORAGE_KEY = 'kuriva.saved.collections.v1';
+  var CATEGORY_MAP = {};
+  CATEGORIES.forEach(function (category) {
+    CATEGORY_MAP[category.slug] = category;
+  });
+
+  var DEFAULT_COLLECTIONS = [
+    {
+      id: 'col_travel_ideas',
+      name: 'Travel Ideas',
+      description: 'Slow stays, courtyard mornings and routes worth planning',
+      items: ['prod_courtyard_stay', 'reel_01', 'post_01'],
+    },
+    {
+      id: 'col_fashion_inspiration',
+      name: 'Fashion Inspiration',
+      description: 'Natural textiles, independent labels and carry-on outfits',
+      items: ['prod_trench', 'reel_04', 'post_02'],
+    },
+    {
+      id: 'col_places_to_visit',
+      name: 'Places to Visit',
+      description: 'Stays, studios and neighbourhood spots saved for later',
+      items: ['prod_courtyard_stay', 'post_01'],
+    },
+    {
+      id: 'col_technology_picks',
+      name: 'Technology Picks',
+      description: 'Repairable desk gear and audio worth the investment',
+      items: ['prod_koto_headphones', 'reel_03', 'post_04'],
+    },
+  ];
+
+  function cloneDefaultCollections() {
+    return DEFAULT_COLLECTIONS.map(function (col) {
+      return {
+        id: col.id,
+        name: col.name,
+        description: col.description,
+        items: col.items.slice(),
+      };
+    });
+  }
+
+  function isValidStoredCollections(value) {
+    return (
+      Array.isArray(value) &&
+      value.every(function (col) {
+        return (
+          col &&
+          typeof col.id === 'string' &&
+          typeof col.name === 'string' &&
+          Array.isArray(col.items)
+        );
+      })
+    );
+  }
+
+  function loadCollections() {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        var raw = window.localStorage.getItem(COLLECTIONS_STORAGE_KEY);
+        if (!raw) return cloneDefaultCollections();
+        var parsed = JSON.parse(raw);
+        if (isValidStoredCollections(parsed)) {
+          return parsed.map(function (col) {
+            return {
+              id: col.id,
+              name: col.name,
+              description:
+                typeof col.description === 'string'
+                  ? col.description
+                  : 'Your curated KURIVA list',
+              items: col.items.filter(function (itemId) {
+                return typeof itemId === 'string';
+              }),
+            };
+          });
+        }
+      }
+    } catch (err) {
+      /* localStorage is optional in the prototype */
+    }
+    return cloneDefaultCollections();
+  }
+
+  function persistCollections() {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(COLLECTIONS_STORAGE_KEY, JSON.stringify(state.collections));
+      }
+    } catch (err) {
+      /* ignore storage quota / privacy-mode errors */
+    }
+  }
+
   var state = {
     dark: false,
     route: 'home',
@@ -502,10 +598,7 @@
       return Object.assign({}, m, { messages: m.messages.slice() });
     }),
     activeThreadId: null,
-    collections: [
-      { id: 'col_1', name: 'Weekend Escapes', items: ['prod_courtyard_stay', 'prod_cupping_flight'] },
-      { id: 'col_2', name: 'Studio & Desk', items: ['prod_koto_headphones'] },
-    ],
+    collections: loadCollections(),
     modal: null,
     reportReason: 'Missing or unclear affiliate disclosure',
     reportRef: null,
@@ -536,10 +629,164 @@
     render();
   }
 
-  function isSaved(productId) {
-    return state.collections.some(function (c) {
-      return c.items.indexOf(productId) !== -1;
+  function isSaved(itemId) {
+    return state.collections.some(function (col) {
+      return col.items.indexOf(itemId) !== -1;
     });
+  }
+
+  function getUniqueSavedItemIds() {
+    var seen = {};
+    var ids = [];
+    state.collections.forEach(function (col) {
+      col.items.forEach(function (itemId) {
+        if (!seen[itemId]) {
+          seen[itemId] = true;
+          ids.push(itemId);
+        }
+      });
+    });
+    return ids;
+  }
+
+  function resolveSavedItem(itemId) {
+    var product = PRODUCTS[itemId];
+    if (product) {
+      var isPlace = /stay|place/i.test(product.kind);
+      var isExperience = /experience/i.test(product.kind);
+      var type = isPlace ? 'place' : isExperience ? 'experience' : 'product';
+      var typeLabel = isPlace ? 'Place / Stay' : isExperience ? 'Experience' : 'Product';
+      var emoji = isPlace ? '📍' : isExperience ? '✨' : '🛍️';
+      var category = CATEGORY_MAP[product.category];
+      return {
+        id: product.id,
+        type: type,
+        typeLabel: typeLabel,
+        title: product.title,
+        subtitle: product.partner,
+        meta: product.price,
+        category: product.category,
+        categoryLabel: category ? category.label : product.category,
+        emoji: emoji,
+        route: 'product:' + product.id,
+      };
+    }
+    var post = state.posts.find(function (item) {
+      return item.id === itemId;
+    });
+    if (post) {
+      var postAuthor = PROFILES[post.authorId];
+      var postCategory = CATEGORY_MAP[post.category];
+      return {
+        id: post.id,
+        type: 'post',
+        typeLabel: 'Post',
+        title: post.title,
+        subtitle: postAuthor ? postAuthor.name : 'KURIVA community',
+        meta: post.timeAgo || 'Discovery',
+        category: post.category,
+        categoryLabel: postCategory ? postCategory.label : post.category,
+        emoji: post.emoji || '✦',
+        route: 'post:' + post.id,
+      };
+    }
+    var reel = state.reels.find(function (item) {
+      return item.id === itemId;
+    });
+    if (reel) {
+      var reelAuthor = PROFILES[reel.authorId];
+      var reelCategory = CATEGORY_MAP[reel.category];
+      return {
+        id: reel.id,
+        type: 'reel',
+        typeLabel: 'Reel',
+        title: reel.title,
+        subtitle: reelAuthor ? reelAuthor.name : 'KURIVA creator',
+        meta: reel.duration || 'Reel',
+        category: reel.category,
+        categoryLabel: reelCategory ? reelCategory.label : reel.category,
+        emoji: reel.emoji || '▶',
+        route: 'reels',
+      };
+    }
+    return null;
+  }
+
+  function resolveCollectionItems(collection) {
+    return collection.items
+      .map(function (itemId) {
+        return resolveSavedItem(itemId);
+      })
+      .filter(Boolean);
+  }
+
+  function getCollectionEmoji(name) {
+    var rules = [
+      [/travel|trip|escape|monsoon|weekend/i, '🧭'],
+      [/fashion|style|outfit|wardrobe|capsule|inspiration/i, '👗'],
+      [/place|visit|stay|home/i, '📍'],
+      [/tech|desk|studio|audio|gadget|pick/i, '🎧'],
+      [/food|coffee|eat|cafe|kitchen/i, '☕'],
+    ];
+    for (var i = 0; i < rules.length; i += 1) {
+      if (rules[i][0].test(name)) return rules[i][1];
+    }
+    return '📁';
+  }
+
+  function formatSavedCount(count) {
+    return count + (count === 1 ? ' item' : ' items');
+  }
+
+  function findCollection(collectionId) {
+    return state.collections.find(function (col) {
+      return col.id === collectionId;
+    });
+  }
+
+  function toggleItemInCollection(itemId, collectionId) {
+    var col = findCollection(collectionId);
+    if (!col) return;
+    var idx = col.items.indexOf(itemId);
+    if (idx === -1) col.items.push(itemId);
+    else col.items.splice(idx, 1);
+    persistCollections();
+  }
+
+  function createCollection(name, addItemId) {
+    var trimmed = String(name || '').trim();
+    if (!trimmed) return null;
+    var next = {
+      id: 'col_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      name: trimmed,
+      description: 'Your curated KURIVA list',
+      items: addItemId ? [addItemId] : [],
+    };
+    state.collections.unshift(next);
+    persistCollections();
+    return next;
+  }
+
+  function renameCollection(collectionId, name) {
+    var trimmed = String(name || '').trim();
+    var col = findCollection(collectionId);
+    if (!col || !trimmed) return false;
+    col.name = trimmed;
+    persistCollections();
+    return true;
+  }
+
+  function unsaveItem(itemId) {
+    state.collections.forEach(function (col) {
+      col.items = col.items.filter(function (id) {
+        return id !== itemId;
+      });
+    });
+    persistCollections();
+  }
+
+  function renderSavedToast() {
+    return state.toast ? '<div class="toast-pill">' + esc(state.toast) + '</div>' : '';
   }
 
   function renderTabs(activeTab) {
@@ -575,7 +822,7 @@
     var author = PROFILES[post.authorId];
     var prod = post.productId ? PRODUCTS[post.productId] : null;
     var liked = !!state.liked[post.id];
-    var saved = prod ? isSaved(prod.id) : false;
+    var saved = isSaved(post.id);
     var sourceLabel =
       post.feedSource === 'suggested'
         ? 'Suggested for you'
@@ -669,15 +916,16 @@
       '">' +
       (state.sharedPostId === post.id ? '✓ Copied' : '↗ Share') +
       '</button>' +
-      (prod
-        ? '<button class="act-btn' +
-          (saved ? ' is-saved' : '') +
-          '" data-open-save="' +
-          esc(prod.id) +
-          '" type="button" style="margin-left:auto">' +
-          (saved ? '★ Saved' : '☆ Save') +
-          '</button>'
-        : '') +
+      '<button class="act-btn' +
+      (saved ? ' is-saved' : '') +
+      '" data-open-save="' +
+      esc(post.id) +
+      '" type="button" style="margin-left:auto" aria-label="' +
+      (saved ? 'Manage collections for ' : 'Save ') +
+      esc(post.title) +
+      '">' +
+      (saved ? '★ Saved' : '☆ Save') +
+      '</button>' +
       '</div>' +
       '</article>'
     );
@@ -697,10 +945,12 @@
   }
 
   function renderProductChip(p) {
+    var saved = isSaved(p.id);
     return (
+      '<div class="offer-row">' +
       '<button class="product-chip" data-nav="product:' +
       esc(p.id) +
-      '" type="button"><div class="product-chip-top"><span>' +
+      '" type="button" style="flex:1;min-width:0"><div class="product-chip-top"><span>' +
       esc(p.kind) +
       '</span><span>' +
       esc(p.price) +
@@ -708,7 +958,17 @@
       esc(p.title) +
       '</div><div class="product-chip-sub">' +
       esc(p.partner) +
-      ' · View details &amp; disclosure →</div></button>'
+      ' · View details &amp; disclosure →</div></button>' +
+      '<button class="row-save-btn' +
+      (saved ? ' is-saved' : '') +
+      '" data-open-save="' +
+      esc(p.id) +
+      '" type="button" aria-label="' +
+      (saved ? 'Manage collections for ' : 'Save ') +
+      esc(p.title) +
+      '">' +
+      (saved ? '★' : '☆') +
+      '</button></div>'
     );
   }
 
@@ -787,7 +1047,9 @@
 
   function renderDiscoveryRow(post, highlightLabel) {
     var author = PROFILES[post.authorId];
+    var saved = isSaved(post.id);
     return (
+      '<div class="discovery-row-wrap">' +
       '<button class="explore-discovery-row" data-nav="post:' +
       esc(post.id) +
       '" type="button">' +
@@ -812,7 +1074,17 @@
       ' · ♥ ' +
       post.likes +
       ' · Open discovery →</span>' +
-      '</span></button>'
+      '</span></button>' +
+      '<button class="row-save-btn' +
+      (saved ? ' is-saved' : '') +
+      '" data-open-save="' +
+      esc(post.id) +
+      '" type="button" aria-label="' +
+      (saved ? 'Manage collections for ' : 'Save ') +
+      esc(post.title) +
+      '">' +
+      (saved ? '★' : '☆') +
+      '</button></div>'
     );
   }
 
@@ -886,6 +1158,59 @@
       brands: brandResults,
       discoveries: discoveryResults,
     };
+  }
+
+  function getSavedItemNote(itemId) {
+    var memberships = state.collections.filter(function (col) {
+      return col.items.indexOf(itemId) !== -1;
+    });
+    if (memberships.length === 1) return 'In ' + memberships[0].name;
+    return 'In ' + memberships.length + ' collections';
+  }
+
+  function renderSavedItemCard(item, actions, note) {
+    return (
+      '<div class="saved-item-card">' +
+      '<button class="saved-item-main" data-nav="' +
+      esc(item.route) +
+      '" type="button" aria-label="Open ' +
+      esc(item.typeLabel) +
+      ': ' +
+      esc(item.title) +
+      '"><span class="saved-emoji-wrap">' +
+      esc(item.emoji) +
+      '</span><span class="saved-item-body"><span class="saved-item-top"><span class="saved-type-pill">' +
+      esc(item.typeLabel) +
+      '</span><span class="saved-item-cat">' +
+      esc(item.categoryLabel) +
+      '</span></span><span class="saved-item-title">' +
+      esc(item.title) +
+      '</span><span class="saved-item-meta">' +
+      esc(item.subtitle) +
+      ' · ' +
+      esc(item.meta) +
+      '</span>' +
+      (note ? '<span class="saved-item-note">' + esc(note) + '</span>' : '') +
+      '</span><span class="saved-arrow">→</span></button>' +
+      (actions && actions.length
+        ? '<div class="saved-card-actions">' +
+          actions
+            .map(function (action) {
+              return (
+                '<button class="saved-action-btn' +
+                (action.tone ? ' is-' + action.tone : '') +
+                '" ' +
+                action.attrs +
+                ' type="button">' +
+                esc(action.label) +
+                '</button>'
+              );
+            })
+            .join('') +
+          '</div>'
+        : '') +
+      '</div>'
+    );
   }
 
   function render() {
@@ -978,7 +1303,7 @@
             var author = PROFILES[reel.authorId];
             var prod = reel.productId ? PRODUCTS[reel.productId] : null;
             var liked = !!state.likedReels[reel.id];
-            var saved = prod ? isSaved(prod.id) : false;
+            var saved = isSaved(reel.id);
             return (
               '<article class="reel-slide" style="background:' +
               reel.backdrop +
@@ -1036,17 +1361,18 @@
               '" type="button"><span>💬</span><span>' +
               reel.comments.length +
               '</span></button>' +
-              (prod
-                ? '<button class="reel-rail-btn" data-open-save="' +
-                  prod.id +
-                  '" type="button"><span style="color:' +
-                  (saved ? '#A69FFF' : '#FFF') +
-                  '">' +
-                  (saved ? '★' : '☆') +
-                  '</span><span>' +
-                  (saved ? 'Saved' : 'Save') +
-                  '</span></button>'
-                : '') +
+              '<button class="reel-rail-btn" data-open-save="' +
+              reel.id +
+              '" type="button" aria-label="' +
+              (saved ? 'Manage collections for ' : 'Save ') +
+              esc(reel.title) +
+              '"><span style="color:' +
+              (saved ? '#A69FFF' : '#FFF') +
+              '">' +
+              (saved ? '★' : '☆') +
+              '</span><span>' +
+              (saved ? 'Saved' : 'Save') +
+              '</span></button>' +
               '<button class="reel-rail-btn" data-share-reel="' +
               reel.id +
               '" type="button"><span>↗</span><span>' +
@@ -1409,41 +1735,187 @@
         '<button class="btn-primary" id="btn-publish" type="button">Publish Discovery</button>' +
         '</div>';
     } else if (route === 'saved') {
+      var savedIds = getUniqueSavedItemIds();
+      var savedItems = savedIds
+        .map(function (itemId) {
+          return resolveSavedItem(itemId);
+        })
+        .filter(Boolean);
+      var collectionCards = state.collections
+        .map(function (col) {
+          var items = resolveCollectionItems(col);
+          var preview = items
+            .slice(0, 2)
+            .map(function (item) {
+              return item.title;
+            })
+            .join(' · ');
+          return (
+            '<div class="saved-collection-card">' +
+            '<button class="saved-collection-main" data-nav="collection:' +
+            esc(col.id) +
+            '" type="button"><span class="saved-emoji-wrap is-collection">' +
+            getCollectionEmoji(col.name) +
+            '</span><span class="saved-collection-body"><span class="saved-collection-title">' +
+            esc(col.name) +
+            '</span><span class="saved-collection-desc">' +
+            esc(col.description || 'Your curated KURIVA list') +
+            '</span><span class="saved-collection-meta">' +
+            formatSavedCount(items.length) +
+            (items.length ? ' · ' + esc(preview) : ' · Empty collection') +
+            '</span></span><span class="saved-arrow">→</span></button>' +
+            '<div class="saved-card-actions">' +
+            '<button class="saved-action-btn" data-rename-col="' +
+            esc(col.id) +
+            '" type="button" aria-label="Rename ' +
+            esc(col.name) +
+            '">✎ Rename</button>' +
+            '<button class="saved-action-btn is-primary" data-nav="collection:' +
+            esc(col.id) +
+            '" type="button">Open collection →</button>' +
+            '</div></div>'
+          );
+        })
+        .join('');
+
       html =
-        '<div class="app-header"><div><h2 class="app-header-title">Saved Collections</h2><p class="app-header-sub">Curated lists</p></div></div>' +
+        '<div class="app-header"><div><h2 class="app-header-title">Saved</h2><p class="app-header-sub">Collections, products, places, reels &amp; posts</p></div></div>' +
         '<div class="app-scroll">' +
-        '<div style="display:flex;gap:8px"><input class="input-field" id="new-col-name" placeholder="New collection..." /><button class="btn-secondary" style="width:auto" id="btn-add-col" type="button">Add</button></div>' +
-        state.collections
-          .map(function (col) {
-            return (
-              '<div class="card"><div class="post-head"><strong>' +
-              esc(col.name) +
-              '</strong><span class="cat-tag">' +
-              col.items.length +
-              ' items</span></div>' +
-              col.items
-                .map(function (pid) {
-                  var p = PRODUCTS[pid];
-                  if (!p) return '';
-                  return (
-                    '<button class="product-chip" data-nav="product:' +
-                    p.id +
-                    '" type="button"><div class="product-chip-title">' +
-                    esc(p.title) +
-                    '</div><div class="product-chip-sub">' +
-                    esc(p.partner) +
-                    ' · ' +
-                    esc(p.price) +
-                    '</div></button>'
-                  );
-                })
-                .join('') +
-              '</div>'
-            );
-          })
-          .join('') +
+        renderSavedToast() +
+        '<div class="saved-summary-row">' +
+        '<div class="saved-summary-card"><strong>' +
+        savedItems.length +
+        '</strong><span>Saved items</span></div>' +
+        '<div class="saved-summary-card"><strong>' +
+        state.collections.length +
+        '</strong><span>Collections</span></div>' +
+        '</div>' +
+        '<div class="saved-section-head"><h3>Your collections</h3><p>Open a collection, rename it, or add discoveries while saving.</p></div>' +
+        '<div class="saved-create-row"><input class="input-field" id="new-col-name" placeholder="New collection name..." /><button class="btn-primary" id="btn-add-col" type="button" style="width:auto">＋ New</button></div>' +
+        (state.collections.length === 0
+          ? '<div class="saved-empty-card"><strong>No collections yet</strong><p>Create a collection to organize products, places, reels and posts you want to revisit.</p></div>'
+          : collectionCards) +
+        '<div class="saved-section-head"><h3>All saved items</h3><p>Everything saved across your collections. Unsave an item to remove it from every collection.</p></div>' +
+        (savedItems.length === 0
+          ? '<div class="saved-empty-card"><strong>Nothing saved yet</strong><p>Tap Save on a discovery, product, place or reel from Home, Reels or Explore to keep it here.</p></div>'
+          : savedItems
+              .map(function (item) {
+                return renderSavedItemCard(
+                  item,
+                  [
+                    {
+                      label: 'Collections',
+                      attrs: 'data-open-save="' + esc(item.id) + '"',
+                      tone: 'primary',
+                    },
+                    {
+                      label: 'Unsave',
+                      attrs: 'data-unsave-item="' + esc(item.id) + '"',
+                      tone: 'danger',
+                    },
+                  ],
+                  getSavedItemNote(item.id),
+                );
+              })
+              .join('')) +
         '</div>' +
         renderTabs('saved');
+    } else if (route.indexOf('collection:') === 0) {
+      var collectionId = route.slice(11);
+      var collection = findCollection(collectionId);
+      if (!collection) {
+        html =
+          '<div class="app-header"><button class="back-btn" data-nav="saved" type="button">← Saved</button><h2 class="app-header-title">Collection</h2><span></span></div>' +
+          '<div class="app-scroll">' +
+          '<div class="saved-empty-card"><strong>Collection not found</strong><p>It may have been renamed or removed from this prototype.</p></div>' +
+          '</div>' +
+          renderTabs('saved');
+      } else {
+        var collectionItems = resolveCollectionItems(collection);
+        var otherCollectionItems = getUniqueSavedItemIds()
+          .filter(function (itemId) {
+            return collection.items.indexOf(itemId) === -1;
+          })
+          .map(function (itemId) {
+            return resolveSavedItem(itemId);
+          })
+          .filter(Boolean);
+        html =
+          '<div class="app-header"><button class="back-btn" data-nav="saved" type="button">← Saved</button><h2 class="app-header-title">Collection</h2><span></span></div>' +
+          '<div class="app-scroll">' +
+          renderSavedToast() +
+          '<div class="saved-collection-hero">' +
+          '<div class="saved-hero-top"><span class="saved-emoji-wrap is-hero">' +
+          getCollectionEmoji(collection.name) +
+          '</span><span class="saved-hero-title-wrap"><span class="saved-kicker">SAVED COLLECTION</span><h2>' +
+          esc(collection.name) +
+          '</h2></span></div>' +
+          '<p class="saved-hero-desc">' +
+          esc(collection.description || 'Your curated KURIVA list') +
+          '</p>' +
+          '<div class="saved-hero-footer"><span class="saved-hero-meta">' +
+          formatSavedCount(collectionItems.length) +
+          ' · Products, places, reels &amp; posts</span>' +
+          '<button class="saved-action-btn" data-rename-col="' +
+          esc(collection.id) +
+          '" type="button" aria-label="Rename ' +
+          esc(collection.name) +
+          '">✎ Rename</button></div>' +
+          '</div>' +
+          '<div class="saved-section-head"><h3>Items in this collection</h3><p>Open an item, manage which collections it belongs to, or remove it from this collection.</p></div>' +
+          (collectionItems.length === 0
+            ? '<div class="saved-empty-card"><strong>This collection is empty</strong><p>Add a saved discovery below, or save something new from Home, Reels or Explore.</p></div>'
+            : collectionItems
+                .map(function (item) {
+                  return renderSavedItemCard(item, [
+                    {
+                      label: 'Collections',
+                      attrs: 'data-open-save="' + esc(item.id) + '"',
+                      tone: 'primary',
+                    },
+                    {
+                      label: 'Remove from collection',
+                      attrs:
+                        'data-remove-from-col="' +
+                        esc(item.id) +
+                        '" data-col-id="' +
+                        esc(collection.id) +
+                        '"',
+                      tone: 'danger',
+                    },
+                  ]);
+                })
+                .join('')) +
+          '<div class="saved-section-head"><h3>Add from your saved items</h3><p>Saved finds that are not in this collection yet.</p></div>' +
+          (otherCollectionItems.length === 0
+            ? '<p class="saved-empty-note">' +
+              (collectionItems.length === 0
+                ? 'Nothing else is saved yet. Save a discovery from Home, Reels or Explore to add more here.'
+                : 'Every saved item is already in this collection.') +
+              '</p>'
+            : otherCollectionItems
+                .map(function (item) {
+                  return renderSavedItemCard(
+                    item,
+                    [
+                      {
+                        label: '＋ Add to collection',
+                        attrs:
+                          'data-add-to-col="' +
+                          esc(item.id) +
+                          '" data-col-id="' +
+                          esc(collection.id) +
+                          '"',
+                        tone: 'primary',
+                      },
+                    ],
+                    'Not in this collection yet',
+                  );
+                })
+                .join('')) +
+          '</div>' +
+          renderTabs('saved');
+      }
     } else if (route === 'profile') {
       var me = PROFILES.u_maya;
       html =
@@ -1482,6 +1954,11 @@
           '</h2><p class="post-caption">' +
           esc(post.caption) +
           '</p>' +
+          '<button class="btn-secondary" data-open-save="' +
+          esc(post.id) +
+          '" type="button">' +
+          (isSaved(post.id) ? '★ Saved in Collections' : '☆ Save to Collections') +
+          '</button>' +
           (prod
             ? '<div class="disclosure-box"><div class="disclosure-label">TRANSPARENT AFFILIATE LINK</div>' +
               esc(prod.disclosure) +
@@ -1904,24 +2381,57 @@
       return;
     }
     if (state.modal.type === 'save') {
-      var pid = state.modal.id;
+      var saveItemId = state.modal.id;
+      var saveItem = resolveSavedItem(saveItemId);
       modalRoot.innerHTML =
         '<div class="modal-scrim" id="modal-scrim"><div class="modal-sheet">' +
-        '<div class="post-head"><strong>Save to collection</strong><button class="back-btn" id="close-modal" type="button">Done</button></div>' +
-        state.collections
-          .map(function (col) {
-            var has = col.items.indexOf(pid) !== -1;
-            return (
-              '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit;flex-direction:row;justify-content:space-between;align-items:center" data-toggle-col="' +
-              col.id +
-              '" type="button"><span><strong>' +
-              esc(col.name) +
-              '</strong></span><span style="color:var(--text-indigo);font-weight:700;font-size:12px">' +
-              (has ? '✓ Saved' : '+ Save') +
-              '</span></button>'
-            );
-          })
-          .join('') +
+        '<div class="post-head"><strong>Save to collections</strong><button class="back-btn" id="close-modal" type="button">Done</button></div>' +
+        (saveItem
+          ? '<p class="saved-modal-item-title">' +
+            esc(saveItem.title) +
+            '</p><p class="saved-modal-helper">' +
+            esc(saveItem.typeLabel) +
+            ' · ' +
+            esc(saveItem.subtitle) +
+            '</p>'
+          : '') +
+        '<p class="saved-modal-helper">Add this item to one or more collections. Tap a saved collection to remove it.</p>' +
+        '<div class="saved-modal-create"><input class="input-field" id="save-new-col-name" placeholder="New collection name..." /><button class="btn-secondary" id="btn-save-new-col" type="button" style="width:auto">Add</button></div>' +
+        (state.collections.length === 0
+          ? '<p class="saved-modal-helper">No collections yet — create one above to save this item.</p>'
+          : state.collections
+              .map(function (col) {
+                var has = col.items.indexOf(saveItemId) !== -1;
+                return (
+                  '<button class="saved-modal-row' +
+                  (has ? ' is-saved' : '') +
+                  '" data-toggle-col="' +
+                  esc(col.id) +
+                  '" type="button"><span class="saved-modal-row-text"><strong>' +
+                  esc(col.name) +
+                  '</strong><span>' +
+                  formatSavedCount(col.items.length) +
+                  '</span></span><span class="saved-modal-row-state">' +
+                  (has ? '✓ Saved' : '+ Save') +
+                  '</span></button>'
+                );
+              })
+              .join('')) +
+        '</div></div>';
+    } else if (state.modal.type === 'rename-collection') {
+      var renameTarget = findCollection(state.modal.id);
+      if (!renameTarget) {
+        modalRoot.innerHTML = '';
+        return;
+      }
+      modalRoot.innerHTML =
+        '<div class="modal-scrim" id="modal-scrim"><div class="modal-sheet">' +
+        '<div class="post-head"><strong>Rename collection</strong><button class="back-btn" id="close-modal" type="button">Cancel</button></div>' +
+        '<p class="saved-modal-helper">Pick a name that makes these saved items easy to find.</p>' +
+        '<input class="input-field" id="rename-col-input" value="' +
+        esc(renameTarget.name) +
+        '" placeholder="Collection name..." />' +
+        '<button class="btn-primary" id="btn-save-rename-col" type="button">Save name</button>' +
         '</div></div>';
     } else if (state.modal.type === 'report') {
       modalRoot.innerHTML =
@@ -2087,6 +2597,39 @@
         wireModalEvents();
       });
     });
+    viewport.querySelectorAll('[data-rename-col]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.modal = { type: 'rename-collection', id: el.getAttribute('data-rename-col') };
+        renderModal();
+        wireModalEvents();
+      });
+    });
+    viewport.querySelectorAll('[data-unsave-item]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var itemId = el.getAttribute('data-unsave-item');
+        var item = resolveSavedItem(itemId);
+        unsaveItem(itemId);
+        showToast('Removed “' + (item ? item.title : 'item') + '” from Saved');
+      });
+    });
+    viewport.querySelectorAll('[data-remove-from-col]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var itemId = el.getAttribute('data-remove-from-col');
+        var colId = el.getAttribute('data-col-id');
+        var col = findCollection(colId);
+        toggleItemInCollection(itemId, colId);
+        showToast('Removed from ' + (col ? col.name : 'collection'));
+      });
+    });
+    viewport.querySelectorAll('[data-add-to-col]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var itemId = el.getAttribute('data-add-to-col');
+        var colId = el.getAttribute('data-col-id');
+        var col = findCollection(colId);
+        toggleItemInCollection(itemId, colId);
+        showToast('Added to ' + (col ? col.name : 'collection'));
+      });
+    });
     viewport.querySelectorAll('[data-open-report]').forEach(function (el) {
       el.addEventListener('click', function () {
         state.reportRef = null;
@@ -2206,12 +2749,23 @@
 
     var addColBtn = document.getElementById('btn-add-col');
     if (addColBtn) {
-      addColBtn.addEventListener('click', function () {
-        var val = (document.getElementById('new-col-name').value || '').trim();
+      var addNewCollection = function () {
+        var input = document.getElementById('new-col-name');
+        var val = (input && input.value ? input.value : '').trim();
         if (!val) return;
-        state.collections.unshift({ id: 'col_' + Date.now(), name: val, items: [] });
-        render();
-      });
+        createCollection(val);
+        showToast('Created collection “' + val + '”');
+      };
+      addColBtn.addEventListener('click', addNewCollection);
+      var newColInput = document.getElementById('new-col-name');
+      if (newColInput) {
+        newColInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addNewCollection();
+          }
+        });
+      }
     }
 
     var innerTheme = document.getElementById('inner-theme-toggle');
@@ -2244,15 +2798,52 @@
       el.addEventListener('click', function () {
         var cid = el.getAttribute('data-toggle-col');
         var pid = state.modal.id;
-        var col = state.collections.find(function (c) { return c.id === cid; });
-        if (!col) return;
-        var idx = col.items.indexOf(pid);
-        if (idx === -1) col.items.push(pid);
-        else col.items.splice(idx, 1);
-        renderModal();
-        wireModalEvents();
+        toggleItemInCollection(pid, cid);
+        render();
       });
     });
+    var saveNewColBtn = document.getElementById('btn-save-new-col');
+    if (saveNewColBtn) {
+      var createCollectionFromModal = function () {
+        var input = document.getElementById('save-new-col-name');
+        var val = (input && input.value ? input.value : '').trim();
+        if (!val || !state.modal || state.modal.type !== 'save') return;
+        createCollection(val, state.modal.id);
+        render();
+      };
+      saveNewColBtn.addEventListener('click', createCollectionFromModal);
+      var saveNewColInput = document.getElementById('save-new-col-name');
+      if (saveNewColInput) {
+        saveNewColInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            createCollectionFromModal();
+          }
+        });
+      }
+    }
+    var renameSaveBtn = document.getElementById('btn-save-rename-col');
+    if (renameSaveBtn) {
+      var saveRenamedCollection = function () {
+        var input = document.getElementById('rename-col-input');
+        var val = (input && input.value ? input.value : '').trim();
+        if (!val || !state.modal || state.modal.type !== 'rename-collection') return;
+        if (renameCollection(state.modal.id, val)) {
+          state.modal = null;
+          showToast('Renamed collection to “' + val + '”');
+        }
+      };
+      renameSaveBtn.addEventListener('click', saveRenamedCollection);
+      var renameInput = document.getElementById('rename-col-input');
+      if (renameInput) {
+        renameInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveRenamedCollection();
+          }
+        });
+      }
+    }
     modalRoot.querySelectorAll('[data-reason]').forEach(function (el) {
       el.addEventListener('click', function () {
         state.reportReason = el.getAttribute('data-reason');
@@ -2329,6 +2920,10 @@
     state.history = [];
     state.feedFilter = 'all';
     state.searchQuery = '';
+    state.collections = cloneDefaultCollections();
+    persistCollections();
+    state.modal = null;
+    state.toast = null;
     navigate('home', false);
   });
   document.querySelectorAll('[data-jump]').forEach(function (el) {

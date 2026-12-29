@@ -389,22 +389,28 @@ export const MOCK_POSTS: readonly Post[] = [
 
 export const INITIAL_COLLECTIONS: readonly Collection[] = [
   {
-    id: 'col_weekend',
-    name: 'Weekend Escapes',
-    description: 'Stays, cafes, and slow travel routes',
-    itemIds: ['prod_courtyard_stay', 'prod_cupping_flight'],
+    id: 'col_travel_ideas',
+    name: 'Travel Ideas',
+    description: 'Slow stays, courtyard mornings and routes worth planning',
+    itemIds: ['prod_courtyard_stay', 'reel_01', 'post_01'],
   },
   {
-    id: 'col_desk',
-    name: 'Studio & Desk',
-    description: 'Repairable tech and everyday workspace tools',
-    itemIds: ['prod_koto_headphones'],
+    id: 'col_fashion_inspiration',
+    name: 'Fashion Inspiration',
+    description: 'Natural textiles, independent labels and carry-on outfits',
+    itemIds: ['prod_trench', 'reel_04', 'post_02'],
   },
   {
-    id: 'col_wardrobe',
-    name: 'Capsule Pieces',
-    description: 'Natural textiles & independent studios',
-    itemIds: ['prod_trench'],
+    id: 'col_places_to_visit',
+    name: 'Places to Visit',
+    description: 'Stays, studios and neighbourhood spots saved for later',
+    itemIds: ['prod_courtyard_stay', 'post_01'],
+  },
+  {
+    id: 'col_technology_picks',
+    name: 'Technology Picks',
+    description: 'Repairable desk gear and audio worth the investment',
+    itemIds: ['prod_koto_headphones', 'reel_03', 'post_04'],
   },
 ];
 

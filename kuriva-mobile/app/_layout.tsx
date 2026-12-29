@@ -28,6 +28,7 @@ function RootNavigator() {
         <Stack.Screen name="leaving/[id]" options={{ title: 'Leaving KURIVA' }} />
         <Stack.Screen name="partner/[id]" options={{ title: 'Partner Site (Demo)' }} />
         <Stack.Screen name="category/[slug]" options={{ title: 'Category' }} />
+        <Stack.Screen name="collection/[id]" options={{ title: 'Collection' }} />
         <Stack.Screen name="profile/[username]" options={{ title: 'Creator Profile' }} />
       </Stack>
     </>

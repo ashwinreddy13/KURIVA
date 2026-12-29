@@ -43,17 +43,21 @@ export function SaveCollectionModal({
           onPress={(e) => e.stopPropagation()}
         >
           <View style={styles.sheetHeader}>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Save to collection</Text>
-            <Pressable onPress={onClose}>
+            <Text style={[styles.title, { color: colors.textPrimary }]}>Save to collections</Text>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Done">
               <Text style={[styles.close, { color: colors.textSecondary }]}>Done</Text>
             </Pressable>
           </View>
 
           {itemTitle ? (
-            <Text style={[styles.itemTitle, { color: colors.textSecondary }]} numberOfLines={1}>
+            <Text style={[styles.itemTitle, { color: colors.textSecondary }]} numberOfLines={2}>
               {itemTitle}
             </Text>
           ) : null}
+
+          <Text style={[styles.helper, { color: colors.textTertiary }]}>
+            Add this item to one or more collections. Tap a saved collection to remove it.
+          </Text>
 
           <View style={styles.createRow}>
             <TextInput
@@ -73,7 +77,12 @@ export function SaveCollectionModal({
             <Button label="Add" onPress={handleCreate} variant="secondary" />
           </View>
 
-          <ScrollView style={styles.list}>
+          <ScrollView style={styles.list} keyboardShouldPersistTaps="handled">
+            {collections.length === 0 ? (
+              <Text style={[styles.helper, { color: colors.textSecondary }]}>
+                No collections yet — create one above to save this item.
+              </Text>
+            ) : null}
             {collections.map((col) => {
               const checked = itemId ? col.itemIds.includes(itemId) : false;
               return (
@@ -136,6 +145,11 @@ const styles = StyleSheet.create({
   },
   itemTitle: {
     fontSize: 13,
+    fontWeight: '600',
+  },
+  helper: {
+    fontSize: 11,
+    lineHeight: 16,
   },
   createRow: {
     flexDirection: 'row',

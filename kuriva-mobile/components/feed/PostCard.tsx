@@ -34,7 +34,7 @@ export function PostCard({
   const author = getAuthor(post.authorId);
   const product = getProduct(post.productId);
   const isLiked = likedPostIds.includes(post.id);
-  const isSaved = product ? isItemSaved(product.id) : false;
+  const isSaved = isItemSaved(post.id);
 
   const sourceLabel =
     post.feedSource === 'suggested'
@@ -155,8 +155,13 @@ export function PostCard({
           </Pressable>
         ) : null}
 
-        {product && onPressSave ? (
-          <Pressable onPress={onPressSave} style={[styles.actionBtn, styles.saveBtn]}>
+        {onPressSave ? (
+          <Pressable
+            onPress={onPressSave}
+            accessibilityRole="button"
+            accessibilityLabel={isSaved ? `Manage collections for ${post.title}` : `Save ${post.title}`}
+            style={[styles.actionBtn, styles.saveBtn]}
+          >
             <Text
               style={[
                 styles.actionText,

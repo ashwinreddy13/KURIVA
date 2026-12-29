@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { SaveCollectionModal } from '@/components/common/SaveCollectionModal';
@@ -12,6 +12,7 @@ import type { ReelItem } from '@/types/domain';
 
 export default function ReelsScreen() {
   const router = useRouter();
+  const { reelId } = useLocalSearchParams<{ reelId?: string }>();
   const { colors } = useTheme();
   const {
     reels,
@@ -23,6 +24,7 @@ export default function ReelsScreen() {
     isItemSaved,
   } = usePrototype();
 
+  const listRef = useRef<FlatList<ReelItem>>(null);
   const [viewportHeight, setViewportHeight] = useState(640);
   const [saveTarget, setSaveTarget] = useState<{ id: string; title: string } | null>(null);
   const [commentReelId, setCommentReelId] = useState<string | null>(null);
@@ -37,11 +39,21 @@ export default function ReelsScreen() {
 
   const activeCommentReel = reels.find((r) => r.id === commentReelId) ?? null;
 
+  useEffect(() => {
+    if (!reelId) return;
+    const index = reels.findIndex((reel) => reel.id === reelId);
+    if (index < 0) return;
+    const timer = setTimeout(() => {
+      listRef.current?.scrollToIndex({ index, animated: false });
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [reelId, reels, viewportHeight]);
+
   const renderReel = ({ item: reel }: { item: ReelItem }) => {
     const author = getAuthor(reel.authorId);
     const product = getProduct(reel.productId);
     const liked = likedReelIds.includes(reel.id);
-    const saved = product ? isItemSaved(product.id) : false;
+    const saved = isItemSaved(reel.id);
 
     return (
       <View
@@ -123,17 +135,17 @@ export default function ReelsScreen() {
                 <Text style={styles.railCount}>{reel.comments.length}</Text>
               </Pressable>
 
-              {product ? (
-                <Pressable
-                  onPress={() => setSaveTarget({ id: product.id, title: product.title })}
-                  style={styles.railBtn}
-                >
-                  <Text style={[styles.railIcon, saved ? { color: '#A69FFF' } : null]}>
-                    {saved ? '★' : '☆'}
-                  </Text>
-                  <Text style={styles.railCount}>{saved ? 'Saved' : 'Save'}</Text>
-                </Pressable>
-              ) : null}
+              <Pressable
+                onPress={() => setSaveTarget({ id: reel.id, title: reel.title })}
+                style={styles.railBtn}
+                accessibilityRole="button"
+                accessibilityLabel={saved ? `Manage collections for ${reel.title}` : `Save ${reel.title}`}
+              >
+                <Text style={[styles.railIcon, saved ? { color: '#A69FFF' } : null]}>
+                  {saved ? '★' : '☆'}
+                </Text>
+                <Text style={styles.railCount}>{saved ? 'Saved' : 'Save'}</Text>
+              </Pressable>
 
               <Pressable
                 onPress={() => {
@@ -161,6 +173,7 @@ export default function ReelsScreen() {
   return (
     <View style={styles.screen} onLayout={handleLayout}>
       <FlatList
+        ref={listRef}
         data={reels}
         keyExtractor={(item) => item.id}
         renderItem={renderReel}

@@ -1,4 +1,13 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useColorScheme } from 'react-native';
 
 import type { CategorySlug } from '@/constants/categories';
@@ -60,6 +69,8 @@ interface PrototypeContextValue {
   collections: Collection[];
   toggleSaveItem: (itemId: string, collectionId: string) => void;
   createCollection: (name: string) => Collection;
+  renameCollection: (collectionId: string, name: string) => void;
+  unsaveItem: (itemId: string) => void;
   isItemSaved: (itemId: string) => boolean;
   createDiscoveryPost: (input: CreatePostInput) => Post;
   reportedTargets: Record<string, string>;
@@ -74,6 +85,30 @@ interface PrototypeContextValue {
 
 const PrototypeContext = createContext<PrototypeContextValue | null>(null);
 
+const COLLECTIONS_STORAGE_KEY = 'kuriva.collections.v1';
+
+function parseStoredCollections(raw: string): Collection[] | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return null;
+    const valid = parsed.every((entry) => {
+      if (!entry || typeof entry !== 'object') return false;
+      const candidate = entry as Partial<Collection>;
+      return (
+        typeof candidate.id === 'string' &&
+        typeof candidate.name === 'string' &&
+        typeof candidate.description === 'string' &&
+        Array.isArray(candidate.itemIds) &&
+        candidate.itemIds.every((itemId) => typeof itemId === 'string')
+      );
+    });
+    if (!valid) return null;
+    return parsed as Collection[];
+  } catch {
+    return null;
+  }
+}
+
 export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
   const [themeMode, setThemeMode] = useState<ThemeMode>(systemScheme === 'dark' ? 'dark' : 'light');
@@ -87,6 +122,34 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   const [messages, setMessages] = useState<MessageThread[]>([...INITIAL_MESSAGES]);
   const [collections, setCollections] = useState<Collection[]>([...INITIAL_COLLECTIONS]);
   const [reportedTargets, setReportedTargets] = useState<Record<string, string>>({});
+  const collectionsHydratedRef = useRef(false);
+  const collectionsTouchedRef = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(COLLECTIONS_STORAGE_KEY)
+      .then((raw) => {
+        if (!active || !raw || collectionsTouchedRef.current) return;
+        const stored = parseStoredCollections(raw);
+        if (stored) setCollections(stored);
+      })
+      .catch(() => {
+        /* Storage is optional in the prototype. */
+      })
+      .finally(() => {
+        if (active) collectionsHydratedRef.current = true;
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!collectionsHydratedRef.current) return;
+    AsyncStorage.setItem(COLLECTIONS_STORAGE_KEY, JSON.stringify(collections)).catch(() => {
+      /* Ignore storage failures in the prototype. */
+    });
+  }, [collections]);
 
   const toggleTheme = useCallback(() => {
     setThemeMode((prev) => (prev === 'light' ? 'dark' : 'light'));
@@ -197,6 +260,7 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   const unreadMessagesCount = useMemo(() => messages.filter((m) => m.unread).length, [messages]);
 
   const toggleSaveItem = useCallback((itemId: string, collectionId: string) => {
+    collectionsTouchedRef.current = true;
     setCollections((prev) =>
       prev.map((col) => {
         if (col.id !== collectionId) return col;
@@ -214,11 +278,32 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     const next: Collection = {
       id: `col_${Date.now()}`,
       name: trimmed,
-      description: 'Custom curated list',
+      description: 'Your curated KURIVA list',
       itemIds: [],
     };
+    collectionsTouchedRef.current = true;
     setCollections((prev) => [next, ...prev]);
     return next;
+  }, []);
+
+  const renameCollection = useCallback((collectionId: string, name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    collectionsTouchedRef.current = true;
+    setCollections((prev) =>
+      prev.map((col) => (col.id === collectionId ? { ...col, name: trimmed } : col)),
+    );
+  }, []);
+
+  const unsaveItem = useCallback((itemId: string) => {
+    collectionsTouchedRef.current = true;
+    setCollections((prev) =>
+      prev.map((col) =>
+        col.itemIds.includes(itemId)
+          ? { ...col, itemIds: col.itemIds.filter((id) => id !== itemId) }
+          : col,
+      ),
+    );
   }, []);
 
   const isItemSaved = useCallback(
@@ -314,6 +399,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       collections,
       toggleSaveItem,
       createCollection,
+      renameCollection,
+      unsaveItem,
       isItemSaved,
       createDiscoveryPost,
       reportedTargets,
@@ -350,6 +437,8 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       collections,
       toggleSaveItem,
       createCollection,
+      renameCollection,
+      unsaveItem,
       isItemSaved,
       createDiscoveryPost,
       reportedTargets,

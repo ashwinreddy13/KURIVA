@@ -16,7 +16,8 @@ export default function CategoryScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
   const { colors } = useTheme();
-  const { posts, products, profiles, partners, getAuthor, getProduct } = usePrototype();
+  const { posts, products, profiles, partners, getAuthor, getProduct, isItemSaved } =
+    usePrototype();
   const [saveTarget, setSaveTarget] = useState<{ id: string; title: string } | null>(null);
   const [sharedPostId, setSharedPostId] = useState<string | null>(null);
 
@@ -190,6 +191,8 @@ export default function CategoryScreen() {
                 <ProductBadge
                   key={product.id}
                   product={product}
+                  saved={isItemSaved(product.id)}
+                  onPressSave={() => setSaveTarget({ id: product.id, title: product.title })}
                   onPress={() => router.push(`/product/${product.id}`)}
                 />
               ))}
@@ -221,11 +224,7 @@ export default function CategoryScreen() {
                     onPressProduct={
                       product ? () => router.push(`/product/${product.id}`) : undefined
                     }
-                    onPressSave={
-                      product
-                        ? () => setSaveTarget({ id: product.id, title: product.title })
-                        : undefined
-                    }
+                    onPressSave={() => setSaveTarget({ id: post.id, title: post.title })}
                     onPressShare={() => {
                       setSharedPostId(post.id);
                       setTimeout(() => setSharedPostId(null), 1600);

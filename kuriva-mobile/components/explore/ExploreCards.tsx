@@ -165,59 +165,82 @@ export function DiscoveryRow({
   authorName,
   highlightLabel,
   timeLabel,
+  saved = false,
   onPress,
+  onPressSave,
 }: {
   post: Post;
   authorName?: string;
   highlightLabel?: string;
   timeLabel?: string;
+  saved?: boolean;
   onPress: () => void;
+  onPressSave?: () => void;
 }) {
   const { colors } = useTheme();
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`Open discovery: ${post.title}`}
-      style={({ pressed }) => [
+    <View
+      style={[
         styles.discovery,
-        {
-          backgroundColor: colors.bgSurface,
-          borderColor: colors.borderSubtle,
-          opacity: pressed ? 0.86 : 1,
-        },
+        { backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle },
       ]}
     >
-      <View style={[styles.discoveryEmojiWrap, { backgroundColor: colors.bgMuted }]}>
-        <Text style={styles.discoveryEmoji}>{post.heroEmoji || '✦'}</Text>
-      </View>
-      <View style={styles.discoveryBody}>
-        <View style={styles.discoveryTop}>
-          <View style={styles.discoveryTags}>
-            {highlightLabel ? (
-              <Text style={[styles.highlight, { color: colors.textCoral }]}>
-                {highlightLabel}
-              </Text>
-            ) : null}
-            <View style={[styles.categoryPill, { backgroundColor: colors.bgMuted }]}>
-              <Text style={[styles.categoryText, { color: colors.textIndigo }]}>
-                {post.category}
-              </Text>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`Open discovery: ${post.title}`}
+        style={({ pressed }) => [styles.discoveryMain, { opacity: pressed ? 0.86 : 1 }]}
+      >
+        <View style={[styles.discoveryEmojiWrap, { backgroundColor: colors.bgMuted }]}>
+          <Text style={styles.discoveryEmoji}>{post.heroEmoji || '✦'}</Text>
+        </View>
+        <View style={styles.discoveryBody}>
+          <View style={styles.discoveryTop}>
+            <View style={styles.discoveryTags}>
+              {highlightLabel ? (
+                <Text style={[styles.highlight, { color: colors.textCoral }]}>
+                  {highlightLabel}
+                </Text>
+              ) : null}
+              <View style={[styles.categoryPill, { backgroundColor: colors.bgMuted }]}>
+                <Text style={[styles.categoryText, { color: colors.textIndigo }]}>
+                  {post.category}
+                </Text>
+              </View>
             </View>
+            <Text style={[styles.timeText, { color: colors.textTertiary }]}>
+              {timeLabel ?? post.createdAtLabel}
+            </Text>
           </View>
-          <Text style={[styles.timeText, { color: colors.textTertiary }]}>
-            {timeLabel ?? post.createdAtLabel}
+
+          <Text style={[styles.discoveryTitle, { color: colors.textPrimary }]} numberOfLines={2}>
+            {post.title}
+          </Text>
+          <Text style={[styles.discoveryMeta, { color: colors.textSecondary }]} numberOfLines={1}>
+            {authorName ?? 'KURIVA community'} · ♥ {post.likesCount} · Open discovery →
           </Text>
         </View>
+      </Pressable>
 
-        <Text style={[styles.discoveryTitle, { color: colors.textPrimary }]} numberOfLines={2}>
-          {post.title}
-        </Text>
-        <Text style={[styles.discoveryMeta, { color: colors.textSecondary }]} numberOfLines={1}>
-          {authorName ?? 'KURIVA community'} · ♥ {post.likesCount} · Open discovery →
-        </Text>
-      </View>
-    </Pressable>
+      {onPressSave ? (
+        <Pressable
+          onPress={onPressSave}
+          accessibilityRole="button"
+          accessibilityLabel={saved ? `Manage collections for ${post.title}` : `Save ${post.title}`}
+          style={[
+            styles.discoverySaveBtn,
+            {
+              backgroundColor: saved ? colors.bgIndigoSoft : colors.bgMuted,
+              borderColor: saved ? colors.brandIndigo : colors.borderSubtle,
+            },
+          ]}
+        >
+          <Text style={[styles.discoverySaveText, { color: colors.textIndigo }]}>
+            {saved ? '★' : '☆'}
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -311,10 +334,29 @@ const styles = StyleSheet.create({
   discovery: {
     borderRadius: RADII.lg,
     borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  discoveryMain: {
+    flex: 1,
     padding: SPACING.sm + 4,
     flexDirection: 'row',
     gap: SPACING.sm + 2,
     alignItems: 'flex-start',
+  },
+  discoverySaveBtn: {
+    marginRight: SPACING.sm,
+    width: 34,
+    height: 34,
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  discoverySaveText: {
+    fontSize: 16,
+    fontWeight: '700',
   },
   discoveryEmojiWrap: {
     width: 42,

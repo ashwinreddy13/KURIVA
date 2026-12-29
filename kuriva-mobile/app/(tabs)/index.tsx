@@ -186,11 +186,7 @@ export default function HomeScreen() {
                     author ? () => router.push(`/profile/${author.username}`) : undefined
                   }
                   onPressProduct={product ? () => router.push(`/product/${product.id}`) : undefined}
-                  onPressSave={
-                    product
-                      ? () => setSaveTarget({ id: product.id, title: product.title })
-                      : undefined
-                  }
+                  onPressSave={() => setSaveTarget({ id: post.id, title: post.title })}
                   onPressShare={() => {
                     setSharedPostId(post.id);
                     showToast('Demo discovery link copied');

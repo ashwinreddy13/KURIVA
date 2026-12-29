@@ -14,8 +14,9 @@ export default function PostDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { colors } = useTheme();
-  const { posts, getAuthor, getProduct, likedPostIds, toggleLike } = usePrototype();
-  const [saveOpen, setSaveOpen] = useState(false);
+  const { posts, getAuthor, getProduct, likedPostIds, toggleLike, isItemSaved } =
+    usePrototype();
+  const [saveTarget, setSaveTarget] = useState<{ id: string; title: string } | null>(null);
 
   const post = posts.find((p) => p.id === id);
   if (!post) {
@@ -29,6 +30,7 @@ export default function PostDetailScreen() {
   const author = getAuthor(post.authorId);
   const product = getProduct(post.productId);
   const isLiked = likedPostIds.includes(post.id);
+  const isPostSaved = isItemSaved(post.id);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bgCanvas }]}>
@@ -81,25 +83,28 @@ export default function PostDetailScreen() {
             </Text>
           </Pressable>
 
-          {product ? (
-            <Pressable
-              onPress={() => setSaveOpen(true)}
-              style={[
-                styles.actionChip,
-                { backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle },
-              ]}
-            >
-              <Text style={[styles.actionText, { color: colors.textIndigo }]}>
-                ★ Save to collection
-              </Text>
-            </Pressable>
-          ) : null}
+          <Pressable
+            onPress={() => setSaveTarget({ id: post.id, title: post.title })}
+            style={[
+              styles.actionChip,
+              { backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle },
+            ]}
+          >
+            <Text style={[styles.actionText, { color: colors.textIndigo }]}>
+              {isPostSaved ? '★ Saved in Collections' : '☆ Save to Collections'}
+            </Text>
+          </Pressable>
         </View>
 
         {product ? (
           <View style={styles.productBlock}>
             <AffiliateDisclosureBanner text={product.disclosureText} compact />
-            <ProductBadge product={product} onPress={() => router.push(`/product/${product.id}`)} />
+            <ProductBadge
+              product={product}
+              saved={isItemSaved(product.id)}
+              onPressSave={() => setSaveTarget({ id: product.id, title: product.title })}
+              onPress={() => router.push(`/product/${product.id}`)}
+            />
           </View>
         ) : null}
 
@@ -131,10 +136,10 @@ export default function PostDetailScreen() {
       </ScrollView>
 
       <SaveCollectionModal
-        visible={saveOpen}
-        itemId={product?.id ?? null}
-        itemTitle={product?.title}
-        onClose={() => setSaveOpen(false)}
+        visible={saveTarget !== null}
+        itemId={saveTarget?.id ?? null}
+        itemTitle={saveTarget?.title}
+        onClose={() => setSaveTarget(null)}
       />
     </View>
   );
