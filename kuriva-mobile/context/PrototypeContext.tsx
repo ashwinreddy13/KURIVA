@@ -57,6 +57,7 @@ interface PrototypeContextValue {
   reels: ReelItem[];
   likedReelIds: string[];
   toggleReelLike: (reelId: string) => void;
+  addCommentToReel: (reelId: string, text: string) => void;
   messages: MessageThread[];
   unreadMessagesCount: number;
   markThreadRead: (threadId: string) => void;
@@ -161,6 +162,30 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       );
       return exists ? prev.filter((id) => id !== reelId) : [...prev, reelId];
     });
+  }, []);
+
+  const addCommentToReel = useCallback((reelId: string, text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setReels((currentReels) =>
+      currentReels.map((r) =>
+        r.id === reelId
+          ? {
+              ...r,
+              comments: [
+                ...r.comments,
+                {
+                  id: `rc_${Date.now()}`,
+                  authorName: 'Maya Lin',
+                  authorHandle: 'maya.lin',
+                  text: trimmed,
+                  timeAgo: 'Just now',
+                },
+              ],
+            }
+          : r,
+      ),
+    );
   }, []);
 
   const markThreadRead = useCallback((threadId: string) => {
@@ -310,6 +335,7 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       reels,
       likedReelIds,
       toggleReelLike,
+      addCommentToReel,
       messages,
       unreadMessagesCount,
       markThreadRead,
@@ -349,6 +375,7 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       reels,
       likedReelIds,
       toggleReelLike,
+      addCommentToReel,
       messages,
       unreadMessagesCount,
       markThreadRead,

@@ -1,132 +1,179 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { SaveCollectionModal } from '@/components/common/SaveCollectionModal';
-import { HeaderBar } from '@/components/navigation/HeaderBar';
+import { ReelCommentsModal } from '@/components/feed/ReelCommentsModal';
 import { ProductBadge } from '@/components/product/ProductBadge';
 import { RADII, SPACING } from '@/constants/theme';
 import { usePrototype } from '@/context/PrototypeContext';
 import { useTheme } from '@/hooks/useTheme';
+import type { ReelItem } from '@/types/domain';
 
 export default function ReelsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const { reels, likedReelIds, toggleReelLike, getAuthor, getProduct, isItemSaved } =
-    usePrototype();
+  const {
+    reels,
+    likedReelIds,
+    toggleReelLike,
+    addCommentToReel,
+    getAuthor,
+    getProduct,
+    isItemSaved,
+  } = usePrototype();
+
+  const [viewportHeight, setViewportHeight] = useState(640);
   const [saveTarget, setSaveTarget] = useState<{ id: string; title: string } | null>(null);
+  const [commentReelId, setCommentReelId] = useState<string | null>(null);
   const [sharedReelId, setSharedReelId] = useState<string | null>(null);
 
-  return (
-    <View style={[styles.screen, { backgroundColor: colors.bgCanvas }]}>
-      <HeaderBar title="Reels" subtitle="Short-form creator & place discoveries" />
+  const handleLayout = (event: LayoutChangeEvent) => {
+    const { height } = event.nativeEvent.layout;
+    if (height > 0 && Math.abs(height - viewportHeight) > 2) {
+      setViewportHeight(height);
+    }
+  };
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        pagingEnabled={false}
-        showsVerticalScrollIndicator={false}
+  const activeCommentReel = reels.find((r) => r.id === commentReelId) ?? null;
+
+  const renderReel = ({ item: reel }: { item: ReelItem }) => {
+    const author = getAuthor(reel.authorId);
+    const product = getProduct(reel.productId);
+    const liked = likedReelIds.includes(reel.id);
+    const saved = product ? isItemSaved(product.id) : false;
+
+    return (
+      <View
+        style={[styles.reelPage, { height: viewportHeight, backgroundColor: reel.backdropHex }]}
       >
-        {reels.map((reel) => {
-          const author = getAuthor(reel.authorId);
-          const product = getProduct(reel.productId);
-          const liked = likedReelIds.includes(reel.id);
-          const saved = product ? isItemSaved(product.id) : false;
+        {/* Top bar: clear route back to Home + Suggested + Category */}
+        <View style={styles.topBar}>
+          <Pressable
+            onPress={() => router.navigate('/(tabs)')}
+            accessibilityRole="button"
+            accessibilityLabel="Back to Home"
+            style={styles.homeBackBtn}
+          >
+            <Text style={styles.homeBackText}>← Home</Text>
+          </Pressable>
 
-          return (
-            <View
-              key={reel.id}
-              style={[
-                styles.reelCard,
-                { backgroundColor: reel.backdropHex, borderColor: colors.borderSubtle },
-              ]}
-            >
-              <View style={styles.reelTop}>
-                <View style={styles.catBadge}>
-                  <Text style={styles.catText}>{reel.category}</Text>
-                </View>
-                <View style={styles.durationBadge}>
-                  <Text style={styles.durationText}>▶ {reel.durationLabel}</Text>
-                </View>
+          <View style={styles.topBadges}>
+            {reel.isSuggested ? (
+              <View style={[styles.suggestedBadge, { backgroundColor: colors.brandCoral }]}>
+                <Text style={styles.suggestedText}>Suggested for you</Text>
               </View>
+            ) : null}
+            <View style={styles.catBadge}>
+              <Text style={styles.catText}>{reel.category}</Text>
+            </View>
+          </View>
+        </View>
 
-              <View style={styles.reelVisual}>
-                <Text style={styles.reelEmoji}>{reel.heroEmoji}</Text>
-                <Text style={styles.reelVisualHint}>
-                  {reel.locationLabel ?? 'KURIVA Discovery Clip'}
-                </Text>
-              </View>
+        {/* Center vertical discovery visual */}
+        <View style={styles.centerVisual}>
+          <Text style={styles.reelEmoji}>{reel.heroEmoji}</Text>
+          <Text style={styles.durationPill}>▶ {reel.durationLabel} · Demo Discovery Reel</Text>
+          {reel.locationLabel ? (
+            <Text style={styles.locationLabel}>{reel.locationLabel}</Text>
+          ) : null}
+        </View>
 
-              <View style={styles.reelBottom}>
-                <View style={styles.reelMetaCol}>
-                  <Pressable
-                    onPress={() => author && router.push(`/profile/${author.username}`)}
-                    style={styles.authorRow}
-                  >
-                    <View
-                      style={[
-                        styles.avatar,
-                        { backgroundColor: author?.avatarBg ?? colors.brandIndigo },
-                      ]}
-                    >
-                      <Text style={styles.avatarText}>{author?.avatarInitials ?? 'KV'}</Text>
-                    </View>
-                    <Text style={styles.authorName}>
-                      @{author?.username ?? 'creator'}
-                      {author?.isVerifiedCreator ? ' ✓' : ''}
-                    </Text>
-                  </Pressable>
-
-                  <Text style={styles.reelTitle}>{reel.title}</Text>
-                  <Text style={styles.reelCaption} numberOfLines={2}>
-                    {reel.caption}
+        {/* Bottom info + right action rail + linked product/place */}
+        <View style={styles.bottomArea}>
+          <View style={styles.bottomRow}>
+            <View style={styles.metaCol}>
+              <Pressable
+                onPress={() => author && router.push(`/profile/${author.username}`)}
+                style={styles.authorRow}
+              >
+                <View
+                  style={[
+                    styles.avatar,
+                    { backgroundColor: author?.avatarBg ?? colors.brandIndigo },
+                  ]}
+                >
+                  <Text style={styles.avatarText}>{author?.avatarInitials ?? 'KV'}</Text>
+                </View>
+                <View>
+                  <Text style={styles.authorName}>
+                    {author?.displayName ?? 'Creator'}
+                    {author?.isVerifiedCreator ? ' ✓' : ''}
+                  </Text>
+                  <Text style={styles.authorRole}>
+                    @{author?.username ?? 'creator'} · {author?.roleLabel ?? 'Discovery'}
                   </Text>
                 </View>
+              </Pressable>
 
-                <View style={styles.rail}>
-                  <Pressable onPress={() => toggleReelLike(reel.id)} style={styles.railBtn}>
-                    <Text style={[styles.railIcon, liked ? { color: '#FF6B4A' } : null]}>
-                      {liked ? '♥' : '♡'}
-                    </Text>
-                    <Text style={styles.railCount}>{reel.likesCount}</Text>
-                  </Pressable>
+              <Text style={styles.reelTitle}>{reel.title}</Text>
+              <Text style={styles.reelCaption}>{reel.caption}</Text>
+            </View>
 
-                  {product ? (
-                    <Pressable
-                      onPress={() => setSaveTarget({ id: product.id, title: product.title })}
-                      style={styles.railBtn}
-                    >
-                      <Text style={[styles.railIcon, saved ? { color: '#A69FFF' } : null]}>
-                        {saved ? '★' : '☆'}
-                      </Text>
-                      <Text style={styles.railCount}>{saved ? 'Saved' : 'Save'}</Text>
-                    </Pressable>
-                  ) : null}
+            <View style={styles.rail}>
+              <Pressable onPress={() => toggleReelLike(reel.id)} style={styles.railBtn}>
+                <Text style={[styles.railIcon, liked ? { color: '#FF6B4A' } : null]}>
+                  {liked ? '♥' : '♡'}
+                </Text>
+                <Text style={styles.railCount}>{reel.likesCount}</Text>
+              </Pressable>
 
-                  <Pressable
-                    onPress={() => {
-                      setSharedReelId(reel.id);
-                      setTimeout(() => setSharedReelId(null), 1800);
-                    }}
-                    style={styles.railBtn}
-                  >
-                    <Text style={styles.railIcon}>↗</Text>
-                    <Text style={styles.railCount}>
-                      {sharedReelId === reel.id ? 'Copied' : 'Share'}
-                    </Text>
-                  </Pressable>
-                </View>
-              </View>
+              <Pressable onPress={() => setCommentReelId(reel.id)} style={styles.railBtn}>
+                <Text style={styles.railIcon}>💬</Text>
+                <Text style={styles.railCount}>{reel.comments.length}</Text>
+              </Pressable>
 
               {product ? (
-                <ProductBadge
-                  product={product}
-                  onPress={() => router.push(`/product/${product.id}`)}
-                />
+                <Pressable
+                  onPress={() => setSaveTarget({ id: product.id, title: product.title })}
+                  style={styles.railBtn}
+                >
+                  <Text style={[styles.railIcon, saved ? { color: '#A69FFF' } : null]}>
+                    {saved ? '★' : '☆'}
+                  </Text>
+                  <Text style={styles.railCount}>{saved ? 'Saved' : 'Save'}</Text>
+                </Pressable>
               ) : null}
+
+              <Pressable
+                onPress={() => {
+                  setSharedReelId(reel.id);
+                  setTimeout(() => setSharedReelId(null), 1600);
+                }}
+                style={styles.railBtn}
+              >
+                <Text style={styles.railIcon}>↗</Text>
+                <Text style={styles.railCount}>
+                  {sharedReelId === reel.id ? 'Copied' : 'Share'}
+                </Text>
+              </Pressable>
             </View>
-          );
+          </View>
+
+          {product ? (
+            <ProductBadge product={product} onPress={() => router.push(`/product/${product.id}`)} />
+          ) : null}
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.screen} onLayout={handleLayout}>
+      <FlatList
+        data={reels}
+        keyExtractor={(item) => item.id}
+        renderItem={renderReel}
+        pagingEnabled
+        snapToAlignment="start"
+        decelerationRate="fast"
+        showsVerticalScrollIndicator={false}
+        getItemLayout={(_data, index) => ({
+          length: viewportHeight,
+          offset: viewportHeight * index,
+          index,
         })}
-      </ScrollView>
+      />
 
       <SaveCollectionModal
         visible={saveTarget !== null}
@@ -134,32 +181,69 @@ export default function ReelsScreen() {
         itemTitle={saveTarget?.title}
         onClose={() => setSaveTarget(null)}
       />
+
+      <ReelCommentsModal
+        visible={activeCommentReel !== null}
+        reelTitle={activeCommentReel?.title ?? ''}
+        comments={activeCommentReel?.comments ?? []}
+        onClose={() => setCommentReelId(null)}
+        onAddComment={(text) => {
+          if (activeCommentReel) {
+            addCommentToReel(activeCommentReel.id, text);
+          }
+        }}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  content: {
-    padding: SPACING.md,
-    gap: SPACING.md,
-    paddingBottom: SPACING.xxl,
+  screen: {
+    flex: 1,
+    backgroundColor: '#14122B',
   },
-  reelCard: {
-    borderRadius: RADII.lg,
-    borderWidth: 1,
-    padding: SPACING.md,
-    gap: SPACING.md,
-    minHeight: 440,
+  reelPage: {
+    paddingTop: SPACING.xl + 12,
+    paddingHorizontal: SPACING.md,
+    paddingBottom: SPACING.md,
     justifyContent: 'space-between',
   },
-  reelTop: {
+  topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  homeBackBtn: {
+    backgroundColor: 'rgba(20, 18, 43, 0.55)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+    paddingHorizontal: SPACING.sm + 4,
+    paddingVertical: SPACING.xs + 2,
+    borderRadius: RADII.pill,
+  },
+  homeBackText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  topBadges: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  suggestedBadge: {
+    paddingHorizontal: SPACING.sm + 2,
+    paddingVertical: SPACING.xs,
+    borderRadius: RADII.pill,
+  },
+  suggestedText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
   },
   catBadge: {
-    backgroundColor: 'rgba(255,255,255,0.16)',
+    backgroundColor: 'rgba(255,255,255,0.18)',
     paddingHorizontal: SPACING.sm + 4,
     paddingVertical: SPACING.xs,
     borderRadius: RADII.pill,
@@ -170,35 +254,38 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textTransform: 'capitalize',
   },
-  durationBadge: {
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    paddingHorizontal: SPACING.sm + 2,
-    paddingVertical: SPACING.xs,
-    borderRadius: RADII.pill,
-  },
-  durationText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  reelVisual: {
+  centerVisual: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SPACING.xl,
-    gap: SPACING.xs,
+    gap: SPACING.xs + 2,
   },
-  reelEmoji: { fontSize: 54 },
-  reelVisualHint: {
-    color: 'rgba(248,248,252,0.8)',
+  reelEmoji: {
+    fontSize: 72,
+  },
+  durationPill: {
+    color: '#FFFFFF',
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    paddingHorizontal: SPACING.sm + 4,
+    paddingVertical: SPACING.xs,
+    borderRadius: RADII.pill,
+    fontSize: 12,
+    fontWeight: '600',
+    overflow: 'hidden',
+  },
+  locationLabel: {
+    color: 'rgba(248,248,252,0.85)',
     fontSize: 12,
     fontWeight: '600',
   },
-  reelBottom: {
+  bottomArea: {
+    gap: SPACING.sm + 2,
+  },
+  bottomRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: SPACING.sm,
   },
-  reelMetaCol: {
+  metaCol: {
     flex: 1,
     gap: 6,
   },
@@ -208,16 +295,17 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   avatar: {
-    width: 28,
-    height: 28,
+    width: 34,
+    height: 34,
     borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
-  authorName: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
-  reelTitle: { color: '#FFFFFF', fontSize: 17, fontWeight: '700', lineHeight: 22 },
-  reelCaption: { color: 'rgba(248,248,252,0.85)', fontSize: 13, lineHeight: 18 },
+  avatarText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  authorName: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  authorRole: { color: 'rgba(248,248,252,0.75)', fontSize: 11 },
+  reelTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: '700', lineHeight: 23 },
+  reelCaption: { color: 'rgba(248,248,252,0.88)', fontSize: 13, lineHeight: 19 },
   rail: {
     alignItems: 'center',
     gap: SPACING.sm + 4,

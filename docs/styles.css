@@ -234,6 +234,22 @@ html, body {
   font-family: inherit;
 }
 .reel-rail-btn span:first-child { font-size: 20px; }
+.reels-snap {
+  flex: 1;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+}
+.reel-slide {
+  height: 100%;
+  min-height: 100%;
+  scroll-snap-align: start;
+  padding: 14px 16px 16px;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
 
 /* Stories row & full-screen viewer */
 .stories-bar {

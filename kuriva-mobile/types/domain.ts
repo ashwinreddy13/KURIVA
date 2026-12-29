@@ -105,11 +105,12 @@ export interface ReelItem {
   title: string;
   caption: string;
   category: CategorySlug;
+  isSuggested: boolean;
   durationLabel: string;
   locationLabel?: string;
   productId: string | null;
   likesCount: number;
-  commentsCount: number;
+  comments: CommentItem[];
   heroEmoji: string;
   backdropHex: string;
 }

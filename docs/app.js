@@ -170,10 +170,12 @@
       title: '60 seconds at Kaveri Courtyard, Coorg',
       caption: 'Morning mist on the veranda, estate trail walk, and why slow stays beat busy resorts.',
       category: 'travel',
+      isSuggested: true,
       duration: '0:48',
       location: 'Coorg, Karnataka',
       productId: 'prod_courtyard_stay',
       likes: 842,
+      comments: [{ author: 'Maya Lin', text: 'The morning mist over the estate looks unreal.', timeAgo: '1h' }],
       emoji: '🌿',
       backdrop: '#133C2E',
     },
@@ -183,10 +185,12 @@
       title: 'Pour-over bloom: washed vs honey process',
       caption: 'Side-by-side extraction at our Saturday Cupping Lab in Indiranagar.',
       category: 'food',
+      isSuggested: true,
       duration: '0:36',
       location: 'Bengaluru',
       productId: 'prod_cupping_flight',
       likes: 615,
+      comments: [{ author: 'Kenji Sato', text: 'Which roast had brighter citrus notes?', timeAgo: '2h' }],
       emoji: '☕',
       backdrop: '#3D201B',
     },
@@ -196,10 +200,12 @@
       title: '30-second earpad swap on Koto M1',
       caption: 'Zero glue, magnetic acoustic seal, and modular cables built to last years.',
       category: 'technology',
+      isSuggested: false,
       duration: '0:29',
       location: 'Studio Desk',
       productId: 'prod_koto_headphones',
       likes: 1120,
+      comments: [],
       emoji: '🎧',
       backdrop: '#14122B',
     },
@@ -209,12 +215,29 @@
       title: 'Packing a 3-day carry-on with one linen trench',
       caption: 'How unlined 240gsm flax linen folds flat without creasing on coastal flights.',
       category: 'fashion',
+      isSuggested: false,
       duration: '0:42',
       location: 'Mumbai',
       productId: 'prod_trench',
       likes: 530,
+      comments: [],
       emoji: '🧥',
       backdrop: '#241E66',
+    },
+    {
+      id: 'reel_05',
+      authorId: 'u_claire',
+      title: 'Hand-thrown stoneware ritual for slow mornings',
+      caption: 'Inside Terra & Kiln’s Pondicherry studio—thick-rimmed clay cups that hold heat.',
+      category: 'lifestyle',
+      isSuggested: true,
+      duration: '0:38',
+      location: 'Pondicherry',
+      productId: 'prod_stoneware_set',
+      likes: 478,
+      comments: [{ author: 'Arjun Nair', text: 'Love the speckled mineral glaze!', timeAgo: '4h' }],
+      emoji: '🏺',
+      backdrop: '#2D2159',
     },
   ];
 
@@ -675,8 +698,7 @@
         renderTabs('home');
     } else if (route === 'reels') {
       html =
-        '<div class="app-header"><div><h2 class="app-header-title">Reels</h2><p class="app-header-sub">Short-form discovery clips</p></div></div>' +
-        '<div class="app-scroll">' +
+        '<div class="reels-snap">' +
         state.reels
           .map(function (reel) {
             var author = PROFILES[reel.authorId];
@@ -684,30 +706,42 @@
             var liked = !!state.likedReels[reel.id];
             var saved = prod ? isSaved(prod.id) : false;
             return (
-              '<article class="reel-card" style="background:' +
+              '<article class="reel-slide" style="background:' +
               reel.backdrop +
               '">' +
-              '<div class="post-head"><span class="cat-tag" style="background:rgba(255,255,255,0.18);color:#FFF">' +
+              '<div class="post-head">' +
+              '<button class="back-btn" data-nav="home" type="button" style="background:rgba(20,18,43,0.55);color:#FFF;border:1px solid rgba(255,255,255,0.22)">← Home</button>' +
+              '<div style="display:flex;gap:6px;align-items:center">' +
+              (reel.isSuggested
+                ? '<span class="cat-tag" style="background:#FF6B4A;color:#FFF">Suggested for you</span>'
+                : '') +
+              '<span class="cat-tag" style="background:rgba(255,255,255,0.18);color:#FFF">' +
               esc(reel.category) +
-              '</span><span class="cat-tag" style="background:rgba(0,0,0,0.35);color:#FFF">▶ ' +
-              esc(reel.duration) +
-              '</span></div>' +
-              '<div style="text-align:center;padding:24px 0"><div style="font-size:48px">' +
+              '</span></div></div>' +
+              '<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px">' +
+              '<div style="font-size:62px">' +
               reel.emoji +
-              '</div><div style="font-size:12px;opacity:0.8">' +
+              '</div><span class="cat-tag" style="background:rgba(0,0,0,0.35);color:#FFF">▶ ' +
+              esc(reel.duration) +
+              ' · Demo Discovery Reel</span><div style="font-size:12px;opacity:0.85">' +
               esc(reel.location) +
               '</div></div>' +
+              '<div style="display:flex;flex-direction:column;gap:10px">' +
               '<div style="display:flex;align-items:flex-end;gap:10px">' +
               '<div style="flex:1">' +
               '<button class="author-btn" data-nav="profile:' +
               esc(author.username) +
               '" type="button" style="margin-bottom:6px"><span class="avatar" style="background:' +
               author.bg +
-              ';width:26px;height:26px;font-size:10px">' +
+              ';width:30px;height:30px;font-size:11px">' +
               author.initials +
-              '</span><span style="font-size:12px;font-weight:700;color:#FFF">@' +
+              '</span><span><div style="font-size:13px;font-weight:700;color:#FFF">' +
+              esc(author.name) +
+              ' ✓</div><div style="font-size:11px;opacity:0.78;color:#FFF">@' +
               esc(author.username) +
-              ' ✓</span></button>' +
+              ' · ' +
+              esc(author.role) +
+              '</div></span></button>' +
               '<h3 style="margin:0 0 4px;font-size:16px">' +
               esc(reel.title) +
               '</h3><p style="margin:0;font-size:12px;opacity:0.86;line-height:1.4">' +
@@ -722,6 +756,11 @@
               (liked ? '♥' : '♡') +
               '</span><span>' +
               reel.likes +
+              '</span></button>' +
+              '<button class="reel-rail-btn" data-open-reel-comments="' +
+              reel.id +
+              '" type="button"><span>💬</span><span>' +
+              reel.comments.length +
               '</span></button>' +
               (prod
                 ? '<button class="reel-rail-btn" data-open-save="' +
@@ -751,9 +790,9 @@
                   esc(prod.title) +
                   '</div><div class="product-chip-sub">' +
                   esc(prod.partner) +
-                  ' · View details →</div></button>'
+                  ' · Explore details →</div></button>'
                 : '') +
-              '</article>'
+              '</div></article>'
             );
           })
           .join('') +
@@ -1192,6 +1231,39 @@
       modalRoot.innerHTML = '';
       return;
     }
+    if (state.modal.type === 'reel-comments') {
+      var targetReel = state.reels.find(function (r) { return r.id === state.modal.id; });
+      if (!targetReel) {
+        modalRoot.innerHTML = '';
+        return;
+      }
+      modalRoot.innerHTML =
+        '<div class="modal-scrim" id="modal-scrim"><div class="modal-sheet">' +
+        '<div class="post-head"><strong>Community notes (' +
+        targetReel.comments.length +
+        ')</strong><button class="back-btn" id="close-modal" type="button">Done</button></div>' +
+        '<p class="post-caption" style="margin:0">' +
+        esc(targetReel.title) +
+        '</p>' +
+        (targetReel.comments.length
+          ? targetReel.comments
+              .map(function (c) {
+                return (
+                  '<div class="card" style="padding:10px 12px;gap:3px"><strong style="font-size:12px">' +
+                  esc(c.author) +
+                  ' · ' +
+                  esc(c.timeAgo || 'Just now') +
+                  '</strong><span style="font-size:13px;color:var(--text-secondary)">' +
+                  esc(c.text) +
+                  '</span></div>'
+                );
+              })
+              .join('')
+          : '<p class="post-caption">Be the first to share a note on this discovery.</p>') +
+        '<div style="display:flex;gap:8px;padding-top:4px"><input class="input-field" id="reel-comment-draft" placeholder="Add a community note..." /><button class="btn-primary" id="btn-post-reel-comment" style="width:auto;padding:10px 14px" type="button">Post</button></div>' +
+        '</div></div>';
+      return;
+    }
     if (state.modal.type === 'options') {
       var targetPost = state.posts.find(function (p) { return p.id === state.modal.id; });
       if (!targetPost) {
@@ -1323,6 +1395,13 @@
   }
 
   function wireEvents() {
+    viewport.querySelectorAll('[data-open-reel-comments]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.modal = { type: 'reel-comments', id: el.getAttribute('data-open-reel-comments') };
+        renderModal();
+        wireModalEvents();
+      });
+    });
     viewport.querySelectorAll('[data-open-story]').forEach(function (el) {
       el.addEventListener('click', function () {
         state.storyViewer = {
@@ -1597,6 +1676,18 @@
         }
         state.modal = null;
         showToast('Got it — showing fewer like this');
+      });
+    }
+    var postReelComment = document.getElementById('btn-post-reel-comment');
+    if (postReelComment) {
+      postReelComment.addEventListener('click', function () {
+        var draftEl = document.getElementById('reel-comment-draft');
+        var txt = (draftEl && draftEl.value ? draftEl.value : '').trim();
+        if (!txt) return;
+        var reel = state.reels.find(function (r) { return r.id === state.modal.id; });
+        if (!reel) return;
+        reel.comments.push({ author: 'Maya Lin', text: txt, timeAgo: 'Just now' });
+        render();
       });
     }
     var optHide = document.getElementById('opt-hide');
