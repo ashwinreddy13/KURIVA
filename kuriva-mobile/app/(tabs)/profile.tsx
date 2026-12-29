@@ -13,7 +13,7 @@ import { useTheme } from '@/hooks/useTheme';
 export default function ProfileScreen() {
   const router = useRouter();
   const { colors, isDark, toggleTheme } = useTheme();
-  const { profiles, posts, collections, resetOnboarding } = usePrototype();
+  const { profiles, posts, collections } = usePrototype();
 
   const currentProfile = profiles[0];
   const myPosts = posts.filter((p) => p.authorId === currentProfile?.id);
@@ -55,14 +55,6 @@ export default function ProfileScreen() {
             label={isDark ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
             onPress={toggleTheme}
             variant="secondary"
-          />
-          <Button
-            label="Replay Onboarding Flow"
-            onPress={() => {
-              resetOnboarding();
-              router.replace('/onboarding');
-            }}
-            variant="outline"
           />
         </View>
 

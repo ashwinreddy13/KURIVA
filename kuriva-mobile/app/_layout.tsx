@@ -19,7 +19,6 @@ function RootNavigator() {
           contentStyle: { backgroundColor: colors.bgCanvas },
         }}
       >
-        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="create" options={{ title: 'Create Discovery' }} />

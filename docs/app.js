@@ -482,7 +482,7 @@
 
   var state = {
     dark: false,
-    route: 'onboarding',
+    route: 'home',
     history: [],
     feedFilter: 'all',
     boostedCategory: null,
@@ -492,7 +492,6 @@
     sharedPostId: null,
     toast: null,
     searchQuery: '',
-    interests: ['travel', 'food', 'technology'],
     posts: INITIAL_POSTS.map(function (p) { return Object.assign({}, p); }),
     liked: { post_01: true },
     reels: REELS.map(function (r) { return Object.assign({}, r); }),
@@ -898,39 +897,7 @@
     var route = state.route;
     var html = '';
 
-    if (route === 'onboarding') {
-      html =
-        '<div class="app-scroll" style="justify-content:space-between;padding-top:24px;">' +
-        '<div style="text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;">' +
-        '<div style="width:140px;color:var(--text-primary)">' +
-        LOGO_SVG +
-        '</div>' +
-        '<div style="font-size:12px;font-weight:600;color:var(--text-secondary)">Discover · Explore · Connect</div>' +
-        '<h2 style="margin:6px 0 0;font-size:21px;line-height:1.25">Discover products, places &amp; experiences through people you trust.</h2>' +
-        '<p style="margin:0;font-size:13px;color:var(--text-secondary);line-height:1.5">Transparent creator &amp; local business discoveries—no clutter, no hidden sponsorships.</p>' +
-        '</div>' +
-        '<div>' +
-        '<p style="font-size:13px;font-weight:700;margin:0 0 10px">Pick your interests (' +
-        state.interests.length +
-        ' selected)</p>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:8px">' +
-        CATEGORIES.map(function (c) {
-          var sel = state.interests.indexOf(c.slug) !== -1;
-          return (
-            '<button class="pill-btn' +
-            (sel ? ' is-active' : '') +
-            '" data-interest="' +
-            c.slug +
-            '" type="button">' +
-            (sel ? '✓ ' : '') +
-            c.label +
-            '</button>'
-          );
-        }).join('') +
-        '</div></div>' +
-        '<button class="btn-primary" data-nav="home" type="button">Continue to Home Feed →</button>' +
-        '</div>';
-    } else if (route === 'home' || route === 'feed') {
+    if (route === 'home' || route === 'feed') {
       var unreadCount = state.messages.filter(function (m) { return m.unread; }).length;
       var list = state.posts.filter(function (p) {
         return !state.hiddenPosts[p.id] && (state.feedFilter === 'all' || p.category === state.feedFilter);
@@ -1496,7 +1463,6 @@
         '<button class="btn-secondary" id="inner-theme-toggle" type="button">' +
         (state.dark ? 'Switch to Light Theme' : 'Switch to Dark Theme') +
         '</button>' +
-        '<button class="btn-outline" data-nav="onboarding" type="button">Replay Onboarding</button>' +
         '</div>' +
         renderTabs('profile');
     } else if (route.indexOf('post:') === 0) {
@@ -2098,15 +2064,6 @@
     viewport.querySelectorAll('[data-back]').forEach(function (el) {
       el.addEventListener('click', goBack);
     });
-    viewport.querySelectorAll('[data-interest]').forEach(function (el) {
-      el.addEventListener('click', function () {
-        var slug = el.getAttribute('data-interest');
-        var idx = state.interests.indexOf(slug);
-        if (idx === -1) state.interests.push(slug);
-        else state.interests.splice(idx, 1);
-        render();
-      });
-    });
     viewport.querySelectorAll('[data-filter]').forEach(function (el) {
       el.addEventListener('click', function () {
         state.feedFilter = el.getAttribute('data-filter');
@@ -2372,7 +2329,7 @@
     state.history = [];
     state.feedFilter = 'all';
     state.searchQuery = '';
-    navigate('onboarding', false);
+    navigate('home', false);
   });
   document.querySelectorAll('[data-jump]').forEach(function (el) {
     el.addEventListener('click', function () {

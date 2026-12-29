@@ -37,11 +37,6 @@ interface CreatePostInput {
 interface PrototypeContextValue {
   themeMode: ThemeMode;
   toggleTheme: () => void;
-  hasCompletedOnboarding: boolean;
-  completeOnboarding: () => void;
-  resetOnboarding: () => void;
-  selectedInterests: CategorySlug[];
-  toggleInterest: (slug: CategorySlug) => void;
   posts: Post[];
   hiddenPostIds: string[];
   hidePost: (postId: string) => void;
@@ -82,12 +77,6 @@ const PrototypeContext = createContext<PrototypeContextValue | null>(null);
 export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
   const [themeMode, setThemeMode] = useState<ThemeMode>(systemScheme === 'dark' ? 'dark' : 'light');
-  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
-  const [selectedInterests, setSelectedInterests] = useState<CategorySlug[]>([
-    'travel',
-    'food',
-    'technology',
-  ]);
   const [posts, setPosts] = useState<Post[]>([...MOCK_POSTS]);
   const [hiddenPostIds, setHiddenPostIds] = useState<string[]>([]);
   const [boostedCategory, setBoostedCategory] = useState<CategorySlug | null>(null);
@@ -101,20 +90,6 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
 
   const toggleTheme = useCallback(() => {
     setThemeMode((prev) => (prev === 'light' ? 'dark' : 'light'));
-  }, []);
-
-  const completeOnboarding = useCallback(() => {
-    setHasCompletedOnboarding(true);
-  }, []);
-
-  const resetOnboarding = useCallback(() => {
-    setHasCompletedOnboarding(false);
-  }, []);
-
-  const toggleInterest = useCallback((slug: CategorySlug) => {
-    setSelectedInterests((prev) =>
-      prev.includes(slug) ? prev.filter((item) => item !== slug) : [...prev, slug],
-    );
   }, []);
 
   const toggleLike = useCallback((postId: string) => {
@@ -316,11 +291,6 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     () => ({
       themeMode,
       toggleTheme,
-      hasCompletedOnboarding,
-      completeOnboarding,
-      resetOnboarding,
-      selectedInterests,
-      toggleInterest,
       posts,
       hiddenPostIds,
       hidePost,
@@ -358,11 +328,6 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     [
       themeMode,
       toggleTheme,
-      hasCompletedOnboarding,
-      completeOnboarding,
-      resetOnboarding,
-      selectedInterests,
-      toggleInterest,
       posts,
       hiddenPostIds,
       hidePost,
