@@ -6,6 +6,7 @@ import type {
   Product,
   Profile,
   ReelItem,
+  StoryAccount,
 } from '@/types/domain';
 
 export const MOCK_PROFILES: readonly Profile[] = [
@@ -250,6 +251,7 @@ export const MOCK_POSTS: readonly Post[] = [
     id: 'post_01',
     authorId: 'u_arjun',
     kind: 'place',
+    feedSource: 'following',
     title: 'Why this restored courtyard in Coorg replaced my usual hotel list',
     caption:
       'Spent three quiet mornings on the veranda listening to rain over the canopy. No buffet crowds, great Wi-Fi for morning calls, and a guided estate walk included.',
@@ -282,6 +284,7 @@ export const MOCK_POSTS: readonly Post[] = [
     id: 'post_02',
     authorId: 'u_maya',
     kind: 'product',
+    feedSource: 'suggested',
     title: 'One outer layer for unpredictable monsoon commutes',
     caption:
       'I tested the Washed Linen Trench from Atelier Veda for six weeks—packs flat in a carry-on, breathes on humid afternoons, and layers cleanly over knitwear.',
@@ -307,6 +310,7 @@ export const MOCK_POSTS: readonly Post[] = [
     id: 'post_03',
     authorId: 'u_solaris',
     kind: 'service',
+    feedSource: 'suggested',
     title: 'Saturday Cupping Lab: tasting 3 washed Chikmagalur micro-lots',
     caption:
       'Community notes from our weekend table—if you have never compared honey-process vs washed side-by-side, our 45-minute guided flight is open for reservations.',
@@ -332,6 +336,7 @@ export const MOCK_POSTS: readonly Post[] = [
     id: 'post_04',
     authorId: 'u_kenji',
     kind: 'product',
+    feedSource: 'trending',
     title: 'Why repairability won me over on the Koto M1 desk headphones',
     caption:
       'After two years of daily calls and mixing, replacing earpads in 30 seconds without glue feels like how all everyday tech should be built.',
@@ -348,6 +353,7 @@ export const MOCK_POSTS: readonly Post[] = [
     id: 'post_05',
     authorId: 'u_claire',
     kind: 'editorial',
+    feedSource: 'suggested',
     title: 'Sunday morning ceramic ritual: slow pours & tactile stoneware',
     caption:
       'No affiliate link needed for the joy of a quiet kitchen counter—just sharing how swapping thin glass for hand-thrown stoneware slowed down my mornings.',
@@ -365,6 +371,7 @@ export const MOCK_POSTS: readonly Post[] = [
     id: 'post_06',
     authorId: 'u_maya',
     kind: 'editorial',
+    feedSource: 'following',
     title: 'Community guide: 5 neighbourhood design bookstores worth a detour',
     caption:
       'Pure community editorial—no shopping links, just independent print rooms with zines, architecture monographs, and friendly reading tables.',
@@ -524,6 +531,121 @@ export const INITIAL_MESSAGES: readonly MessageThread[] = [
         sender: 'them',
         text: 'I can share the EQ preset for the Koto M1 if you pick one up.',
         timeAgo: '1d',
+      },
+    ],
+  },
+];
+
+export const MOCK_STORIES: readonly StoryAccount[] = [
+  {
+    id: 'st_arjun',
+    name: 'Arjun Nair',
+    handle: 'arjun.roams',
+    accountType: 'Creator',
+    initials: 'AN',
+    avatarBg: '#1E6B52',
+    slides: [
+      {
+        id: 'st_arjun_1',
+        headline: '6:30 AM Mist in Coorg',
+        caption: 'East-facing heritage veranda before the estate walk begins.',
+        emoji: '🌿',
+        backdropHex: '#133C2E',
+        category: 'travel',
+        productId: 'prod_courtyard_stay',
+      },
+      {
+        id: 'st_arjun_2',
+        headline: 'Carry-on packing rule',
+        caption: 'One breathable outer layer + two linen shirts for 4-day coastal trips.',
+        emoji: '🎒',
+        backdropHex: '#1E1B3D',
+        category: 'travel',
+      },
+    ],
+  },
+  {
+    id: 'st_atelier',
+    name: 'Atelier Veda',
+    handle: 'atelierveda.example',
+    accountType: 'Brand',
+    initials: 'AV',
+    avatarBg: '#3A2FD0',
+    slides: [
+      {
+        id: 'st_atelier_1',
+        headline: 'Inside our Jaipur dye house',
+        caption: 'Small-batch European flax washed with botanical softeners.',
+        emoji: '🧵',
+        backdropHex: '#241E66',
+        category: 'fashion',
+        productId: 'prod_trench',
+      },
+    ],
+  },
+  {
+    id: 'st_solaris',
+    name: 'Solaris Lab',
+    handle: 'solaris.roasters',
+    accountType: 'Business',
+    initials: 'SR',
+    avatarBg: '#D84727',
+    slides: [
+      {
+        id: 'st_solaris_1',
+        headline: 'Tuesday Roast Drop',
+        caption: 'Chikmagalur honey-process lot just came off the drum roaster.',
+        emoji: '☕',
+        backdropHex: '#3D201B',
+        category: 'food',
+        productId: 'prod_cupping_flight',
+      },
+      {
+        id: 'st_solaris_2',
+        headline: 'Weekend Cupping Table',
+        caption: '45-minute guided tasting flight for 2 — walk-in or reserve.',
+        emoji: '🫖',
+        backdropHex: '#2C1814',
+        category: 'food',
+        productId: 'prod_cupping_flight',
+      },
+    ],
+  },
+  {
+    id: 'st_kenji',
+    name: 'Kenji Sato',
+    handle: 'kenji.desk',
+    accountType: 'Creator',
+    initials: 'KS',
+    avatarBg: '#14122B',
+    slides: [
+      {
+        id: 'st_kenji_1',
+        headline: 'Modular audio teardown',
+        caption: 'Why replaceable earpads & batteries matter more than ANC hype.',
+        emoji: '🎧',
+        backdropHex: '#14122B',
+        category: 'technology',
+        productId: 'prod_koto_headphones',
+      },
+    ],
+  },
+  {
+    id: 'st_terra',
+    name: 'Terra & Kiln',
+    handle: 'terrakiln.example',
+    accountType: 'Brand',
+    initials: 'TK',
+    avatarBg: '#6B4EFF',
+    slides: [
+      {
+        id: 'st_terra_1',
+        headline: 'Kiln unloading day',
+        caption: 'Speckled stoneware matcha & espresso cups fired at 1240°C.',
+        emoji: '🏺',
+        backdropHex: '#2D2159',
+        category: 'lifestyle',
+        productId: 'prod_stoneware_set',
       },
     ],
   },

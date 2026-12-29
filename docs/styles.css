@@ -234,6 +234,126 @@ html, body {
   font-family: inherit;
 }
 .reel-rail-btn span:first-child { font-size: 20px; }
+
+/* Stories row & full-screen viewer */
+.stories-bar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 8px 14px 10px;
+  flex-shrink: 0;
+}
+.stories-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: 0 0 8px;
+}
+.stories-scroll {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+}
+.story-item {
+  background: none;
+  border: none;
+  padding: 0;
+  width: 64px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+}
+.story-ring {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  border: 2.5px solid var(--coral);
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.story-ring.is-seen { border-color: var(--border-strong); }
+.story-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  color: #FFF;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.story-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+  max-width: 64px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.story-type {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-indigo);
+}
+.story-viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  color: #FFFFFF;
+  padding: 44px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.story-progress {
+  display: flex;
+  gap: 6px;
+}
+.story-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+}
+.story-bar.is-done { background: #FFFFFF; }
+.story-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  position: relative;
+}
+.story-tap-prev, .story-tap-next {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.story-tap-prev { left: 0; }
+.story-tap-next { right: 0; }
+.toast-pill {
+  background: var(--navy);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
 .app-header-title { font-size: 17px; font-weight: 700; margin: 0; }
 .app-header-sub { font-size: 11px; color: var(--text-secondary); margin: 0; }
 .back-btn {

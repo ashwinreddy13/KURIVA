@@ -1,6 +1,8 @@
 import type { CategorySlug } from '@/constants/categories';
 
 export type DiscoveryKind = 'editorial' | 'product' | 'place' | 'service';
+export type FeedSource = 'following' | 'suggested' | 'trending';
+export type AccountType = 'Creator' | 'Brand' | 'Business';
 
 export interface Profile {
   id: string;
@@ -56,6 +58,7 @@ export interface Post {
   id: string;
   authorId: string;
   kind: DiscoveryKind;
+  feedSource: FeedSource;
   title: string;
   caption: string;
   category: CategorySlug;
@@ -67,6 +70,26 @@ export interface Post {
   createdAtLabel: string;
   heroTone: string;
   heroEmoji: string;
+}
+
+export interface StorySlide {
+  id: string;
+  headline: string;
+  caption: string;
+  emoji: string;
+  backdropHex: string;
+  category: CategorySlug;
+  productId?: string;
+}
+
+export interface StoryAccount {
+  id: string;
+  name: string;
+  handle: string;
+  accountType: AccountType;
+  initials: string;
+  avatarBg: string;
+  slides: StorySlide[];
 }
 
 export interface Collection {

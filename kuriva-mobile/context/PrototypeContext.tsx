@@ -10,6 +10,7 @@ import {
   MOCK_PRODUCTS,
   MOCK_PROFILES,
   MOCK_REELS,
+  MOCK_STORIES,
 } from '@/data/mockPrototype';
 import type {
   Collection,
@@ -20,6 +21,7 @@ import type {
   Product,
   Profile,
   ReelItem,
+  StoryAccount,
 } from '@/types/domain';
 
 export type ThemeMode = 'light' | 'dark';
@@ -41,6 +43,14 @@ interface PrototypeContextValue {
   selectedInterests: CategorySlug[];
   toggleInterest: (slug: CategorySlug) => void;
   posts: Post[];
+  hiddenPostIds: string[];
+  hidePost: (postId: string) => void;
+  notInterestedPost: (postId: string, category: CategorySlug) => void;
+  boostedCategory: CategorySlug | null;
+  seeMoreLikeThis: (category: CategorySlug | null) => void;
+  stories: readonly StoryAccount[];
+  seenStoryIds: string[];
+  markStorySeen: (storyId: string) => void;
   likedPostIds: string[];
   toggleLike: (postId: string) => void;
   addCommentToPost: (postId: string, text: string) => void;
@@ -77,6 +87,9 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     'technology',
   ]);
   const [posts, setPosts] = useState<Post[]>([...MOCK_POSTS]);
+  const [hiddenPostIds, setHiddenPostIds] = useState<string[]>([]);
+  const [boostedCategory, setBoostedCategory] = useState<CategorySlug | null>(null);
+  const [seenStoryIds, setSeenStoryIds] = useState<string[]>([]);
   const [likedPostIds, setLikedPostIds] = useState<string[]>(['post_01']);
   const [reels, setReels] = useState<ReelItem[]>([...MOCK_REELS]);
   const [likedReelIds, setLikedReelIds] = useState<string[]>(['reel_01']);
@@ -212,11 +225,29 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
     [collections],
   );
 
+  const hidePost = useCallback((postId: string) => {
+    setHiddenPostIds((prev) => (prev.includes(postId) ? prev : [...prev, postId]));
+  }, []);
+
+  const notInterestedPost = useCallback((postId: string, category: CategorySlug) => {
+    setHiddenPostIds((prev) => (prev.includes(postId) ? prev : [...prev, postId]));
+    setBoostedCategory((prev) => (prev === category ? null : prev));
+  }, []);
+
+  const seeMoreLikeThis = useCallback((category: CategorySlug | null) => {
+    setBoostedCategory(category);
+  }, []);
+
+  const markStorySeen = useCallback((storyId: string) => {
+    setSeenStoryIds((prev) => (prev.includes(storyId) ? prev : [...prev, storyId]));
+  }, []);
+
   const createDiscoveryPost = useCallback((input: CreatePostInput): Post => {
     const newPost: Post = {
       id: `post_${Date.now()}`,
       authorId: 'u_maya',
       kind: input.kind,
+      feedSource: 'following',
       title: input.title.trim(),
       caption: input.caption.trim(),
       category: input.category,
@@ -265,6 +296,14 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       selectedInterests,
       toggleInterest,
       posts,
+      hiddenPostIds,
+      hidePost,
+      notInterestedPost,
+      boostedCategory,
+      seeMoreLikeThis,
+      stories: MOCK_STORIES,
+      seenStoryIds,
+      markStorySeen,
       likedPostIds,
       toggleLike,
       addCommentToPost,
@@ -297,6 +336,13 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       selectedInterests,
       toggleInterest,
       posts,
+      hiddenPostIds,
+      hidePost,
+      notInterestedPost,
+      boostedCategory,
+      seeMoreLikeThis,
+      seenStoryIds,
+      markStorySeen,
       likedPostIds,
       toggleLike,
       addCommentToPost,

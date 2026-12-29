@@ -92,6 +92,7 @@
     {
       id: 'post_01',
       authorId: 'u_arjun',
+      feedSource: 'following',
       kind: 'Curated Place / Stay',
       title: 'Why this restored courtyard in Coorg replaced my usual hotel list',
       caption: 'Three quiet mornings on the veranda listening to rain over the canopy, great Wi-Fi, and a guided estate walk included.',
@@ -107,6 +108,7 @@
     {
       id: 'post_02',
       authorId: 'u_maya',
+      feedSource: 'suggested',
       kind: 'Curated Product',
       title: 'One outer layer for unpredictable monsoon commutes',
       caption: 'Tested the Washed Linen Trench from Atelier Veda for six weeks—packs flat in a carry-on and breathes on humid afternoons.',
@@ -120,6 +122,7 @@
     {
       id: 'post_03',
       authorId: 'u_solaris',
+      feedSource: 'suggested',
       kind: 'Local Experience',
       title: 'Saturday Cupping Lab: tasting 3 washed Chikmagalur micro-lots',
       caption: 'Community notes from our weekend table—compare honey-process vs washed side-by-side in our 45-minute guided flight.',
@@ -133,6 +136,7 @@
     {
       id: 'post_04',
       authorId: 'u_kenji',
+      feedSource: 'trending',
       kind: 'Curated Product',
       title: 'Why repairability won me over on the Koto M1 desk headphones',
       caption: 'Replacing earpads in 30 seconds without glue feels like how all everyday tech should be built.',
@@ -146,6 +150,7 @@
     {
       id: 'post_05',
       authorId: 'u_claire',
+      feedSource: 'following',
       kind: 'Community Editorial',
       title: 'Community guide: 5 neighbourhood design bookstores worth a detour',
       caption: 'Pure community editorial—no shopping links, just independent print rooms with zines and reading tables.',
@@ -248,11 +253,120 @@
     },
   ];
 
+  var STORIES = [
+    {
+      id: 'st_arjun',
+      name: 'Arjun Nair',
+      accountType: 'Creator',
+      initials: 'AN',
+      bg: '#1E6B52',
+      slides: [
+        {
+          headline: '6:30 AM Mist in Coorg',
+          caption: 'East-facing heritage veranda before the estate walk begins.',
+          emoji: '🌿',
+          backdrop: '#133C2E',
+          category: 'travel',
+          productId: 'prod_courtyard_stay',
+        },
+        {
+          headline: 'Carry-on packing rule',
+          caption: 'One breathable outer layer + two linen shirts for 4-day coastal trips.',
+          emoji: '🎒',
+          backdrop: '#1E1B3D',
+          category: 'travel',
+        },
+      ],
+    },
+    {
+      id: 'st_atelier',
+      name: 'Atelier Veda',
+      accountType: 'Brand',
+      initials: 'AV',
+      bg: '#3A2FD0',
+      slides: [
+        {
+          headline: 'Inside our Jaipur dye house',
+          caption: 'Small-batch European flax washed with botanical softeners.',
+          emoji: '🧵',
+          backdrop: '#241E66',
+          category: 'fashion',
+          productId: 'prod_trench',
+        },
+      ],
+    },
+    {
+      id: 'st_solaris',
+      name: 'Solaris Lab',
+      accountType: 'Business',
+      initials: 'SR',
+      bg: '#D84727',
+      slides: [
+        {
+          headline: 'Tuesday Roast Drop',
+          caption: 'Chikmagalur honey-process lot just came off the drum roaster.',
+          emoji: '☕',
+          backdrop: '#3D201B',
+          category: 'food',
+          productId: 'prod_cupping_flight',
+        },
+        {
+          headline: 'Weekend Cupping Table',
+          caption: '45-minute guided tasting flight for 2 — walk-in or reserve.',
+          emoji: '🫖',
+          backdrop: '#2C1814',
+          category: 'food',
+          productId: 'prod_cupping_flight',
+        },
+      ],
+    },
+    {
+      id: 'st_kenji',
+      name: 'Kenji Sato',
+      accountType: 'Creator',
+      initials: 'KS',
+      bg: '#14122B',
+      slides: [
+        {
+          headline: 'Modular audio teardown',
+          caption: 'Why replaceable earpads & batteries matter more than ANC hype.',
+          emoji: '🎧',
+          backdrop: '#14122B',
+          category: 'technology',
+          productId: 'prod_koto_headphones',
+        },
+      ],
+    },
+    {
+      id: 'st_terra',
+      name: 'Terra & Kiln',
+      accountType: 'Brand',
+      initials: 'TK',
+      bg: '#6B4EFF',
+      slides: [
+        {
+          headline: 'Kiln unloading day',
+          caption: 'Speckled stoneware matcha & espresso cups fired at 1240°C.',
+          emoji: '🏺',
+          backdrop: '#2D2159',
+          category: 'lifestyle',
+          productId: 'prod_stoneware_set',
+        },
+      ],
+    },
+  ];
+
   var state = {
     dark: false,
     route: 'onboarding',
     history: [],
     feedFilter: 'all',
+    boostedCategory: null,
+    hiddenPosts: {},
+    seenStories: {},
+    storyViewer: null,
+    sharedPostId: null,
+    toast: null,
     searchQuery: '',
     interests: ['travel', 'food', 'technology'],
     posts: INITIAL_POSTS.map(function (p) { return Object.assign({}, p); }),
@@ -338,9 +452,22 @@
     var prod = post.productId ? PRODUCTS[post.productId] : null;
     var liked = !!state.liked[post.id];
     var saved = prod ? isSaved(prod.id) : false;
+    var sourceLabel =
+      post.feedSource === 'suggested'
+        ? 'Suggested for you'
+        : post.feedSource === 'trending'
+          ? 'Trending discovery'
+          : null;
 
     return (
       '<article class="card">' +
+      (sourceLabel
+        ? '<div class="post-head"><span style="font-size:11px;font-weight:700;color:var(--text-indigo)">' +
+          sourceLabel +
+          '</span><span class="cat-tag">' +
+          esc(post.category) +
+          '</span></div>'
+        : '') +
       '<div class="post-head">' +
       '<button class="author-btn" data-nav="profile:' +
       esc(author.username) +
@@ -358,9 +485,12 @@
       esc(post.location || 'Community') +
       '</div></span>' +
       '</button>' +
-      '<span class="cat-tag">' +
-      esc(post.category) +
-      '</span>' +
+      '<div style="display:flex;align-items:center;gap:4px">' +
+      (!sourceLabel ? '<span class="cat-tag">' + esc(post.category) + '</span>' : '') +
+      '<button class="act-btn" data-open-options="' +
+      esc(post.id) +
+      '" type="button" aria-label="Post options" style="padding:4px 6px;font-weight:700">•••</button>' +
+      '</div>' +
       '</div>' +
       '<div class="hero-tile" data-nav="post:' +
       esc(post.id) +
@@ -408,12 +538,19 @@
       '" type="button">💬 ' +
       post.comments.length +
       '</button>' +
+      '<button class="act-btn" data-share-post="' +
+      esc(post.id) +
+      '" type="button" style="' +
+      (state.sharedPostId === post.id ? 'color:var(--text-success)' : '') +
+      '">' +
+      (state.sharedPostId === post.id ? '✓ Copied' : '↗ Share') +
+      '</button>' +
       (prod
         ? '<button class="act-btn' +
           (saved ? ' is-saved' : '') +
           '" data-open-save="' +
           esc(prod.id) +
-          '" type="button">' +
+          '" type="button" style="margin-left:auto">' +
           (saved ? '★ Saved' : '☆ Save') +
           '</button>'
         : '') +
@@ -466,8 +603,41 @@
     } else if (route === 'home' || route === 'feed') {
       var unreadCount = state.messages.filter(function (m) { return m.unread; }).length;
       var list = state.posts.filter(function (p) {
-        return state.feedFilter === 'all' || p.category === state.feedFilter;
+        return !state.hiddenPosts[p.id] && (state.feedFilter === 'all' || p.category === state.feedFilter);
       });
+      if (state.boostedCategory) {
+        list.sort(function (a, b) {
+          if (a.category === state.boostedCategory && b.category !== state.boostedCategory) return -1;
+          if (b.category === state.boostedCategory && a.category !== state.boostedCategory) return 1;
+          return 0;
+        });
+      }
+      var storiesHtml =
+        '<div class="stories-bar">' +
+        '<p class="stories-meta">Stories · Demo creators &amp; partners</p>' +
+        '<div class="stories-scroll">' +
+        STORIES.map(function (st, idx) {
+          var seen = !!state.seenStories[st.id];
+          return (
+            '<button class="story-item" data-open-story="' +
+            idx +
+            '" type="button">' +
+            '<span class="story-ring' +
+            (seen ? ' is-seen' : '') +
+            '"><span class="story-avatar" style="background:' +
+            st.bg +
+            '">' +
+            esc(st.initials) +
+            '</span></span>' +
+            '<span class="story-name">' +
+            esc(st.name) +
+            '</span><span class="story-type">' +
+            esc(st.accountType) +
+            '</span></button>'
+          );
+        }).join('') +
+        '</div></div>';
+
       html =
         '<div class="app-header"><div style="width:96px;color:var(--text-primary)">' +
         LOGO_SVG +
@@ -476,6 +646,7 @@
         '<button class="hdr-icon-btn" data-nav="messages" type="button" title="Messages" aria-label="Messages">✉' +
         (unreadCount > 0 ? '<span class="unread-dot"></span>' : '') +
         '</button></div></div>' +
+        storiesHtml +
         '<div class="filter-strip">' +
         '<button class="pill-btn' +
         (state.feedFilter === 'all' ? ' is-active' : '') +
@@ -493,6 +664,12 @@
         }).join('') +
         '</div>' +
         '<div class="app-scroll">' +
+        (state.boostedCategory
+          ? '<div class="post-head" style="background:var(--bg-indigo-soft);padding:8px 12px;border-radius:10px"><span style="font-size:12px;font-weight:700;color:var(--text-indigo);text-transform:capitalize">Showing more ' +
+            esc(state.boostedCategory) +
+            ' first</span><button class="act-btn" id="btn-clear-boost" type="button" style="color:var(--text-indigo)">Reset</button></div>'
+          : '') +
+        (state.toast ? '<div class="toast-pill">' + esc(state.toast) + '</div>' : '') +
         list.map(renderPostCard).join('') +
         '</div>' +
         renderTabs('home');
@@ -938,8 +1115,99 @@
   }
 
   function renderModal() {
+    if (state.storyViewer) {
+      var acct = STORIES[state.storyViewer.accountIdx];
+      var slide = acct && acct.slides[state.storyViewer.slideIdx];
+      if (!acct || !slide) {
+        state.storyViewer = null;
+        modalRoot.innerHTML = '';
+        return;
+      }
+      state.seenStories[acct.id] = true;
+      var sProd = slide.productId ? PRODUCTS[slide.productId] : null;
+      modalRoot.innerHTML =
+        '<div class="story-viewer" style="background:' +
+        slide.backdrop +
+        '">' +
+        '<div>' +
+        '<div class="story-progress">' +
+        acct.slides
+          .map(function (_s, i) {
+            return '<span class="story-bar' + (i <= state.storyViewer.slideIdx ? ' is-done' : '') + '"></span>';
+          })
+          .join('') +
+        '</div>' +
+        '<div class="post-head" style="margin-top:10px">' +
+        '<div style="display:flex;align-items:center;gap:8px">' +
+        '<span class="avatar" style="background:' +
+        acct.bg +
+        '">' +
+        esc(acct.initials) +
+        '</span>' +
+        '<div><div style="font-size:13px;font-weight:700">' +
+        esc(acct.name) +
+        ' · ' +
+        esc(acct.accountType) +
+        '</div><div style="font-size:11px;opacity:0.8">Demo story · ' +
+        esc(slide.category) +
+        '</div></div></div>' +
+        '<button class="back-btn" id="story-close" type="button" aria-label="Close story">✕</button>' +
+        '</div></div>' +
+        '<div class="story-stage">' +
+        '<button class="story-tap-prev" id="story-tap-prev" type="button" aria-label="Previous story"></button>' +
+        '<div style="font-size:56px">' +
+        slide.emoji +
+        '</div>' +
+        '<h2 style="margin:0;font-size:22px;line-height:1.25">' +
+        esc(slide.headline) +
+        '</h2>' +
+        '<p style="margin:0;font-size:14px;opacity:0.9;line-height:1.45">' +
+        esc(slide.caption) +
+        '</p>' +
+        '<button class="story-tap-next" id="story-tap-next" type="button" aria-label="Next story"></button>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px">' +
+        (sProd
+          ? '<button class="product-chip" id="story-open-product" data-prod="' +
+            esc(sProd.id) +
+            '" type="button"><div class="product-chip-top"><span>' +
+            esc(sProd.kind) +
+            '</span><span>' +
+            esc(sProd.price) +
+            '</span></div><div class="product-chip-title">' +
+            esc(sProd.title) +
+            '</div><div class="product-chip-sub">' +
+            esc(sProd.partner) +
+            ' · View details →</div></button>'
+          : '') +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        '<button class="btn-ghost" id="story-prev-btn" type="button">‹ Previous</button>' +
+        '<button class="btn-ghost" id="story-next-btn" type="button">Next ›</button>' +
+        '</div></div></div>';
+      wireStoryEvents();
+      return;
+    }
+
     if (!state.modal) {
       modalRoot.innerHTML = '';
+      return;
+    }
+    if (state.modal.type === 'options') {
+      var targetPost = state.posts.find(function (p) { return p.id === state.modal.id; });
+      if (!targetPost) {
+        modalRoot.innerHTML = '';
+        return;
+      }
+      modalRoot.innerHTML =
+        '<div class="modal-scrim" id="modal-scrim"><div class="modal-sheet">' +
+        '<div class="post-head"><strong>Discovery options</strong><button class="back-btn" id="close-modal" type="button">Close</button></div>' +
+        '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit;background:var(--bg-indigo-soft)" id="opt-see-more" type="button"><strong style="color:var(--text-indigo)">✦ See more like this (' +
+        esc(targetPost.category) +
+        ')</strong><span style="font-size:12px;color:var(--text-secondary)">Prioritize similar discoveries in your Home feed</span></button>' +
+        '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit" id="opt-share" type="button"><strong>↗ Share discovery (demo link)</strong></button>' +
+        '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit" id="opt-not-interested" type="button"><strong>✕ Not interested</strong><span style="font-size:12px;color:var(--text-secondary)">Show fewer recommendations like this</span></button>' +
+        '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit;background:var(--bg-coral-soft)" id="opt-hide" type="button"><strong style="color:var(--text-coral)">Hide post</strong></button>' +
+        '</div></div>';
       return;
     }
     if (state.modal.type === 'save') {
@@ -995,7 +1263,99 @@
     }
   }
 
+  function stepStory(delta) {
+    if (!state.storyViewer) return;
+    var aIdx = state.storyViewer.accountIdx;
+    var sIdx = state.storyViewer.slideIdx;
+    var acct = STORIES[aIdx];
+    if (delta > 0) {
+      if (sIdx + 1 < acct.slides.length) {
+        state.storyViewer.slideIdx += 1;
+      } else if (aIdx + 1 < STORIES.length) {
+        state.storyViewer = { accountIdx: aIdx + 1, slideIdx: 0 };
+      } else {
+        state.storyViewer = null;
+      }
+    } else {
+      if (sIdx > 0) {
+        state.storyViewer.slideIdx -= 1;
+      } else if (aIdx > 0) {
+        var prevAcct = STORIES[aIdx - 1];
+        state.storyViewer = { accountIdx: aIdx - 1, slideIdx: prevAcct.slides.length - 1 };
+      }
+    }
+    render();
+  }
+
+  function wireStoryEvents() {
+    var closeEl = document.getElementById('story-close');
+    if (closeEl) {
+      closeEl.addEventListener('click', function () {
+        state.storyViewer = null;
+        render();
+      });
+    }
+    ['story-tap-prev', 'story-prev-btn'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function () { stepStory(-1); });
+    });
+    ['story-tap-next', 'story-next-btn'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function () { stepStory(1); });
+    });
+    var prodEl = document.getElementById('story-open-product');
+    if (prodEl) {
+      prodEl.addEventListener('click', function () {
+        var pid = prodEl.getAttribute('data-prod');
+        state.storyViewer = null;
+        navigate('product:' + pid);
+      });
+    }
+  }
+
+  function showToast(msg) {
+    state.toast = msg;
+    render();
+    setTimeout(function () {
+      state.toast = null;
+      render();
+    }, 2200);
+  }
+
   function wireEvents() {
+    viewport.querySelectorAll('[data-open-story]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.storyViewer = {
+          accountIdx: Number(el.getAttribute('data-open-story')) || 0,
+          slideIdx: 0,
+        };
+        render();
+      });
+    });
+    viewport.querySelectorAll('[data-share-post]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.sharedPostId = el.getAttribute('data-share-post');
+        showToast('Demo discovery link copied');
+        setTimeout(function () {
+          state.sharedPostId = null;
+          render();
+        }, 1600);
+      });
+    });
+    viewport.querySelectorAll('[data-open-options]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.modal = { type: 'options', id: el.getAttribute('data-open-options') };
+        renderModal();
+        wireModalEvents();
+      });
+    });
+    var clearBoost = document.getElementById('btn-clear-boost');
+    if (clearBoost) {
+      clearBoost.addEventListener('click', function () {
+        state.boostedCategory = null;
+        render();
+      });
+    }
     viewport.querySelectorAll('[data-nav]').forEach(function (el) {
       el.addEventListener('click', function () {
         navigate(el.getAttribute('data-nav'));
@@ -1206,6 +1566,45 @@
         state.reportRef = 'KRV-' + Math.floor(1000 + Math.random() * 9000);
         renderModal();
         wireModalEvents();
+      });
+    }
+    var optSeeMore = document.getElementById('opt-see-more');
+    if (optSeeMore) {
+      optSeeMore.addEventListener('click', function () {
+        var post = state.posts.find(function (p) { return p.id === state.modal.id; });
+        state.modal = null;
+        if (post) {
+          state.boostedCategory = post.category;
+          showToast('Prioritizing ' + post.category + ' discoveries');
+        }
+      });
+    }
+    var optShare = document.getElementById('opt-share');
+    if (optShare) {
+      optShare.addEventListener('click', function () {
+        state.sharedPostId = state.modal.id;
+        state.modal = null;
+        showToast('Demo discovery link copied');
+      });
+    }
+    var optNotInt = document.getElementById('opt-not-interested');
+    if (optNotInt) {
+      optNotInt.addEventListener('click', function () {
+        var post = state.posts.find(function (p) { return p.id === state.modal.id; });
+        if (post) {
+          state.hiddenPosts[post.id] = true;
+          if (state.boostedCategory === post.category) state.boostedCategory = null;
+        }
+        state.modal = null;
+        showToast('Got it — showing fewer like this');
+      });
+    }
+    var optHide = document.getElementById('opt-hide');
+    if (optHide) {
+      optHide.addEventListener('click', function () {
+        state.hiddenPosts[state.modal.id] = true;
+        state.modal = null;
+        showToast('Post hidden from your Home feed');
       });
     }
   }
