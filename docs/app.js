@@ -5,11 +5,41 @@
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 350" fill="none"><g fill="currentColor"><path d="M 58.844 59.339 C 48.049 63.357, 38.839 72.003, 33.640 83 L 30.568 89.500 30.034 123.500 C 29.740 142.200, 29.627 168.892, 29.783 182.815 L 30.066 208.130 36.749 202.879 C 40.424 199.991, 44.796 196.372, 46.465 194.838 C 48.134 193.303, 52.425 189.524, 56 186.440 C 59.575 183.356, 63.625 179.822, 65 178.587 C 68.689 175.273, 94.359 153.321, 101.630 147.263 C 106.544 143.169, 108.161 141.115, 109.038 137.858 C 109.768 135.147, 110.032 125.801, 109.794 111.096 C 109.469 91.041, 109.194 87.920, 107.345 83.343 C 104.084 75.266, 97.688 67.885, 89.656 62.929 C 82.622 58.588, 82.408 58.530, 72.517 58.256 C 65.889 58.072, 61.263 58.438, 58.844 59.339 M 201.500 99.451 C 198.200 100.142, 194.327 101.187, 192.893 101.774 C 189.380 103.213, 180.909 108.875, 173 115.071 C 166.385 120.253, 154.437 129.478, 148.481 134 C 143.467 137.807, 134.463 145.029, 114.196 161.500 C 104.045 169.750, 94.316 177.625, 92.576 179 C 74.787 193.062, 47.596 216.851, 43.871 221.609 C 38.501 228.470, 33.043 238.992, 30.516 247.356 C 29.129 251.948, 28.858 255.400, 29.260 263.356 C 29.823 274.488, 31.463 280.145, 36.117 287.001 C 40.498 293.457, 45.916 297.037, 52.262 297.668 C 56.713 298.112, 58.286 297.762, 62.727 295.345 C 65.602 293.780, 75.992 285.075, 85.817 276 C 103.238 259.909, 110.080 253.852, 127.052 239.500 C 131.605 235.650, 139.711 228.675, 145.067 224 C 150.422 219.325, 158.085 212.800, 162.097 209.500 C 166.108 206.200, 171.889 201.248, 174.945 198.496 C 181.884 192.245, 202.964 174.363, 207.413 170.954 C 209.240 169.553, 211.412 167.753, 212.239 166.954 C 213.066 166.154, 217.738 162.125, 222.622 158 C 241.174 142.328, 244 138.012, 244 125.349 C 244 119.155, 242.645 115.537, 238 109.334 C 235.298 105.725, 228.226 101.831, 220.864 99.898 C 212.661 97.744, 209.957 97.682, 201.500 99.451 M 768 107 L 744.500 107.500 744.500 179.667 C 744.500 219.358, 744.797 252.130, 745.159 252.492 C 745.970 253.303, 778.789 253.544, 779.588 252.745 C 779.905 252.429, 780.190 235.469, 780.223 215.057 C 780.256 194.644, 780.557 177.779, 780.892 177.577 C 781.226 177.376, 786.835 183.908, 793.355 192.091 C 807.105 209.348, 819.395 224.157, 829.419 235.544 C 833.313 239.969, 837.609 245.070, 838.965 246.880 C 843.371 252.763, 845.041 253.134, 867.588 253.239 C 878.814 253.291, 888.111 253.093, 888.249 252.798 C 888.387 252.502, 882.207 245.115, 874.516 236.381 C 856.171 215.548, 854.676 213.887, 846.823 205.610 C 843.151 201.740, 840.328 198.278, 840.551 197.918 C 840.773 197.558, 842.855 196.959, 845.176 196.588 C 852.361 195.439, 862.046 190.114, 868.272 183.888 C 879.540 172.620, 883.835 158.030, 880.386 142.739 C 878.204 133.067, 876.055 129.114, 869.235 122.235 C 857.273 110.168, 846.441 107.189, 813 106.770 C 801.175 106.621, 780.925 106.725, 768 107 M 400.599 107.840 C 400.180 108.517, 399.774 193.828, 399.959 242.274 L 400 253.048 416.750 252.774 L 433.500 252.500 433.765 222.688 L 434.030 192.875 452.029 209.688 C 486.622 242, 494.522 249.192, 497.500 251.086 C 500.225 252.817, 502.589 252.993, 523.250 252.996 C 535.763 252.998, 546.002 252.662, 546.005 252.250 C 546.013 251.061, 496.265 204.183, 475.229 185.557 C 469.053 180.088, 464 175.353, 464 175.035 C 464 174.716, 467.451 171.540, 471.670 167.978 C 475.888 164.415, 482.799 158.575, 487.028 155 C 495.116 148.163, 524.025 122.659, 530 117.089 C 531.925 115.295, 534.962 112.687, 536.750 111.295 C 538.538 109.902, 540 108.366, 540 107.881 C 540 107.397, 529.791 107, 517.314 107 L 494.629 107 489.564 111.204 C 483.202 116.485, 469.308 128.954, 452.479 144.484 C 445.318 151.093, 438.272 157.551, 436.823 158.836 L 434.187 161.173 434.319 135.336 C 434.392 121.126, 434.098 108.938, 433.667 108.250 C 433.093 107.335, 428.620 107, 417 107 C 408.265 107, 400.884 107.378, 400.599 107.840 M 565.402 108.394 C 565.098 109.187, 565.022 131.811, 565.234 158.668 L 565.619 207.500 568.301 214.898 C 571.854 224.703, 575.945 230.873, 583.370 237.621 C 597.033 250.040, 614.653 255.217, 642 254.848 C 676.417 254.383, 701.918 237.189, 708.947 209.708 C 710.697 202.863, 710.906 198.030, 711.079 160.311 C 711.185 137.315, 711.210 115.902, 711.135 112.726 L 711 106.953 693.750 107.226 L 676.500 107.500 676 154.500 L 675.500 201.500 672.710 207.182 C 669.427 213.868, 664.700 218.309, 657.046 221.899 C 651.912 224.307, 650.490 224.498, 637.894 224.473 L 624.288 224.447 616.768 220.730 C 608.993 216.887, 605.401 213.317, 602.199 206.250 C 600.702 202.945, 600.441 196.860, 600 155 L 599.500 107.500 582.728 107.226 C 568.860 106.999, 565.860 107.201, 565.402 108.394 M 920.500 107.813 C 918.850 108, 917.168 108.474, 916.761 108.866 C 915.537 110.045, 915.783 251.183, 917.012 252.412 C 917.653 253.053, 923.901 253.519, 932.786 253.589 C 944.580 253.682, 947.847 253.406, 949.250 252.197 C 950.886 250.788, 951 246.074, 951 179.814 C 951 123.996, 950.734 108.851, 949.750 108.531 C 948.041 107.975, 924.219 107.390, 920.500 107.813 M 974.519 108.969 C 974 109.808, 976.525 115.736, 990.715 147 C 992.088 150.025, 995.360 156.775, 997.987 162 C 1000.614 167.225, 1006.599 179.825, 1011.288 190 C 1015.976 200.175, 1021.371 211.650, 1023.276 215.500 C 1025.181 219.350, 1029.125 227.675, 1032.040 234 C 1041.579 254.700, 1040.629 253.949, 1057.300 253.978 C 1066.705 253.994, 1070.862 253.606, 1072.974 252.514 C 1075.362 251.278, 1078.965 244.728, 1094.287 213.764 C 1114.039 173.848, 1132 137.055, 1132 136.510 C 1132 136.326, 1134.718 130.433, 1138.040 123.415 C 1141.363 116.396, 1143.852 110.056, 1143.572 109.327 C 1143.176 108.295, 1139.205 108, 1125.718 108 L 1108.374 108 1105.750 110.750 C 1104.306 112.263, 1101.576 116.650, 1099.683 120.500 C 1097.789 124.350, 1092.081 136.050, 1086.997 146.500 C 1063.565 194.668, 1058.466 204.949, 1057.994 204.973 C 1057.716 204.988, 1056.853 203.537, 1056.077 201.750 C 1055.301 199.963, 1053.135 195.125, 1051.263 191 C 1049.391 186.875, 1047.796 182.713, 1047.717 181.750 C 1047.639 180.787, 1047.281 180, 1046.923 180 C 1046.565 180, 1043.674 174.262, 1040.499 167.250 C 1037.324 160.238, 1031.680 148.200, 1027.957 140.500 C 1024.233 132.800, 1019.594 123.055, 1017.648 118.845 C 1015.702 114.635, 1013.085 110.472, 1011.832 109.595 C 1009.962 108.285, 1006.479 108, 992.337 108 C 982.300 108, 974.868 108.404, 974.519 108.969 M 1191.109 110.081 C 1189.549 111.030, 1186.666 115.253, 1183.939 120.584 C 1176.629 134.875, 1158.062 171.027, 1148.288 190 C 1120.101 244.718, 1116.019 253.070, 1117.239 253.536 C 1118.215 253.909, 1155.406 253.476, 1155.529 253.090 C 1155.544 253.040, 1158.681 246.700, 1162.500 239 L 1169.443 225 1204.033 225 L 1238.624 225 1245.037 238.153 C 1248.564 245.388, 1252.033 251.890, 1252.746 252.603 C 1253.711 253.568, 1258.840 253.912, 1272.852 253.952 C 1283.197 253.981, 1291.942 253.725, 1292.284 253.383 C 1292.626 253.040, 1291.341 249.777, 1289.428 246.130 C 1287.515 242.484, 1282.864 233.200, 1279.093 225.500 C 1270.940 208.853, 1248.064 163.812, 1242.016 152.500 C 1239.663 148.100, 1233.972 136.978, 1229.368 127.784 C 1224.149 117.364, 1220.175 110.629, 1218.814 109.901 C 1217.559 109.229, 1211.761 108.682, 1205.175 108.613 C 1196.312 108.520, 1193.128 108.853, 1191.109 110.081 M 780.213 154.502 L 779.926 175 803.925 175 C 825.696 175, 828.436 174.809, 833.421 172.944 C 842.492 169.550, 847.575 161.618, 846.662 152.282 C 846.028 145.802, 843.681 141.716, 838.698 138.419 C 833.263 134.822, 826.527 134.012, 802 134.007 L 780.500 134.003 780.213 154.502 M 1199.172 166.199 C 1196.313 172.414, 1193.540 178.175, 1193.009 179 C 1192.478 179.825, 1190.039 184.438, 1187.589 189.250 L 1183.135 198 1204.151 198 C 1215.710 198, 1225.017 197.655, 1224.833 197.233 C 1224.650 196.812, 1221.509 190.399, 1217.854 182.983 C 1214.199 175.567, 1209.670 166.214, 1207.789 162.199 L 1204.369 154.898 1199.172 166.199 M 207.517 196.187 C 204.463 197.349, 199.288 201.188, 189.842 209.300 C 186.904 211.823, 179.457 218.193, 173.293 223.456 C 164.005 231.385, 161.974 233.623, 161.430 236.524 C 161.068 238.449, 161.001 240.897, 161.280 241.964 C 161.559 243.031, 161.273 244.138, 160.644 244.423 C 160.015 244.708, 160.251 244.842, 161.168 244.721 C 162.086 244.599, 168.161 249.068, 174.668 254.651 C 187.676 265.810, 214.624 288.492, 221.418 294 C 223.793 295.925, 229.088 300.274, 233.185 303.665 C 252.072 319.295, 268.410 322.663, 285.025 314.351 C 293.048 310.337, 299.644 303.559, 303.539 295.326 C 307.022 287.964, 307.652 281.095, 305.586 273.029 C 302.963 262.791, 299.163 258.508, 274.515 238 C 269.656 233.958, 249.646 217.053, 240.188 209 C 236.635 205.975, 231.278 201.719, 228.284 199.542 C 223.529 196.084, 222.062 195.551, 216.671 195.319 C 213.277 195.172, 209.158 195.563, 207.517 196.187" fill-rule="evenodd"/></g><g fill="#FF6B4A"><path d="M 288 33.764 C 276.969 34.594, 266.439 39.790, 258.021 48.557 C 250.952 55.919, 247.571 62.631, 245.835 72.755 C 243.400 86.959, 247.841 100.841, 258.104 111.104 C 267.036 120.036, 278.621 125.011, 290.432 124.988 C 313.971 124.942, 333.501 107.384, 336.128 83.904 C 337.240 73.963, 336.166 67.653, 331.913 59.141 C 324.093 43.493, 305.038 32.481, 288 33.764" fill-rule="evenodd"/></g></svg>';
 
   var CATEGORIES = [
-    { slug: 'fashion', label: 'Fashion', desc: 'Independent labels & wardrobe staples' },
-    { slug: 'travel', label: 'Travel', desc: 'Heritage stays & slow routes' },
-    { slug: 'food', label: 'Food', desc: 'Roasteries, tastings & kitchen finds' },
-    { slug: 'lifestyle', label: 'Lifestyle', desc: 'Home ceramics & daily rituals' },
-    { slug: 'technology', label: 'Technology', desc: 'Repairable desk & audio gear' },
+    {
+      slug: 'fashion',
+      label: 'Fashion',
+      desc: 'Independent labels & wardrobe staples',
+      emoji: '👗',
+      subtopics: ['Beauty', 'Linen', 'Accessories', 'Everyday wear'],
+    },
+    {
+      slug: 'travel',
+      label: 'Travel',
+      desc: 'Heritage stays & slow routes',
+      emoji: '🧭',
+      subtopics: ['Heritage stays', 'Slow routes', 'Carry-on gear', 'Homestays'],
+    },
+    {
+      slug: 'food',
+      label: 'Food',
+      desc: 'Roasteries, tastings & kitchen finds',
+      emoji: '☕',
+      subtopics: ['Coffee', 'Bakeries', 'Tasting flights', 'Pantry'],
+    },
+    {
+      slug: 'lifestyle',
+      label: 'Lifestyle',
+      desc: 'Home ceramics & daily rituals',
+      emoji: '🏺',
+      subtopics: ['Home Living', 'Ceramics', 'Wellness', 'Rituals'],
+    },
+    {
+      slug: 'technology',
+      label: 'Technology',
+      desc: 'Repairable desk & audio gear',
+      emoji: '🎧',
+      subtopics: ['Audio', 'Desk setups', 'Repairable tech', 'Everyday gadgets'],
+    },
   ];
 
   var PROFILES = {
@@ -17,8 +47,74 @@
     u_arjun: { id: 'u_arjun', username: 'arjun.roams', name: 'Arjun Nair', role: 'Slow Travel & Gear', initials: 'AN', bg: '#1E6B52', bio: 'Coastal rail routes, boutique homestays, and carry-on-only packing lists.' },
     u_solaris: { id: 'u_solaris', username: 'solaris.roasters', name: 'Solaris Roastery', role: 'Verified Local Business', initials: 'SR', bg: '#D84727', bio: 'Small-batch single-origin coffee bar & weekend cupping workshops in Bengaluru.' },
     u_kenji: { id: 'u_kenji', username: 'kenji.desk', name: 'Kenji Sato', role: 'Audio & Desk Tech', initials: 'KS', bg: '#14122B', bio: 'Testing quiet keyboards, acoustic panels, and repairable everyday electronics.' },
-    u_claire: { id: 'u_claire', username: 'claire.table', name: 'Claire Moreau', role: 'Home & Rituals', initials: 'CM', bg: '#6B4EFF', bio: 'Ceramic tableware and calm Sunday morning routines.' },
+    u_claire: { id: 'u_claire', username: 'claire.table', name: 'Claire Moreau', role: 'Home & Rituals', initials: 'CM', bg: '#6B4EFF', bio: 'Ceramic tableware and calm Sunday morning routines.', verified: false },
   };
+
+  var PARTNERS = {
+    pt_atelier_veda: {
+      id: 'pt_atelier_veda',
+      name: 'Atelier Veda',
+      domain: 'atelierveda.example',
+      tagline: 'Small-batch natural textiles & tailored outerwear',
+      category: 'fashion',
+      location: 'Jaipur & Mumbai',
+      highlights: ['100% European flax linen', 'Zero-waste pattern cutting', '30-day studio exchanges'],
+      ctaLabel: 'Browse Studio Collection (Demo)',
+    },
+    pt_kaveri_house: {
+      id: 'pt_kaveri_house',
+      name: 'Kaveri House Stays',
+      domain: 'kaverihouse.example',
+      tagline: 'Restored heritage courtyard stays & guided walks',
+      category: 'travel',
+      location: 'Coorg & Kochi',
+      highlights: ['Solar-heated suites', 'Farm-to-table breakfast included', 'Flexible 48h reschedule'],
+      ctaLabel: 'Check Availability (Demo)',
+    },
+    pt_solaris: {
+      id: 'pt_solaris',
+      name: 'Solaris Coffee Lab',
+      domain: 'solarislab.example',
+      tagline: 'Direct-trade micro-lot roasts & tasting flights',
+      category: 'food',
+      location: 'Indiranagar, Bengaluru',
+      highlights: ['Roasted every Tuesday', 'Compostable valves', 'Weekend pour-over sessions'],
+      ctaLabel: 'Reserve Tasting or Bag (Demo)',
+    },
+    pt_koto_audio: {
+      id: 'pt_koto_audio',
+      name: 'Koto Acoustics',
+      domain: 'kotoacoustics.example',
+      tagline: 'Modular desk audio & repairable headphones',
+      category: 'technology',
+      location: 'Osaka & Singapore',
+      highlights: ['User-replaceable earpads & battery', 'USB-C lossless DAC', '3-year parts warranty'],
+      ctaLabel: 'View Specs & Partner Page (Demo)',
+    },
+    pt_terra_clay: {
+      id: 'pt_terra_clay',
+      name: 'Terra & Kiln',
+      domain: 'terrakiln.example',
+      tagline: 'Hand-thrown stoneware & home scent workshops',
+      category: 'lifestyle',
+      location: 'Pondicherry',
+      highlights: ['Lead-free mineral glazes', 'Dishwasher safe', 'Weekend studio classes'],
+      ctaLabel: 'Explore Workshop & Pieces (Demo)',
+    },
+  };
+
+  var EXPLORE_SUGGESTIONS = [
+    'Heritage stay',
+    'Coffee',
+    'Linen',
+    'Headphones',
+    'Stoneware',
+    'Maya Lin',
+    'Atelier Veda',
+    'Fashion',
+    'Beauty',
+    'Home Living',
+  ];
 
   var PRODUCTS = {
     prod_courtyard_stay: {
@@ -101,6 +197,7 @@
       productId: 'prod_courtyard_stay',
       likes: 412,
       emoji: '🌿',
+      timeAgo: '2h ago',
       comments: [
         { author: 'Maya Lin', text: 'Added this to my Monsoon Weekend list!' },
       ],
@@ -117,6 +214,7 @@
       productId: 'prod_trench',
       likes: 329,
       emoji: '🧥',
+      timeAgo: '4h ago',
       comments: [{ author: 'Claire Moreau', text: 'The drape on the unlined linen looks effortless.' }],
     },
     {
@@ -131,6 +229,7 @@
       productId: 'prod_cupping_flight',
       likes: 284,
       emoji: '☕',
+      timeAgo: '6h ago',
       comments: [{ author: 'Kenji Sato', text: 'Booked the 11 AM slot for next Saturday!' }],
     },
     {
@@ -145,6 +244,7 @@
       productId: 'prod_koto_headphones',
       likes: 518,
       emoji: '🎧',
+      timeAgo: '1d ago',
       comments: [],
     },
     {
@@ -159,6 +259,7 @@
       productId: null,
       likes: 271,
       emoji: '📚',
+      timeAgo: '2d ago',
       comments: [],
     },
   ];
@@ -583,6 +684,211 @@
     );
   }
 
+  function matchesQuery(query, parts) {
+    var terms = String(query || '')
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!terms.length) return false;
+    var haystack = parts.filter(Boolean).join(' ').toLowerCase();
+    return terms.every(function (term) {
+      return haystack.indexOf(term) !== -1;
+    });
+  }
+
+  function renderProductChip(p) {
+    return (
+      '<button class="product-chip" data-nav="product:' +
+      esc(p.id) +
+      '" type="button"><div class="product-chip-top"><span>' +
+      esc(p.kind) +
+      '</span><span>' +
+      esc(p.price) +
+      '</span></div><div class="product-chip-title">' +
+      esc(p.title) +
+      '</div><div class="product-chip-sub">' +
+      esc(p.partner) +
+      ' · View details &amp; disclosure →</div></button>'
+    );
+  }
+
+  function getBrandInitials(name) {
+    return (
+      String(name || '')
+        .split(/\s+/)
+        .filter(function (word) {
+          return word !== '&' && word.toLowerCase() !== 'and';
+        })
+        .slice(0, 2)
+        .map(function (word) {
+          return word.charAt(0);
+        })
+        .join('')
+        .toUpperCase() || 'KV'
+    );
+  }
+
+  function renderCreatorCard(p, rail) {
+    return (
+      '<button class="explore-card' +
+      (rail ? ' is-rail' : '') +
+      '" data-nav="profile:' +
+      esc(p.username) +
+      '" type="button">' +
+      '<div class="explore-card-top">' +
+      '<span class="avatar" style="background:' +
+      p.bg +
+      '">' +
+      esc(p.initials) +
+      '</span>' +
+      '<span style="min-width:0"><div class="explore-card-name">' +
+      esc(p.name) +
+      (p.verified === false ? '' : ' ✓') +
+      '</div><div class="explore-card-role">' +
+      esc(p.role) +
+      '</div></span></div>' +
+      '<span class="explore-tag is-creator">Creator</span>' +
+      '<p class="explore-card-copy">' +
+      esc(p.bio) +
+      '</p>' +
+      '<div class="explore-card-footer"><span class="explore-card-meta">@' +
+      esc(p.username) +
+      '</span><span class="explore-card-cta">View →</span></div>' +
+      '</button>'
+    );
+  }
+
+  function renderBrandCard(pt, rail) {
+    return (
+      '<button class="explore-card' +
+      (rail ? ' is-rail' : '') +
+      '" data-nav="partner:' +
+      esc(pt.id) +
+      '" type="button">' +
+      '<div class="explore-card-top">' +
+      '<span class="avatar" style="background:#14122B;border:1px solid var(--border-strong)">' +
+      esc(getBrandInitials(pt.name)) +
+      '</span>' +
+      '<span style="min-width:0"><div class="explore-card-name">' +
+      esc(pt.name) +
+      '</div><div class="explore-card-role" style="color:var(--text-success)">✓ Demo business · ' +
+      esc(pt.category) +
+      '</div></span></div>' +
+      '<span class="explore-tag is-brand">Brand / Business</span>' +
+      '<p class="explore-card-copy">' +
+      esc(pt.tagline) +
+      '</p>' +
+      '<div class="explore-card-footer"><span class="explore-card-meta">' +
+      esc(pt.location) +
+      '</span><span class="explore-card-cta">View →</span></div>' +
+      '</button>'
+    );
+  }
+
+  function renderDiscoveryRow(post, highlightLabel) {
+    var author = PROFILES[post.authorId];
+    return (
+      '<button class="explore-discovery-row" data-nav="post:' +
+      esc(post.id) +
+      '" type="button">' +
+      '<span class="explore-discovery-emoji">' +
+      post.emoji +
+      '</span>' +
+      '<span class="explore-discovery-body">' +
+      '<span class="explore-discovery-top"><span class="explore-discovery-tags">' +
+      (highlightLabel
+        ? '<span class="explore-discovery-highlight">' + esc(highlightLabel) + '</span>'
+        : '') +
+      '<span class="cat-tag">' +
+      esc(post.category) +
+      '</span></span><span class="explore-discovery-time">' +
+      esc(post.timeAgo || 'Recently added') +
+      '</span></span>' +
+      '<span class="explore-discovery-title">' +
+      esc(post.title) +
+      '</span>' +
+      '<span class="explore-discovery-meta">' +
+      esc(author ? author.name : 'KURIVA community') +
+      ' · ♥ ' +
+      post.likes +
+      ' · Open discovery →</span>' +
+      '</span></button>'
+    );
+  }
+
+  function renderExploreSectionHead(title, helper) {
+    return (
+      '<div class="explore-section-head"><h3>' +
+      esc(title) +
+      '</h3>' +
+      (helper ? '<p>' + esc(helper) + '</p>' : '') +
+      '</div>'
+    );
+  }
+
+  function getExploreResults(query) {
+    var categoryResults = CATEGORIES.filter(function (c) {
+      return matchesQuery(query, [c.label, c.slug, c.desc, (c.subtopics || []).join(' ')]);
+    });
+    var offerResults = Object.keys(PRODUCTS)
+      .map(function (k) {
+        return PRODUCTS[k];
+      })
+      .filter(function (p) {
+        return matchesQuery(query, [
+          p.title,
+          p.subtitle,
+          p.partner,
+          p.domain,
+          p.category,
+          p.kind,
+          p.url,
+          (p.highlights || []).join(' '),
+        ]);
+      });
+    var creatorResults = Object.keys(PROFILES)
+      .map(function (k) {
+        return PROFILES[k];
+      })
+      .filter(function (p) {
+        return matchesQuery(query, [p.name, p.username, p.role, p.bio]);
+      });
+    var brandResults = Object.keys(PARTNERS)
+      .map(function (k) {
+        return PARTNERS[k];
+      })
+      .filter(function (pt) {
+        return matchesQuery(query, [
+          pt.name,
+          pt.domain,
+          pt.tagline,
+          pt.category,
+          pt.location,
+          (pt.highlights || []).join(' '),
+        ]);
+      });
+    var discoveryResults = state.posts.filter(function (post) {
+      var author = PROFILES[post.authorId];
+      return matchesQuery(query, [
+        post.title,
+        post.caption,
+        post.category,
+        post.location,
+        post.kind,
+        author && author.name,
+        author && author.username,
+      ]);
+    });
+    return {
+      categories: categoryResults,
+      offers: offerResults,
+      creators: creatorResults,
+      brands: brandResults,
+      discoveries: discoveryResults,
+    };
+  }
+
   function render() {
     phoneFrame.classList.toggle('is-dark', state.dark);
     var themeBtn = document.getElementById('btn-theme');
@@ -863,63 +1169,260 @@
           '</div>';
       }
     } else if (route === 'explore') {
-      var q = state.searchQuery.trim().toLowerCase();
-      var matches = Object.keys(PRODUCTS)
-        .map(function (k) { return PRODUCTS[k]; })
-        .filter(function (p) {
-          return (
-            !q ||
-            p.title.toLowerCase().indexOf(q) !== -1 ||
-            p.partner.toLowerCase().indexOf(q) !== -1 ||
-            p.category.indexOf(q) !== -1
-          );
-        });
-      html =
-        '<div class="app-header"><div><h2 class="app-header-title">Explore</h2><p class="app-header-sub">Products, places &amp; experiences</p></div></div>' +
-        '<div class="app-scroll">' +
-        '<input class="input-field" id="explore-search" value="' +
+      var queryText = state.searchQuery.trim();
+      var hasQuery = queryText.length > 0;
+      var searchResults = hasQuery
+        ? getExploreResults(queryText)
+        : { categories: [], offers: [], creators: [], brands: [], discoveries: [] };
+      var resultCount =
+        searchResults.categories.length +
+        searchResults.offers.length +
+        searchResults.creators.length +
+        searchResults.brands.length +
+        searchResults.discoveries.length;
+      var suggestionsHtml = EXPLORE_SUGGESTIONS.map(function (term) {
+        var active = queryText.toLowerCase() === term.toLowerCase();
+        return (
+          '<button class="pill-btn explore-chip' +
+          (active ? ' is-active' : '') +
+          '" data-search-tag="' +
+          esc(term) +
+          '" type="button">' +
+          esc(term) +
+          '</button>'
+        );
+      }).join('');
+      var searchBlock =
+        '<div class="explore-search-block">' +
+        '<div class="explore-search-bar"><span class="explore-search-icon" aria-hidden="true">⌕</span>' +
+        '<input id="explore-search" value="' +
         esc(state.searchQuery) +
-        '" placeholder="Search stays, coffee labs, tech, fashion..." />' +
-        '<div style="display:flex;flex-wrap:wrap;gap:6px">' +
-        ['Coorg', 'Coffee', 'Audio', 'Linen', 'Stoneware']
-          .map(function (t) {
-            return '<button class="pill-btn" data-search-tag="' + t + '" type="button">' + t + '</button>';
-          })
-          .join('') +
+        '" placeholder="Search products, stays, creators, brands..." autocomplete="off" />' +
+        (state.searchQuery.length > 0
+          ? '<button class="explore-clear-btn" data-clear-search="1" type="button" aria-label="Clear search">✕</button>'
+          : '') +
         '</div>' +
-        '<div style="font-size:15px;font-weight:700">Categories</div>' +
-        CATEGORIES.map(function (c) {
-          return (
-            '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit" data-nav="category:' +
-            c.slug +
-            '" type="button">' +
-            '<strong style="color:var(--text-primary)">' +
-            c.label +
-            '</strong><span style="font-size:12px;color:var(--text-secondary)">' +
-            c.desc +
-            '</span></button>'
-          );
-        }).join('') +
-        '<div style="font-size:15px;font-weight:700">Partner Picks</div>' +
-        (matches.length
-          ? matches
-              .map(function (p) {
+        '<p class="explore-suggestion-label">TRY A DEMO SEARCH</p>' +
+        '<div class="chip-wrap">' +
+        suggestionsHtml +
+        '</div></div>';
+
+      var exploreBody = '';
+      if (hasQuery) {
+        exploreBody += renderExploreSectionHead(
+          'Search results',
+          resultCount +
+            (resultCount === 1 ? ' match' : ' matches') +
+            ' for “' +
+            queryText +
+            '” across products, places, categories, creators, brands and discoveries.',
+        );
+        if (resultCount === 0) {
+          exploreBody +=
+            '<div class="explore-empty">' +
+            '<div style="font-size:34px" aria-hidden="true">🔍</div>' +
+            '<strong>No matches for “' +
+            esc(queryText) +
+            '”</strong>' +
+            '<p>Try a product, place, category, creator or brand — or pick one of the demo searches below.</p>' +
+            '<button class="btn-secondary" data-clear-search="1" type="button" style="width:auto;padding:10px 16px">Clear search</button>' +
+            '<p class="explore-suggestion-label" style="margin-top:4px">POPULAR DEMO SEARCHES</p>' +
+            '<div class="chip-wrap" style="justify-content:center">' +
+            EXPLORE_SUGGESTIONS.slice(0, 6)
+              .map(function (term) {
                 return (
-                  '<button class="product-chip" data-nav="product:' +
-                  p.id +
-                  '" type="button"><div class="product-chip-top"><span>' +
-                  esc(p.kind) +
-                  '</span><span>' +
-                  esc(p.price) +
-                  '</span></div><div class="product-chip-title">' +
-                  esc(p.title) +
-                  '</div><div class="product-chip-sub">' +
-                  esc(p.partner) +
-                  '</div></button>'
+                  '<button class="pill-btn explore-chip" data-search-tag="' +
+                  esc(term) +
+                  '" type="button">' +
+                  esc(term) +
+                  '</button>'
                 );
               })
-              .join('')
-          : '<div class="card"><p style="margin:0;font-size:13px;color:var(--text-secondary)">No matching results.</p></div>') +
+              .join('') +
+            '</div></div>';
+        } else {
+          exploreBody += '<div class="explore-results">';
+          if (searchResults.categories.length) {
+            exploreBody +=
+              '<div class="explore-group"><p class="explore-group-title">Categories (' +
+              searchResults.categories.length +
+              ')</p>' +
+              searchResults.categories
+                .map(function (c) {
+                  return (
+                    '<button class="explore-result-row" data-nav="category:' +
+                    esc(c.slug) +
+                    '" type="button">' +
+                    '<span class="explore-result-icon">' +
+                    c.emoji +
+                    '</span>' +
+                    '<span class="explore-discovery-body"><span class="explore-discovery-title">' +
+                    esc(c.label) +
+                    '</span><span class="explore-discovery-meta">' +
+                    esc((c.subtopics || []).join(' · ')) +
+                    '</span></span><span class="explore-result-arrow">→</span></button>'
+                  );
+                })
+                .join('') +
+              '</div>';
+          }
+          if (searchResults.offers.length) {
+            exploreBody +=
+              '<div class="explore-group"><p class="explore-group-title">Products, places &amp; experiences (' +
+              searchResults.offers.length +
+              ')</p>' +
+              searchResults.offers.map(renderProductChip).join('') +
+              '</div>';
+          }
+          if (searchResults.creators.length) {
+            exploreBody +=
+              '<div class="explore-group"><p class="explore-group-title">Creators (' +
+              searchResults.creators.length +
+              ')</p>' +
+              searchResults.creators
+                .map(function (p) {
+                  return renderCreatorCard(p, false);
+                })
+                .join('') +
+              '</div>';
+          }
+          if (searchResults.brands.length) {
+            exploreBody +=
+              '<div class="explore-group"><p class="explore-group-title">Brands &amp; businesses (' +
+              searchResults.brands.length +
+              ')</p>' +
+              searchResults.brands
+                .map(function (pt) {
+                  return renderBrandCard(pt, false);
+                })
+                .join('') +
+              '</div>';
+          }
+          if (searchResults.discoveries.length) {
+            exploreBody +=
+              '<div class="explore-group"><p class="explore-group-title">Discoveries (' +
+              searchResults.discoveries.length +
+              ')</p>' +
+              searchResults.discoveries
+                .map(function (p) {
+                  return renderDiscoveryRow(p, null);
+                })
+                .join('') +
+              '</div>';
+          }
+          exploreBody += '</div>';
+        }
+      } else {
+        var trendingPosts = state.posts
+          .slice()
+          .sort(function (a, b) {
+            return b.likes - a.likes;
+          })
+          .slice(0, 3);
+        var recentPosts = state.posts.slice(0, 4);
+        var creatorList = Object.keys(PROFILES).map(function (k) {
+          return PROFILES[k];
+        });
+        var brandList = Object.keys(PARTNERS).map(function (k) {
+          return PARTNERS[k];
+        });
+        var popularOffers = Object.keys(PRODUCTS).map(function (k) {
+          return PRODUCTS[k];
+        });
+
+        exploreBody +=
+          '<div class="explore-section">' +
+          renderExploreSectionHead(
+            'Explore by category',
+            'Five main categories — open one for related creators, products, places and discoveries.',
+          ) +
+          CATEGORIES.map(function (c) {
+            var postCount = state.posts.filter(function (p) {
+              return p.category === c.slug;
+            }).length;
+            var offerCount = popularOffers.filter(function (p) {
+              return p.category === c.slug;
+            }).length;
+            return (
+              '<button class="explore-cat-card" data-nav="category:' +
+              c.slug +
+              '" type="button">' +
+              '<span class="explore-cat-top"><span class="explore-cat-emoji">' +
+              c.emoji +
+              '</span><span class="explore-cat-title-wrap"><span class="explore-cat-title">' +
+              esc(c.label) +
+              '</span><span class="explore-cat-meta">' +
+              offerCount +
+              (offerCount === 1 ? ' pick' : ' picks') +
+              ' · ' +
+              postCount +
+              (postCount === 1 ? ' discovery' : ' discoveries') +
+              '</span></span><span class="explore-cat-arrow">→</span></span>' +
+              '<span class="explore-cat-desc">' +
+              esc(c.desc) +
+              '</span><span class="explore-subtopics">' +
+              (c.subtopics || [])
+                .map(function (subtopic) {
+                  return '<span class="explore-subtopic">' + esc(subtopic) + '</span>';
+                })
+                .join('') +
+              '</span></button>'
+            );
+          }).join('') +
+          '</div>' +
+          '<div class="explore-section">' +
+          renderExploreSectionHead(
+            'Trending discoveries',
+            'Most-liked finds across KURIVA right now.',
+          ) +
+          trendingPosts
+            .map(function (post, idx) {
+              return renderDiscoveryRow(post, 'Trending #' + (idx + 1));
+            })
+            .join('') +
+          '</div>' +
+          '<div class="explore-section">' +
+          renderExploreSectionHead(
+            'Recommended creators & brands',
+            'Independent voices and local businesses to follow and explore.',
+          ) +
+          '<div class="explore-rail">' +
+          creatorList
+            .map(function (p) {
+              return renderCreatorCard(p, true);
+            })
+            .join('') +
+          brandList
+            .map(function (pt) {
+              return renderBrandCard(pt, true);
+            })
+            .join('') +
+          '</div></div>' +
+          '<div class="explore-section">' +
+          renderExploreSectionHead(
+            'Popular products & places',
+            'Top-rated products, stays and experiences from demo partners.',
+          ) +
+          popularOffers.map(renderProductChip).join('') +
+          '</div>' +
+          '<div class="explore-section">' +
+          renderExploreSectionHead(
+            'Recently added discoveries',
+            'Fresh community finds, newest first.',
+          ) +
+          recentPosts
+            .map(function (post) {
+              return renderDiscoveryRow(post, null);
+            })
+            .join('') +
+          '</div>';
+      }
+
+      html =
+        '<div class="app-header"><div><h2 class="app-header-title">Explore</h2><p class="app-header-sub">Search products, places, creators &amp; brands</p></div></div>' +
+        '<div class="app-scroll">' +
+        searchBlock +
+        exploreBody +
         '</div>' +
         renderTabs('explore');
     } else if (route === 'create') {
@@ -1090,8 +1593,52 @@
           '</div></div>';
       }
     } else if (route.indexOf('partner:') === 0) {
-      var partnerItem = PRODUCTS[route.slice(8)];
-      if (partnerItem) {
+      var partnerKey = route.slice(8);
+      var brandPartner = PARTNERS[partnerKey];
+      var partnerItem = PRODUCTS[partnerKey];
+      if (brandPartner) {
+        var brandProducts = Object.keys(PRODUCTS)
+          .map(function (k) { return PRODUCTS[k]; })
+          .filter(function (p) { return p.partner === brandPartner.name; });
+        html =
+          '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Back</button><h2 class="app-header-title">Brand &amp; Partner</h2><span></span></div>' +
+          '<div style="background:#14122B;color:#FFF;padding:8px 12px;font-size:11px;font-weight:700;text-align:center">MOCK PARTNER SITE · ' +
+          esc(brandPartner.domain) +
+          ' · PROTOTYPE 1 DEMO</div>' +
+          '<div class="app-scroll">' +
+          '<h2 style="margin:6px 0 0;font-size:22px">' +
+          esc(brandPartner.name) +
+          '</h2><p class="post-caption">' +
+          esc(brandPartner.tagline) +
+          '</p>' +
+          '<span class="cat-tag" style="align-self:flex-start;background:var(--bg-success-soft);color:var(--text-success)">✓ Demo partner · ' +
+          esc(brandPartner.category) +
+          ' · ' +
+          esc(brandPartner.location) +
+          '</span>' +
+          '<div class="card"><strong style="font-size:14px">Partner highlights</strong>' +
+          brandPartner.highlights
+            .map(function (h) {
+              return '<div style="font-size:13px">✓ ' + esc(h) + '</div>';
+            })
+            .join('') +
+          '</div>' +
+          (brandProducts.length
+            ? '<div class="explore-section">' +
+              renderExploreSectionHead(
+                'Featured picks',
+                'Products and experiences from this demo partner.',
+              ) +
+              brandProducts.map(renderProductChip).join('') +
+              '</div>'
+            : '') +
+          '<button class="btn-primary" disabled style="opacity:0.5" type="button">' +
+          esc(brandPartner.ctaLabel) +
+          ' · Disabled (Demo)</button>' +
+          '<p class="post-caption" style="text-align:center">Checkout &amp; live partner actions are intentionally disabled in Prototype 1.</p>' +
+          '<button class="btn-secondary" data-back="1" type="button">← Return to KURIVA</button>' +
+          '</div>';
+      } else if (partnerItem) {
         html =
           '<div style="background:#14122B;color:#FFF;padding:8px 12px;font-size:11px;font-weight:700;text-align:center">MOCK PARTNER SITE · ' +
           esc(partnerItem.domain) +
@@ -1113,14 +1660,115 @@
       }
     } else if (route.indexOf('category:') === 0) {
       var slug = route.slice(9);
+      var catMeta = CATEGORIES.filter(function (c) { return c.slug === slug; })[0];
       var catPosts = state.posts.filter(function (p) { return p.category === slug; });
-      html =
-        '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Back</button><h2 class="app-header-title" style="text-transform:capitalize">' +
-        esc(slug) +
-        '</h2><span></span></div>' +
-        '<div class="app-scroll">' +
-        catPosts.map(renderPostCard).join('') +
-        '</div>';
+      var catProducts = Object.keys(PRODUCTS)
+        .map(function (k) { return PRODUCTS[k]; })
+        .filter(function (p) { return p.category === slug; });
+      var catBrands = Object.keys(PARTNERS)
+        .map(function (k) { return PARTNERS[k]; })
+        .filter(function (pt) { return pt.category === slug; });
+      var catCreatorIds = {};
+      catPosts.forEach(function (p) { catCreatorIds[p.authorId] = true; });
+      var catCreators = Object.keys(PROFILES)
+        .map(function (k) { return PROFILES[k]; })
+        .filter(function (p) { return catCreatorIds[p.id]; });
+      if (catMeta) {
+        html =
+          '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Explore</button><h2 class="app-header-title">' +
+          esc(catMeta.label) +
+          '</h2><span></span></div>' +
+          '<div class="app-scroll">' +
+          '<div class="explore-hero">' +
+          '<div class="explore-hero-top"><span class="explore-hero-emoji">' +
+          catMeta.emoji +
+          '</span><span><span class="explore-hero-kicker">CATEGORY DISCOVERY</span><h2>' +
+          esc(catMeta.label) +
+          '</h2></span></div>' +
+          '<p class="explore-hero-desc">' +
+          esc(catMeta.desc) +
+          '</p>' +
+          '<span class="explore-hero-meta">' +
+          catProducts.length +
+          (catProducts.length === 1 ? ' pick' : ' picks') +
+          ' · ' +
+          catPosts.length +
+          (catPosts.length === 1 ? ' discovery' : ' discoveries') +
+          '</span>' +
+          '<p class="explore-suggestion-label">EXPLORE WITHIN</p>' +
+          '<div class="chip-wrap">' +
+          (catMeta.subtopics || [])
+            .map(function (subtopic) {
+              return '<span class="explore-subtopic">' + esc(subtopic) + '</span>';
+            })
+            .join('') +
+          '</div></div>' +
+          '<div class="explore-section">' +
+          renderExploreSectionHead(
+            'Recommended creators & brands',
+            'People and businesses sharing ' + catMeta.label.toLowerCase() + ' discoveries.',
+          ) +
+          (catCreators.length
+            ? '<p class="explore-group-title">Creators</p><div class="explore-rail">' +
+              catCreators
+                .map(function (p) {
+                  return renderCreatorCard(p, true);
+                })
+                .join('') +
+              '</div>'
+            : '') +
+          (catBrands.length
+            ? '<p class="explore-group-title">Brands &amp; businesses</p><div class="explore-rail">' +
+              catBrands
+                .map(function (pt) {
+                  return renderBrandCard(pt, true);
+                })
+                .join('') +
+              '</div>'
+            : '') +
+          (!catCreators.length && !catBrands.length
+            ? '<p class="post-caption">No creator or brand recommendations yet.</p>'
+            : '') +
+          '</div>' +
+          '<div class="explore-section">' +
+          renderExploreSectionHead(
+            'Product & place picks',
+            'Featured products, stays and experiences in ' + catMeta.label + '.',
+          ) +
+          (catProducts.length
+            ? catProducts.map(renderProductChip).join('')
+            : '<div class="card"><p class="post-caption" style="margin:0">No picks yet in this category.</p></div>') +
+          '</div>' +
+          '<div class="explore-section">' +
+          renderExploreSectionHead(
+            'Discoveries in ' + catMeta.label,
+            'Community posts, guides and reviews from this category.',
+          ) +
+          (catPosts.length
+            ? catPosts.map(renderPostCard).join('')
+            : '<div class="card"><p class="post-caption" style="margin:0">No discoveries yet in this category.</p></div>') +
+          '</div>' +
+          '<div class="explore-section">' +
+          renderExploreSectionHead('Browse another category', 'All five main KURIVA categories.') +
+          '<div class="chip-wrap">' +
+          CATEGORIES.filter(function (c) {
+            return c.slug !== slug;
+          })
+            .map(function (c) {
+              return (
+                '<button class="pill-btn explore-chip" data-nav="category:' +
+                c.slug +
+                '" type="button">' +
+                c.emoji +
+                ' ' +
+                esc(c.label) +
+                '</button>'
+              );
+            })
+            .join('') +
+          '</div></div>' +
+          '</div>';
+      }
     } else if (route.indexOf('profile:') === 0) {
       var uname = route.slice(8);
       var prof = Object.keys(PROFILES)
@@ -1509,6 +2157,14 @@
         render();
       });
     });
+    viewport.querySelectorAll('[data-clear-search]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.searchQuery = '';
+        render();
+        var next = document.getElementById('explore-search');
+        if (next) next.focus();
+      });
+    });
 
     var pubBtn = document.getElementById('btn-publish');
     if (pubBtn) {
@@ -1528,6 +2184,7 @@
           productId: null,
           likes: 1,
           emoji: '✨',
+          timeAgo: 'Just now',
           comments: [],
         });
         state.feedFilter = 'all';

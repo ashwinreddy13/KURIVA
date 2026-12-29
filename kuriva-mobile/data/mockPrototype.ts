@@ -416,6 +416,19 @@ export const REPORT_REASONS: readonly string[] = [
   'Inappropriate or unsafe content',
 ];
 
+export const EXPLORE_SEARCH_SUGGESTIONS: readonly string[] = [
+  'Heritage stay',
+  'Coffee',
+  'Linen',
+  'Headphones',
+  'Stoneware',
+  'Maya Lin',
+  'Atelier Veda',
+  'Fashion',
+  'Beauty',
+  'Home Living',
+];
+
 export const MOCK_REELS: readonly ReelItem[] = [
   {
     id: 'reel_01',

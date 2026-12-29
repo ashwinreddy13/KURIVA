@@ -74,6 +74,7 @@ interface PrototypeContextValue {
   getPartner: (partnerId: string) => PartnerInfo | undefined;
   products: readonly Product[];
   profiles: readonly Profile[];
+  partners: readonly PartnerInfo[];
 }
 
 const PrototypeContext = createContext<PrototypeContextValue | null>(null);
@@ -352,6 +353,7 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       getPartner,
       products: MOCK_PRODUCTS,
       profiles: MOCK_PROFILES,
+      partners: MOCK_PARTNERS,
     }),
     [
       themeMode,
