@@ -1,4 +1,12 @@
-import type { Collection, PartnerInfo, Post, Product, Profile } from '@/types/domain';
+import type {
+  Collection,
+  MessageThread,
+  PartnerInfo,
+  Post,
+  Product,
+  Profile,
+  ReelItem,
+} from '@/types/domain';
 
 export const MOCK_PROFILES: readonly Profile[] = [
   {
@@ -399,4 +407,124 @@ export const REPORT_REASONS: readonly string[] = [
   'Broken or suspicious external link',
   'Spam or repetitive promotion',
   'Inappropriate or unsafe content',
+];
+
+export const MOCK_REELS: readonly ReelItem[] = [
+  {
+    id: 'reel_01',
+    authorId: 'u_arjun',
+    title: '60 seconds at Kaveri Courtyard, Coorg',
+    caption:
+      'Morning mist on the veranda, estate trail walk, and why slow stays beat busy resorts.',
+    category: 'travel',
+    durationLabel: '0:48',
+    locationLabel: 'Coorg, Karnataka',
+    productId: 'prod_courtyard_stay',
+    likesCount: 842,
+    commentsCount: 34,
+    heroEmoji: '🌿',
+    backdropHex: '#133C2E',
+  },
+  {
+    id: 'reel_02',
+    authorId: 'u_solaris',
+    title: 'Pour-over bloom: washed vs honey process',
+    caption: 'Side-by-side extraction at our Saturday Cupping Lab in Indiranagar.',
+    category: 'food',
+    durationLabel: '0:36',
+    locationLabel: 'Bengaluru',
+    productId: 'prod_cupping_flight',
+    likesCount: 615,
+    commentsCount: 21,
+    heroEmoji: '☕',
+    backdropHex: '#3D201B',
+  },
+  {
+    id: 'reel_03',
+    authorId: 'u_kenji',
+    title: '30-second earpad swap on Koto M1',
+    caption: 'Zero glue, magnetic acoustic seal, and modular cables built to last years.',
+    category: 'technology',
+    durationLabel: '0:29',
+    locationLabel: 'Studio Desk',
+    productId: 'prod_koto_headphones',
+    likesCount: 1120,
+    commentsCount: 48,
+    heroEmoji: '🎧',
+    backdropHex: '#14122B',
+  },
+  {
+    id: 'reel_04',
+    authorId: 'u_maya',
+    title: 'Packing a 3-day carry-on with one linen trench',
+    caption: 'How unlined 240gsm flax linen folds flat without creasing on coastal flights.',
+    category: 'fashion',
+    durationLabel: '0:42',
+    locationLabel: 'Mumbai',
+    productId: 'prod_trench',
+    likesCount: 530,
+    commentsCount: 19,
+    heroEmoji: '🧥',
+    backdropHex: '#241E66',
+  },
+];
+
+export const INITIAL_MESSAGES: readonly MessageThread[] = [
+  {
+    id: 'msg_01',
+    participantId: 'u_arjun',
+    lastMessage: 'East-facing veranda gets the best morning light!',
+    timeAgo: '12m',
+    unread: true,
+    messages: [
+      {
+        id: 'm1',
+        sender: 'me',
+        text: 'Hey Arjun, is the Wi-Fi at Kaveri House reliable for video calls?',
+        timeAgo: '20m',
+      },
+      {
+        id: 'm2',
+        sender: 'them',
+        text: 'Yes! Tested 90 Mbps fibre on the east-facing veranda.',
+        timeAgo: '15m',
+      },
+      {
+        id: 'm3',
+        sender: 'them',
+        text: 'East-facing veranda gets the best morning light!',
+        timeAgo: '12m',
+      },
+    ],
+  },
+  {
+    id: 'msg_02',
+    participantId: 'u_solaris',
+    lastMessage: 'Saturday 11 AM cupping table has 2 seats left.',
+    timeAgo: '2h',
+    unread: false,
+    messages: [
+      {
+        id: 'm4',
+        sender: 'them',
+        text: 'Saturday 11 AM cupping table has 2 seats left.',
+        timeAgo: '2h',
+      },
+    ],
+  },
+  {
+    id: 'msg_03',
+    participantId: 'u_kenji',
+    lastMessage: 'I can share the EQ preset for the Koto M1 if you pick one up.',
+    timeAgo: '1d',
+    unread: false,
+    messages: [
+      {
+        id: 'm5',
+        sender: 'them',
+        text: 'I can share the EQ preset for the Koto M1 if you pick one up.',
+        timeAgo: '1d',
+      },
+    ],
+  },
 ];

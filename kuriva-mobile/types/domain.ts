@@ -76,6 +76,35 @@ export interface Collection {
   itemIds: string[];
 }
 
+export interface ReelItem {
+  id: string;
+  authorId: string;
+  title: string;
+  caption: string;
+  category: CategorySlug;
+  durationLabel: string;
+  locationLabel?: string;
+  productId: string | null;
+  likesCount: number;
+  commentsCount: number;
+  heroEmoji: string;
+  backdropHex: string;
+}
+
+export interface MessageThread {
+  id: string;
+  participantId: string;
+  lastMessage: string;
+  timeAgo: string;
+  unread: boolean;
+  messages: {
+    id: string;
+    sender: 'me' | 'them';
+    text: string;
+    timeAgo: string;
+  }[];
+}
+
 export type AsyncStatus = 'idle' | 'loading' | 'success' | 'empty' | 'error';
 
 export interface AsyncState<T> {

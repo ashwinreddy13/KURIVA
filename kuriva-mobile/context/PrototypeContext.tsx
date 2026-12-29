@@ -4,18 +4,22 @@ import { useColorScheme } from 'react-native';
 import type { CategorySlug } from '@/constants/categories';
 import {
   INITIAL_COLLECTIONS,
+  INITIAL_MESSAGES,
   MOCK_PARTNERS,
   MOCK_POSTS,
   MOCK_PRODUCTS,
   MOCK_PROFILES,
+  MOCK_REELS,
 } from '@/data/mockPrototype';
 import type {
   Collection,
   DiscoveryKind,
+  MessageThread,
   PartnerInfo,
   Post,
   Product,
   Profile,
+  ReelItem,
 } from '@/types/domain';
 
 export type ThemeMode = 'light' | 'dark';
@@ -39,6 +43,14 @@ interface PrototypeContextValue {
   posts: Post[];
   likedPostIds: string[];
   toggleLike: (postId: string) => void;
+  addCommentToPost: (postId: string, text: string) => void;
+  reels: ReelItem[];
+  likedReelIds: string[];
+  toggleReelLike: (reelId: string) => void;
+  messages: MessageThread[];
+  unreadMessagesCount: number;
+  markThreadRead: (threadId: string) => void;
+  sendMessage: (threadId: string, text: string) => void;
   collections: Collection[];
   toggleSaveItem: (itemId: string, collectionId: string) => void;
   createCollection: (name: string) => Collection;
@@ -66,6 +78,9 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   ]);
   const [posts, setPosts] = useState<Post[]>([...MOCK_POSTS]);
   const [likedPostIds, setLikedPostIds] = useState<string[]>(['post_01']);
+  const [reels, setReels] = useState<ReelItem[]>([...MOCK_REELS]);
+  const [likedReelIds, setLikedReelIds] = useState<string[]>(['reel_01']);
+  const [messages, setMessages] = useState<MessageThread[]>([...INITIAL_MESSAGES]);
   const [collections, setCollections] = useState<Collection[]>([...INITIAL_COLLECTIONS]);
   const [reportedTargets, setReportedTargets] = useState<Record<string, string>>({});
 
@@ -98,6 +113,74 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       return exists ? prev.filter((id) => id !== postId) : [...prev, postId];
     });
   }, []);
+
+  const addCommentToPost = useCallback((postId: string, text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setPosts((currentPosts) =>
+      currentPosts.map((p) =>
+        p.id === postId
+          ? {
+              ...p,
+              comments: [
+                ...p.comments,
+                {
+                  id: `c_${Date.now()}`,
+                  authorName: 'Maya Lin',
+                  authorHandle: 'maya.lin',
+                  text: trimmed,
+                  timeAgo: 'Just now',
+                },
+              ],
+            }
+          : p,
+      ),
+    );
+  }, []);
+
+  const toggleReelLike = useCallback((reelId: string) => {
+    setLikedReelIds((prev) => {
+      const exists = prev.includes(reelId);
+      setReels((currentReels) =>
+        currentReels.map((r) =>
+          r.id === reelId ? { ...r, likesCount: r.likesCount + (exists ? -1 : 1) } : r,
+        ),
+      );
+      return exists ? prev.filter((id) => id !== reelId) : [...prev, reelId];
+    });
+  }, []);
+
+  const markThreadRead = useCallback((threadId: string) => {
+    setMessages((prev) => prev.map((t) => (t.id === threadId ? { ...t, unread: false } : t)));
+  }, []);
+
+  const sendMessage = useCallback((threadId: string, text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setMessages((prev) =>
+      prev.map((t) =>
+        t.id === threadId
+          ? {
+              ...t,
+              unread: false,
+              lastMessage: trimmed,
+              timeAgo: 'Just now',
+              messages: [
+                ...t.messages,
+                {
+                  id: `m_${Date.now()}`,
+                  sender: 'me',
+                  text: trimmed,
+                  timeAgo: 'Just now',
+                },
+              ],
+            }
+          : t,
+      ),
+    );
+  }, []);
+
+  const unreadMessagesCount = useMemo(() => messages.filter((m) => m.unread).length, [messages]);
 
   const toggleSaveItem = useCallback((itemId: string, collectionId: string) => {
     setCollections((prev) =>
@@ -184,6 +267,14 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       posts,
       likedPostIds,
       toggleLike,
+      addCommentToPost,
+      reels,
+      likedReelIds,
+      toggleReelLike,
+      messages,
+      unreadMessagesCount,
+      markThreadRead,
+      sendMessage,
       collections,
       toggleSaveItem,
       createCollection,
@@ -208,6 +299,14 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       posts,
       likedPostIds,
       toggleLike,
+      addCommentToPost,
+      reels,
+      likedReelIds,
+      toggleReelLike,
+      messages,
+      unreadMessagesCount,
+      markThreadRead,
+      sendMessage,
       collections,
       toggleSaveItem,
       createCollection,

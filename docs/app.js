@@ -158,6 +158,96 @@
     },
   ];
 
+  var REELS = [
+    {
+      id: 'reel_01',
+      authorId: 'u_arjun',
+      title: '60 seconds at Kaveri Courtyard, Coorg',
+      caption: 'Morning mist on the veranda, estate trail walk, and why slow stays beat busy resorts.',
+      category: 'travel',
+      duration: '0:48',
+      location: 'Coorg, Karnataka',
+      productId: 'prod_courtyard_stay',
+      likes: 842,
+      emoji: '🌿',
+      backdrop: '#133C2E',
+    },
+    {
+      id: 'reel_02',
+      authorId: 'u_solaris',
+      title: 'Pour-over bloom: washed vs honey process',
+      caption: 'Side-by-side extraction at our Saturday Cupping Lab in Indiranagar.',
+      category: 'food',
+      duration: '0:36',
+      location: 'Bengaluru',
+      productId: 'prod_cupping_flight',
+      likes: 615,
+      emoji: '☕',
+      backdrop: '#3D201B',
+    },
+    {
+      id: 'reel_03',
+      authorId: 'u_kenji',
+      title: '30-second earpad swap on Koto M1',
+      caption: 'Zero glue, magnetic acoustic seal, and modular cables built to last years.',
+      category: 'technology',
+      duration: '0:29',
+      location: 'Studio Desk',
+      productId: 'prod_koto_headphones',
+      likes: 1120,
+      emoji: '🎧',
+      backdrop: '#14122B',
+    },
+    {
+      id: 'reel_04',
+      authorId: 'u_maya',
+      title: 'Packing a 3-day carry-on with one linen trench',
+      caption: 'How unlined 240gsm flax linen folds flat without creasing on coastal flights.',
+      category: 'fashion',
+      duration: '0:42',
+      location: 'Mumbai',
+      productId: 'prod_trench',
+      likes: 530,
+      emoji: '🧥',
+      backdrop: '#241E66',
+    },
+  ];
+
+  var INITIAL_MESSAGES = [
+    {
+      id: 'msg_01',
+      participantId: 'u_arjun',
+      lastMessage: 'East-facing veranda gets the best morning light!',
+      timeAgo: '12m',
+      unread: true,
+      messages: [
+        { sender: 'me', text: 'Hey Arjun, is the Wi-Fi at Kaveri House reliable for calls?', timeAgo: '20m' },
+        { sender: 'them', text: 'Yes! Tested 90 Mbps fibre on the east-facing veranda.', timeAgo: '15m' },
+        { sender: 'them', text: 'East-facing veranda gets the best morning light!', timeAgo: '12m' },
+      ],
+    },
+    {
+      id: 'msg_02',
+      participantId: 'u_solaris',
+      lastMessage: 'Saturday 11 AM cupping table has 2 seats left.',
+      timeAgo: '2h',
+      unread: false,
+      messages: [
+        { sender: 'them', text: 'Saturday 11 AM cupping table has 2 seats left.', timeAgo: '2h' },
+      ],
+    },
+    {
+      id: 'msg_03',
+      participantId: 'u_kenji',
+      lastMessage: 'I can share the EQ preset for the Koto M1 if you pick one up.',
+      timeAgo: '1d',
+      unread: false,
+      messages: [
+        { sender: 'them', text: 'I can share the EQ preset for the Koto M1 if you pick one up.', timeAgo: '1d' },
+      ],
+    },
+  ];
+
   var state = {
     dark: false,
     route: 'onboarding',
@@ -167,6 +257,13 @@
     interests: ['travel', 'food', 'technology'],
     posts: INITIAL_POSTS.map(function (p) { return Object.assign({}, p); }),
     liked: { post_01: true },
+    reels: REELS.map(function (r) { return Object.assign({}, r); }),
+    likedReels: { reel_01: true },
+    sharedReelId: null,
+    messages: INITIAL_MESSAGES.map(function (m) {
+      return Object.assign({}, m, { messages: m.messages.slice() });
+    }),
+    activeThreadId: null,
     collections: [
       { id: 'col_1', name: 'Weekend Escapes', items: ['prod_courtyard_stay', 'prod_cupping_flight'] },
       { id: 'col_2', name: 'Studio & Desk', items: ['prod_koto_headphones'] },
@@ -197,7 +294,7 @@
   }
 
   function goBack() {
-    state.route = state.history.pop() || 'feed';
+    state.route = state.history.pop() || 'home';
     render();
   }
 
@@ -209,9 +306,9 @@
 
   function renderTabs(activeTab) {
     var tabs = [
-      { id: 'feed', icon: '⌂', label: 'Feed' },
+      { id: 'home', icon: '⌂', label: 'Home' },
+      { id: 'reels', icon: '▶', label: 'Reels' },
       { id: 'explore', icon: '⌕', label: 'Explore' },
-      { id: 'create', icon: '＋', label: 'Create' },
       { id: 'saved', icon: '★', label: 'Saved' },
       { id: 'profile', icon: '☺', label: 'Profile' },
     ];
@@ -330,6 +427,7 @@
     var themeBtn = document.getElementById('btn-theme');
     themeBtn.textContent = state.dark ? '☀ Light mode' : '☾ Dark mode';
 
+    state.history = state.history || [];
     var route = state.route;
     var html = '';
 
@@ -363,16 +461,21 @@
           );
         }).join('') +
         '</div></div>' +
-        '<button class="btn-primary" data-nav="feed" type="button">Continue to Discovery Feed →</button>' +
+        '<button class="btn-primary" data-nav="home" type="button">Continue to Home Feed →</button>' +
         '</div>';
-    } else if (route === 'feed') {
+    } else if (route === 'home' || route === 'feed') {
+      var unreadCount = state.messages.filter(function (m) { return m.unread; }).length;
       var list = state.posts.filter(function (p) {
         return state.feedFilter === 'all' || p.category === state.feedFilter;
       });
       html =
         '<div class="app-header"><div style="width:96px;color:var(--text-primary)">' +
         LOGO_SVG +
-        '</div><span class="app-header-sub">Discovery Feed</span></div>' +
+        '</div><div class="header-actions">' +
+        '<button class="hdr-icon-btn is-create" data-nav="create" type="button" title="Create discovery" aria-label="Create discovery">＋</button>' +
+        '<button class="hdr-icon-btn" data-nav="messages" type="button" title="Messages" aria-label="Messages">✉' +
+        (unreadCount > 0 ? '<span class="unread-dot"></span>' : '') +
+        '</button></div></div>' +
         '<div class="filter-strip">' +
         '<button class="pill-btn' +
         (state.feedFilter === 'all' ? ' is-active' : '') +
@@ -392,7 +495,156 @@
         '<div class="app-scroll">' +
         list.map(renderPostCard).join('') +
         '</div>' +
-        renderTabs('feed');
+        renderTabs('home');
+    } else if (route === 'reels') {
+      html =
+        '<div class="app-header"><div><h2 class="app-header-title">Reels</h2><p class="app-header-sub">Short-form discovery clips</p></div></div>' +
+        '<div class="app-scroll">' +
+        state.reels
+          .map(function (reel) {
+            var author = PROFILES[reel.authorId];
+            var prod = reel.productId ? PRODUCTS[reel.productId] : null;
+            var liked = !!state.likedReels[reel.id];
+            var saved = prod ? isSaved(prod.id) : false;
+            return (
+              '<article class="reel-card" style="background:' +
+              reel.backdrop +
+              '">' +
+              '<div class="post-head"><span class="cat-tag" style="background:rgba(255,255,255,0.18);color:#FFF">' +
+              esc(reel.category) +
+              '</span><span class="cat-tag" style="background:rgba(0,0,0,0.35);color:#FFF">▶ ' +
+              esc(reel.duration) +
+              '</span></div>' +
+              '<div style="text-align:center;padding:24px 0"><div style="font-size:48px">' +
+              reel.emoji +
+              '</div><div style="font-size:12px;opacity:0.8">' +
+              esc(reel.location) +
+              '</div></div>' +
+              '<div style="display:flex;align-items:flex-end;gap:10px">' +
+              '<div style="flex:1">' +
+              '<button class="author-btn" data-nav="profile:' +
+              esc(author.username) +
+              '" type="button" style="margin-bottom:6px"><span class="avatar" style="background:' +
+              author.bg +
+              ';width:26px;height:26px;font-size:10px">' +
+              author.initials +
+              '</span><span style="font-size:12px;font-weight:700;color:#FFF">@' +
+              esc(author.username) +
+              ' ✓</span></button>' +
+              '<h3 style="margin:0 0 4px;font-size:16px">' +
+              esc(reel.title) +
+              '</h3><p style="margin:0;font-size:12px;opacity:0.86;line-height:1.4">' +
+              esc(reel.caption) +
+              '</p></div>' +
+              '<div class="reel-rail">' +
+              '<button class="reel-rail-btn" data-like-reel="' +
+              reel.id +
+              '" type="button"><span style="color:' +
+              (liked ? '#FF6B4A' : '#FFF') +
+              '">' +
+              (liked ? '♥' : '♡') +
+              '</span><span>' +
+              reel.likes +
+              '</span></button>' +
+              (prod
+                ? '<button class="reel-rail-btn" data-open-save="' +
+                  prod.id +
+                  '" type="button"><span style="color:' +
+                  (saved ? '#A69FFF' : '#FFF') +
+                  '">' +
+                  (saved ? '★' : '☆') +
+                  '</span><span>' +
+                  (saved ? 'Saved' : 'Save') +
+                  '</span></button>'
+                : '') +
+              '<button class="reel-rail-btn" data-share-reel="' +
+              reel.id +
+              '" type="button"><span>↗</span><span>' +
+              (state.sharedReelId === reel.id ? 'Copied' : 'Share') +
+              '</span></button>' +
+              '</div></div>' +
+              (prod
+                ? '<button class="product-chip" data-nav="product:' +
+                  prod.id +
+                  '" type="button"><div class="product-chip-top"><span>' +
+                  esc(prod.kind) +
+                  '</span><span>' +
+                  esc(prod.price) +
+                  '</span></div><div class="product-chip-title">' +
+                  esc(prod.title) +
+                  '</div><div class="product-chip-sub">' +
+                  esc(prod.partner) +
+                  ' · View details →</div></button>'
+                : '') +
+              '</article>'
+            );
+          })
+          .join('') +
+        '</div>' +
+        renderTabs('reels');
+    } else if (route === 'messages') {
+      var activeThread = state.activeThreadId
+        ? state.messages.find(function (m) { return m.id === state.activeThreadId; })
+        : null;
+      if (activeThread) {
+        var part = PROFILES[activeThread.participantId];
+        html =
+          '<div class="app-header"><button class="back-btn" id="btn-back-inbox" type="button">← Inbox</button><h2 class="app-header-title">' +
+          esc(part.name) +
+          '</h2><span></span></div>' +
+          '<div class="app-scroll">' +
+          activeThread.messages
+            .map(function (m) {
+              var isMe = m.sender === 'me';
+              return (
+                '<div style="align-self:' +
+                (isMe ? 'flex-end' : 'flex-start') +
+                ';max-width:82%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.4;' +
+                (isMe
+                  ? 'background:var(--indigo);color:#FFF;'
+                  : 'background:var(--bg-surface);border:1px solid var(--border-subtle);color:var(--text-primary);') +
+                '">' +
+                esc(m.text) +
+                '<div style="font-size:10px;opacity:0.7;margin-top:3px">' +
+                esc(m.timeAgo) +
+                '</div></div>'
+              );
+            })
+            .join('') +
+          '</div>' +
+          '<div style="display:flex;gap:8px;padding:10px 12px;background:var(--bg-surface);border-top:1px solid var(--border-subtle)">' +
+          '<input class="input-field" id="msg-draft" placeholder="Message creator or partner..." />' +
+          '<button class="btn-primary" id="btn-send-msg" style="width:auto;padding:10px 14px" type="button">Send</button></div>';
+      } else {
+        html =
+          '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Home</button><h2 class="app-header-title">Messages</h2><span></span></div>' +
+          '<div class="app-scroll">' +
+          state.messages
+            .map(function (t) {
+              var p = PROFILES[t.participantId];
+              return (
+                '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit;flex-direction:row;align-items:center;gap:10px" data-open-thread="' +
+                t.id +
+                '" type="button">' +
+                '<span class="avatar" style="background:' +
+                p.bg +
+                '">' +
+                p.initials +
+                '</span>' +
+                '<span style="flex:1;min-width:0"><div class="post-head"><strong style="font-size:14px;color:var(--text-primary)">' +
+                esc(p.name) +
+                '</strong><span style="font-size:11px;color:var(--text-tertiary)">' +
+                esc(t.timeAgo) +
+                '</span></div><div style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
+                esc(t.lastMessage) +
+                '</div></span>' +
+                (t.unread ? '<span style="width:8px;height:8px;border-radius:999px;background:var(--coral)"></span>' : '') +
+                '</button>'
+              );
+            })
+            .join('') +
+          '</div>';
+      }
     } else if (route === 'explore') {
       var q = state.searchQuery.trim().toLowerCase();
       var matches = Object.keys(PRODUCTS)
@@ -455,7 +707,7 @@
         renderTabs('explore');
     } else if (route === 'create') {
       html =
-        '<div class="app-header"><div><h2 class="app-header-title">Create Discovery</h2><p class="app-header-sub">Share a product, place, or service</p></div></div>' +
+        '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Back</button><h2 class="app-header-title">Create Discovery</h2><span></span></div>' +
         '<div class="app-scroll">' +
         '<label style="font-size:13px;font-weight:700">Headline</label>' +
         '<input class="input-field" id="create-title" placeholder="e.g., Hidden rooftop bakery in Bandra..." />' +
@@ -468,8 +720,7 @@
         '<label style="font-size:13px;font-weight:700">Why you recommend it</label>' +
         '<textarea class="textarea-field" id="create-caption" rows="4" placeholder="Share honest context..."></textarea>' +
         '<button class="btn-primary" id="btn-publish" type="button">Publish Discovery</button>' +
-        '</div>' +
-        renderTabs('create');
+        '</div>';
     } else if (route === 'saved') {
       html =
         '<div class="app-header"><div><h2 class="app-header-title">Saved Collections</h2><p class="app-header-sub">Curated lists</p></div></div>' +
@@ -834,7 +1085,62 @@
           comments: [],
         });
         state.feedFilter = 'all';
-        navigate('feed', false);
+        navigate('home', false);
+      });
+    }
+
+    viewport.querySelectorAll('[data-like-reel]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var id = el.getAttribute('data-like-reel');
+        var reel = state.reels.find(function (r) { return r.id === id; });
+        if (!reel) return;
+        state.likedReels[id] = !state.likedReels[id];
+        reel.likes += state.likedReels[id] ? 1 : -1;
+        render();
+      });
+    });
+
+    viewport.querySelectorAll('[data-share-reel]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.sharedReelId = el.getAttribute('data-share-reel');
+        render();
+        setTimeout(function () {
+          state.sharedReelId = null;
+          render();
+        }, 1600);
+      });
+    });
+
+    viewport.querySelectorAll('[data-open-thread]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var tid = el.getAttribute('data-open-thread');
+        var thread = state.messages.find(function (m) { return m.id === tid; });
+        if (thread) thread.unread = false;
+        state.activeThreadId = tid;
+        render();
+      });
+    });
+
+    var backInboxBtn = document.getElementById('btn-back-inbox');
+    if (backInboxBtn) {
+      backInboxBtn.addEventListener('click', function () {
+        state.activeThreadId = null;
+        render();
+      });
+    }
+
+    var sendMsgBtn = document.getElementById('btn-send-msg');
+    if (sendMsgBtn) {
+      sendMsgBtn.addEventListener('click', function () {
+        var draftEl = document.getElementById('msg-draft');
+        var txt = (draftEl && draftEl.value ? draftEl.value : '').trim();
+        if (!txt) return;
+        var thread = state.messages.find(function (m) { return m.id === state.activeThreadId; });
+        if (!thread) return;
+        thread.lastMessage = txt;
+        thread.timeAgo = 'Just now';
+        thread.messages.push({ sender: 'me', text: txt, timeAgo: 'Just now' });
+        render();
       });
     }
 

@@ -14,7 +14,7 @@ import { useTheme } from '@/hooks/useTheme';
 export default function FeedScreen() {
   const router = useRouter();
   const { colors } = useTheme();
-  const { posts, getAuthor, getProduct } = usePrototype();
+  const { posts, getAuthor, getProduct, unreadMessagesCount } = usePrototype();
   const [activeCategory, setActiveCategory] = useState<'all' | CategorySlug>('all');
   const [saveTarget, setSaveTarget] = useState<{ id: string; title: string } | null>(null);
 
@@ -25,7 +25,40 @@ export default function FeedScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bgCanvas }]}>
-      <HeaderBar showLogo subtitle={BRAND.tagline} />
+      <HeaderBar
+        showLogo
+        subtitle={BRAND.tagline}
+        rightActions={
+          <View style={styles.headerActions}>
+            <Pressable
+              onPress={() => router.push('/create')}
+              accessibilityRole="button"
+              accessibilityLabel="Create discovery"
+              style={[styles.iconAction, { backgroundColor: colors.brandIndigo }]}
+            >
+              <Text style={styles.createPlus}>＋</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push('/messages')}
+              accessibilityRole="button"
+              accessibilityLabel="Open messages"
+              style={[
+                styles.iconAction,
+                {
+                  backgroundColor: colors.bgMuted,
+                  borderColor: colors.borderSubtle,
+                  borderWidth: 1,
+                },
+              ]}
+            >
+              <Text style={[styles.msgIcon, { color: colors.textPrimary }]}>✉</Text>
+              {unreadMessagesCount > 0 ? (
+                <View style={[styles.badgeDot, { backgroundColor: colors.brandCoral }]} />
+              ) : null}
+            </Pressable>
+          </View>
+        }
+      />
 
       <ScrollView
         horizontal
@@ -123,6 +156,37 @@ export default function FeedScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  iconAction: {
+    width: 34,
+    height: 34,
+    borderRadius: RADII.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  createPlus: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '700',
+    lineHeight: 20,
+  },
+  msgIcon: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  badgeDot: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    width: 8,
+    height: 8,
+    borderRadius: RADII.pill,
   },
   filterBar: {
     maxHeight: 52,

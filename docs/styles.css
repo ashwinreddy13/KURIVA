@@ -127,7 +127,7 @@ html, body {
 .phone-column { display: flex; justify-content: center; }
 .phone-frame {
   width: 390px;
-  height: 820px;
+  height: 844px;
   border-radius: 44px;
   border: 10px solid #262344;
   background: var(--bg-canvas);
@@ -168,6 +168,72 @@ html, body {
   border-bottom: 1px solid var(--border-subtle);
   gap: 8px;
 }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hdr-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  font-family: inherit;
+}
+.hdr-icon-btn.is-create {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #FFFFFF;
+  font-size: 18px;
+}
+.unread-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--coral);
+}
+.reel-card {
+  border-radius: 18px;
+  padding: 16px;
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 430px;
+}
+.reel-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.reel-rail-btn {
+  background: none;
+  border: none;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.reel-rail-btn span:first-child { font-size: 20px; }
 .app-header-title { font-size: 17px; font-weight: 700; margin: 0; }
 .app-header-sub { font-size: 11px; color: var(--text-secondary); margin: 0; }
 .back-btn {
@@ -446,9 +512,14 @@ html, body {
 .guide-notes code { color: #FF9880; }
 
 @media (max-width: 900px) {
-  .workspace { grid-template-columns: 1fr; }
-  .demo-guide { order: -1; }
+  .workspace { grid-template-columns: 1fr; padding: 16px 12px 36px; gap: 20px; }
 }
-@media (max-width: 440px) {
-  .phone-frame { width: 100%; height: 780px; border-width: 6px; border-radius: 30px; }
+@media (max-width: 480px) {
+  .phone-frame {
+    width: 100%;
+    max-width: 390px;
+    height: min(844px, calc(100dvh - 84px));
+    border-width: 4px;
+    border-radius: 28px;
+  }
 }

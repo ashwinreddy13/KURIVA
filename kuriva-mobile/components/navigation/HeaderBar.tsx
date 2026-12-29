@@ -10,6 +10,7 @@ interface HeaderBarProps {
   subtitle?: string;
   showLogo?: boolean;
   showThemeToggle?: boolean;
+  rightActions?: React.ReactNode;
 }
 
 export function HeaderBar({
@@ -17,6 +18,7 @@ export function HeaderBar({
   subtitle,
   showLogo = false,
   showThemeToggle = true,
+  rightActions,
 }: HeaderBarProps) {
   const { colors, isDark, toggleTheme } = useTheme();
 
@@ -44,24 +46,27 @@ export function HeaderBar({
         ) : null}
       </View>
 
-      {showThemeToggle ? (
-        <Pressable
-          onPress={toggleTheme}
-          accessibilityRole="button"
-          accessibilityLabel="Toggle light and dark theme"
-          style={[
-            styles.themeBtn,
-            {
-              backgroundColor: colors.bgMuted,
-              borderColor: colors.borderSubtle,
-            },
-          ]}
-        >
-          <Text style={[styles.themeBtnText, { color: colors.textPrimary }]}>
-            {isDark ? '☀ Light' : '☾ Dark'}
-          </Text>
-        </Pressable>
-      ) : null}
+      <View style={styles.right}>
+        {rightActions}
+        {showThemeToggle ? (
+          <Pressable
+            onPress={toggleTheme}
+            accessibilityRole="button"
+            accessibilityLabel="Toggle light and dark theme"
+            style={[
+              styles.themeBtn,
+              {
+                backgroundColor: colors.bgMuted,
+                borderColor: colors.borderSubtle,
+              },
+            ]}
+          >
+            <Text style={[styles.themeBtnText, { color: colors.textPrimary }]}>
+              {isDark ? '☀' : '☾'}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -79,6 +84,11 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     gap: 2,
   },
+  right: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
   title: {
     fontSize: 20,
     fontWeight: '700',
@@ -88,13 +98,13 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   themeBtn: {
-    paddingHorizontal: SPACING.sm + 4,
+    paddingHorizontal: SPACING.sm + 2,
     paddingVertical: SPACING.xs + 2,
     borderRadius: RADII.pill,
     borderWidth: 1,
   },
   themeBtnText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
   },
 });
