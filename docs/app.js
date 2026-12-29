@@ -397,6 +397,7 @@
     reels: REELS.map(function (r) { return Object.assign({}, r); }),
     likedReels: { reel_01: true },
     sharedReelId: null,
+    reelScrollTop: 0,
     messages: INITIAL_MESSAGES.map(function (m) {
       return Object.assign({}, m, { messages: m.messages.slice() });
     }),
@@ -1148,8 +1149,14 @@
       }
     }
 
+    var currentReels = viewport.querySelector('.reels-snap');
+    if (currentReels) state.reelScrollTop = currentReels.scrollTop;
+
     viewport.innerHTML = html;
+    var nextReels = viewport.querySelector('.reels-snap');
+    if (nextReels) nextReels.scrollTop = state.reelScrollTop || 0;
     renderModal();
+    wireModalEvents();
     wireEvents();
   }
 
