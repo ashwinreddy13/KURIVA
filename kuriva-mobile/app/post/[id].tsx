@@ -65,6 +65,34 @@ export default function PostDetailScreen() {
         <Text style={[styles.title, { color: colors.textPrimary }]}>{post.title}</Text>
         <Text style={[styles.caption, { color: colors.textSecondary }]}>{post.caption}</Text>
 
+        {post.partnerName || post.partnerDetail || post.partnerLink ? (
+          <View
+            style={[
+              styles.partnerBox,
+              { backgroundColor: colors.bgSurface, borderColor: colors.borderSubtle },
+            ]}
+          >
+            <Text style={[styles.partnerKicker, { color: colors.textIndigo }]}>
+              PRODUCT / PLACE INFO · DEMO
+            </Text>
+            {post.partnerName ? (
+              <Text style={[styles.partnerTitle, { color: colors.textPrimary }]}>
+                {post.partnerName}
+              </Text>
+            ) : null}
+            {post.partnerDetail ? (
+              <Text style={[styles.partnerMeta, { color: colors.textSecondary }]}>
+                {post.partnerDetail}
+              </Text>
+            ) : null}
+            {post.partnerLink ? (
+              <Text style={[styles.partnerLink, { color: colors.textIndigo }]}>
+                ↗ External partner link (demo): {post.partnerLink}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+
         <View style={styles.actionsRow}>
           <Pressable
             onPress={() => toggleLike(post.id)}
@@ -169,6 +197,16 @@ const styles = StyleSheet.create({
   heroLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.7 },
   title: { fontSize: 22, fontWeight: '700', lineHeight: 28 },
   caption: { fontSize: 15, lineHeight: 22 },
+  partnerBox: {
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    padding: SPACING.sm + 4,
+    gap: 3,
+  },
+  partnerKicker: { fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
+  partnerTitle: { fontSize: 15, fontWeight: '700' },
+  partnerMeta: { fontSize: 13 },
+  partnerLink: { fontSize: 12, fontWeight: '600' },
   actionsRow: { flexDirection: 'row', gap: SPACING.sm },
   actionChip: {
     paddingHorizontal: SPACING.md,

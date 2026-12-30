@@ -43,12 +43,32 @@
   ];
 
   var PROFILES = {
-    u_maya: { id: 'u_maya', username: 'maya.lin', name: 'Maya Lin', role: 'Design & Craft Curator', initials: 'ML', bg: '#3A2FD0', bio: 'Documenting independent studios, slow travel stays, and tactile everyday objects.' },
-    u_arjun: { id: 'u_arjun', username: 'arjun.roams', name: 'Arjun Nair', role: 'Slow Travel & Gear', initials: 'AN', bg: '#1E6B52', bio: 'Coastal rail routes, boutique homestays, and carry-on-only packing lists.' },
-    u_solaris: { id: 'u_solaris', username: 'solaris.roasters', name: 'Solaris Roastery', role: 'Verified Local Business', initials: 'SR', bg: '#D84727', bio: 'Small-batch single-origin coffee bar & weekend cupping workshops in Bengaluru.' },
-    u_kenji: { id: 'u_kenji', username: 'kenji.desk', name: 'Kenji Sato', role: 'Audio & Desk Tech', initials: 'KS', bg: '#14122B', bio: 'Testing quiet keyboards, acoustic panels, and repairable everyday electronics.' },
-    u_claire: { id: 'u_claire', username: 'claire.table', name: 'Claire Moreau', role: 'Home & Rituals', initials: 'CM', bg: '#6B4EFF', bio: 'Ceramic tableware and calm Sunday morning routines.', verified: false },
+    u_maya: { id: 'u_maya', username: 'maya.lin', name: 'Maya Lin', role: 'Design & Craft Curator', accountType: 'Creator', initials: 'ML', bg: '#3A2FD0', bio: 'Documenting independent studios, slow travel stays, and tactile everyday objects.' },
+    u_arjun: { id: 'u_arjun', username: 'arjun.roams', name: 'Arjun Nair', role: 'Slow Travel & Gear', accountType: 'Creator', initials: 'AN', bg: '#1E6B52', bio: 'Coastal rail routes, boutique homestays, and carry-on-only packing lists.' },
+    u_solaris: { id: 'u_solaris', username: 'solaris.roasters', name: 'Solaris Roastery', role: 'Local Coffee Business', accountType: 'Business', initials: 'SR', bg: '#D84727', bio: 'Small-batch single-origin coffee bar & weekend cupping workshops in Bengaluru.' },
+    u_kenji: { id: 'u_kenji', username: 'kenji.desk', name: 'Kenji Sato', role: 'Audio & Desk Tech', accountType: 'Creator', initials: 'KS', bg: '#14122B', bio: 'Testing quiet keyboards, acoustic panels, and repairable everyday electronics.' },
+    u_claire: { id: 'u_claire', username: 'claire.table', name: 'Claire Moreau', role: 'Home & Rituals', accountType: 'User', initials: 'CM', bg: '#6B4EFF', bio: 'Ceramic tableware and calm Sunday morning routines.' },
   };
+
+  var DEFAULT_MAYA_PROFILE = Object.assign({}, PROFILES.u_maya, { followers: 12840 });
+
+  var CREATE_KINDS = [
+    { key: 'place', label: 'Place / Stay', emoji: '📍' },
+    { key: 'product', label: 'Product', emoji: '🛍️' },
+    { key: 'service', label: 'Experience', emoji: '✨' },
+    { key: 'editorial', label: 'Editorial', emoji: '📝' },
+  ];
+
+  var DEMO_CREATE_MEDIA = [
+    { id: 'courtyard', label: 'Courtyard morning', emoji: '🌿', tone: '#E7F6EF' },
+    { id: 'linen', label: 'Linen detail', emoji: '🧥', tone: '#ECEAFF' },
+    { id: 'coffee', label: 'Coffee pour', emoji: '☕', tone: '#FFF0EC' },
+    { id: 'desk', label: 'Desk audio', emoji: '🎧', tone: '#EFEFF7' },
+    { id: 'stoneware', label: 'Stoneware', emoji: '🏺', tone: '#F3ECFF' },
+  ];
+
+  var ACCOUNT_TYPE_OPTIONS = ['User', 'Creator', 'Business'];
+  var PROFILE_ACCENT_OPTIONS = ['#3A2FD0', '#1E6B52', '#D84727', '#6B4EFF', '#14122B'];
 
   var PARTNERS = {
     pt_atelier_veda: {
@@ -481,6 +501,7 @@
   ];
 
   var COLLECTIONS_STORAGE_KEY = 'kuriva.saved.collections.v1';
+  var PROFILE_STORAGE_KEY = 'kuriva.profile.v1';
   var CATEGORY_MAP = {};
   CATEGORIES.forEach(function (category) {
     CATEGORY_MAP[category.slug] = category;
@@ -576,6 +597,85 @@
     }
   }
 
+  function profileInitials(name) {
+    var parts = String(name || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!parts.length) return 'KV';
+    return parts
+      .slice(0, 2)
+      .map(function (part) {
+        return part.charAt(0);
+      })
+      .join('')
+      .toUpperCase();
+  }
+
+  function cloneDefaultProfile() {
+    return Object.assign({}, DEFAULT_MAYA_PROFILE);
+  }
+
+  function loadProfile() {
+    var fallback = cloneDefaultProfile();
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        var raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (!raw) return fallback;
+        var parsed = JSON.parse(raw);
+        if (
+          !parsed ||
+          typeof parsed.name !== 'string' ||
+          typeof parsed.username !== 'string' ||
+          typeof parsed.bio !== 'string'
+        ) {
+          return fallback;
+        }
+        var accountType = ACCOUNT_TYPE_OPTIONS.indexOf(parsed.accountType) !== -1
+          ? parsed.accountType
+          : fallback.accountType;
+        var name = parsed.name.trim() || fallback.name;
+        return Object.assign({}, fallback, {
+          name: name,
+          username: parsed.username.replace(/^@/, '').trim() || fallback.username,
+          bio: parsed.bio.trim() || fallback.bio,
+          accountType: accountType,
+          bg: PROFILE_ACCENT_OPTIONS.indexOf(parsed.bg) !== -1 ? parsed.bg : fallback.bg,
+          initials: profileInitials(name),
+        });
+      }
+    } catch (err) {
+      /* localStorage is optional in the prototype */
+    }
+    return fallback;
+  }
+
+  function persistProfile() {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(PROFILES.u_maya));
+      }
+    } catch (err) {
+      /* ignore storage quota / privacy-mode errors */
+    }
+  }
+
+  function defaultCreateDraft() {
+    return {
+      mediaId: null,
+      uploaded: false,
+      title: '',
+      caption: '',
+      category: 'lifestyle',
+      kind: 'place',
+      location: '',
+      partnerName: '',
+      partnerDetail: '',
+      partnerLink: '',
+      error: '',
+    };
+  }
+
   var state = {
     dark: false,
     route: 'home',
@@ -598,11 +698,17 @@
       return Object.assign({}, m, { messages: m.messages.slice() });
     }),
     activeThreadId: null,
+    threadSearch: '',
+    profileTab: 'posts',
+    editProfileDraft: null,
+    createDraft: defaultCreateDraft(),
     collections: loadCollections(),
     modal: null,
     reportReason: 'Missing or unclear affiliate disclosure',
     reportRef: null,
   };
+
+  PROFILES.u_maya = loadProfile();
 
   var viewport = document.getElementById('app-viewport');
   var modalRoot = document.getElementById('modal-root');
@@ -850,7 +956,7 @@
       '</span>' +
       '<span><div class="author-name">' +
       esc(author.name) +
-      ' ✓</div><div class="author-meta">' +
+      '</div><div class="author-meta">' +
       esc(author.role) +
       ' · ' +
       esc(post.location || 'Community') +
@@ -878,6 +984,21 @@
       '<p class="post-caption">' +
       esc(post.caption) +
       '</p>' +
+      (post.partnerName || post.partnerDetail || post.partnerLink
+        ? '<div class="post-partner-box">' +
+          (post.partnerName
+            ? '<span class="post-partner-title">' + esc(post.partnerName) + '</span>'
+            : '') +
+          (post.partnerDetail
+            ? '<span class="post-partner-meta">' + esc(post.partnerDetail) + '</span>'
+            : '') +
+          (post.partnerLink
+            ? '<span class="post-partner-link">↗ Demo partner link: ' +
+              esc(post.partnerLink) +
+              '</span>'
+            : '') +
+          '</div>'
+        : '') +
       (prod
         ? '<button class="product-chip" data-nav="product:' +
           esc(prod.id) +
@@ -1003,7 +1124,6 @@
       '</span>' +
       '<span style="min-width:0"><div class="explore-card-name">' +
       esc(p.name) +
-      (p.verified === false ? '' : ' ✓') +
       '</div><div class="explore-card-role">' +
       esc(p.role) +
       '</div></span></div>' +
@@ -1213,6 +1333,121 @@
     );
   }
 
+  function getCreateMedia(draft) {
+    if (draft.uploaded) {
+      return { id: 'upload', label: 'Uploaded demo visual', emoji: '🖼️', tone: '#E4E3F0' };
+    }
+    return (
+      DEMO_CREATE_MEDIA.find(function (item) {
+        return item.id === draft.mediaId;
+      }) || null
+    );
+  }
+
+  function getCreateKind(kindKey) {
+    return (
+      CREATE_KINDS.find(function (item) {
+        return item.key === kindKey;
+      }) || CREATE_KINDS[0]
+    );
+  }
+
+  function getPartnerFieldLabels(kind) {
+    if (kind === 'product') {
+      return {
+        name: 'Product name',
+        namePlaceholder: 'e.g., Hand-thrown stoneware cup',
+        detail: 'Price or key product detail',
+        detailPlaceholder: 'e.g., ₹2,150 · small-batch',
+      };
+    }
+    if (kind === 'place') {
+      return {
+        name: 'Place / stay name',
+        namePlaceholder: 'e.g., Kaveri Courtyard Stay',
+        detail: 'Price, address or key stay detail',
+        detailPlaceholder: 'e.g., ₹11,400 / 2 nights',
+      };
+    }
+    if (kind === 'service') {
+      return {
+        name: 'Experience / business name',
+        namePlaceholder: 'e.g., Solaris Coffee Lab',
+        detail: 'Price, location or key detail',
+        detailPlaceholder: 'e.g., ₹850 / session',
+      };
+    }
+    return {
+      name: 'Partner or reference (optional)',
+      namePlaceholder: 'e.g., Atelier Veda',
+      detail: 'Context or detail (optional)',
+      detailPlaceholder: 'e.g., Studio visit notes',
+    };
+  }
+
+  function renderCreatePreview(draft) {
+    var media = getCreateMedia(draft);
+    var kind = getCreateKind(draft.kind);
+    var category = CATEGORY_MAP[draft.category];
+    var title = draft.title.trim();
+    var caption = draft.caption.trim();
+    var partnerName = draft.partnerName.trim();
+    var partnerDetail = draft.partnerDetail.trim();
+    var partnerLink = draft.partnerLink.trim();
+    var location = draft.location.trim();
+    var hasInfo = partnerName || partnerDetail || partnerLink || location;
+
+    return (
+      '<div class="create-preview-card">' +
+      '<div class="create-preview-media" style="background:' +
+      (media ? media.tone : 'var(--bg-muted)') +
+      '"><span class="create-preview-emoji">' +
+      (media ? media.emoji : '🖼️') +
+      '</span><span class="create-preview-media-label">' +
+      esc(media ? media.label : 'Choose or upload media') +
+      '</span></div>' +
+      '<div class="create-preview-body">' +
+      '<div class="create-preview-tags"><span class="create-preview-tag">' +
+      esc(category ? category.label : draft.category) +
+      '</span><span class="create-preview-tag is-kind">' +
+      esc(kind.label) +
+      '</span></div>' +
+      '<div class="create-preview-title' +
+      (title ? '' : ' is-placeholder') +
+      '">' +
+      esc(title || 'Your discovery title') +
+      '</div>' +
+      '<div class="create-preview-caption' +
+      (caption ? '' : ' is-placeholder') +
+      '">' +
+      esc(caption || 'Your description will appear here.') +
+      '</div>' +
+      (hasInfo
+        ? '<div class="create-preview-info">' +
+          (partnerName
+            ? '<span class="create-preview-info-title">' + esc(partnerName) + '</span>'
+            : '') +
+          (partnerDetail || location
+            ? '<span class="create-preview-info-meta">' +
+              esc(
+                [partnerDetail, location]
+                  .filter(Boolean)
+                  .join(' · '),
+              ) +
+              '</span>'
+            : '') +
+          (partnerLink
+            ? '<span class="create-preview-link">↗ Demo partner link: ' +
+              esc(partnerLink) +
+              '</span>'
+            : '') +
+          '</div>'
+        : '') +
+      '<span class="create-preview-author">Posted by you · Demo preview</span>' +
+      '</div></div>'
+    );
+  }
+
   function render() {
     phoneFrame.classList.toggle('is-dark', state.dark);
     var themeBtn = document.getElementById('btn-theme');
@@ -1405,60 +1640,109 @@
       if (activeThread) {
         var part = PROFILES[activeThread.participantId];
         html =
-          '<div class="app-header"><button class="back-btn" id="btn-back-inbox" type="button">← Inbox</button><h2 class="app-header-title">' +
+          '<div class="app-header msg-thread-header"><button class="back-btn msg-back-btn" id="btn-back-inbox" type="button">← Inbox</button>' +
+          '<div class="msg-thread-identity"><span class="avatar msg-avatar" style="background:' +
+          part.bg +
+          '">' +
+          esc(part.initials) +
+          '</span><span class="msg-thread-copy"><strong>' +
           esc(part.name) +
-          '</h2><span></span></div>' +
-          '<div class="app-scroll">' +
+          '</strong><span>@' +
+          esc(part.username) +
+          ' · ' +
+          esc(part.accountType || 'Creator') +
+          '</span></span></div></div>' +
+          '<div class="app-scroll messages-chat-scroll" id="messages-chat-scroll">' +
+          '<div class="msg-demo-notice">Simulated conversation · messages are stored locally in this demo only</div>' +
           activeThread.messages
             .map(function (m) {
               var isMe = m.sender === 'me';
               return (
-                '<div style="align-self:' +
-                (isMe ? 'flex-end' : 'flex-start') +
-                ';max-width:82%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.4;' +
-                (isMe
-                  ? 'background:var(--indigo);color:#FFF;'
-                  : 'background:var(--bg-surface);border:1px solid var(--border-subtle);color:var(--text-primary);') +
-                '">' +
+                '<div class="msg-bubble ' +
+                (isMe ? 'is-me' : 'is-them') +
+                '"><span>' +
                 esc(m.text) +
-                '<div style="font-size:10px;opacity:0.7;margin-top:3px">' +
+                '</span><span class="msg-bubble-time">' +
                 esc(m.timeAgo) +
-                '</div></div>'
+                '</span></div>'
               );
             })
             .join('') +
           '</div>' +
-          '<div style="display:flex;gap:8px;padding:10px 12px;background:var(--bg-surface);border-top:1px solid var(--border-subtle)">' +
-          '<input class="input-field" id="msg-draft" placeholder="Message creator or partner..." />' +
-          '<button class="btn-primary" id="btn-send-msg" style="width:auto;padding:10px 14px" type="button">Send</button></div>';
+          '<div class="msg-composer">' +
+          '<textarea class="input-field msg-composer-input" id="msg-draft" rows="1" placeholder="Write a message..."></textarea>' +
+          '<button class="btn-primary msg-send-btn" id="btn-send-msg" type="button">Send</button></div>';
       } else {
-        html =
-          '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Home</button><h2 class="app-header-title">Messages</h2><span></span></div>' +
-          '<div class="app-scroll">' +
-          state.messages
-            .map(function (t) {
-              var p = PROFILES[t.participantId];
-              return (
-                '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit;flex-direction:row;align-items:center;gap:10px" data-open-thread="' +
-                t.id +
-                '" type="button">' +
-                '<span class="avatar" style="background:' +
-                p.bg +
-                '">' +
-                p.initials +
-                '</span>' +
-                '<span style="flex:1;min-width:0"><div class="post-head"><strong style="font-size:14px;color:var(--text-primary)">' +
-                esc(p.name) +
-                '</strong><span style="font-size:11px;color:var(--text-tertiary)">' +
-                esc(t.timeAgo) +
-                '</span></div><div style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' +
-                esc(t.lastMessage) +
-                '</div></span>' +
-                (t.unread ? '<span style="width:8px;height:8px;border-radius:999px;background:var(--coral)"></span>' : '') +
-                '</button>'
-              );
+        var threadQuery = state.threadSearch.trim().toLowerCase();
+        var hasThreadQuery = threadQuery.length > 0;
+        var filteredThreads = state.messages.filter(function (t) {
+          if (!hasThreadQuery) return true;
+          var p = PROFILES[t.participantId];
+          return (
+            p &&
+            [p.name, p.username, p.role, p.accountType, t.lastMessage].some(function (value) {
+              return String(value || '').toLowerCase().indexOf(threadQuery) !== -1;
             })
-            .join('') +
+          );
+        });
+        var unreadThreads = state.messages.filter(function (t) {
+          return t.unread;
+        }).length;
+        html =
+          '<div class="app-header"><div><h2 class="app-header-title">Messages</h2><p class="app-header-sub">Demo inbox · simulated locally</p></div></div>' +
+          '<div class="app-scroll messages-inbox">' +
+          '<p class="messages-intro-copy">' +
+          (unreadThreads > 0
+            ? unreadThreads + ' unread conversation' + (unreadThreads === 1 ? '' : 's') + ' · '
+            : '') +
+          'Chat with creators, partners and local businesses in this prototype.</p>' +
+          '<div class="msg-search-bar"><span class="msg-search-icon" aria-hidden="true">⌕</span>' +
+          '<input id="msg-search" value="' +
+          esc(state.threadSearch) +
+          '" placeholder="Search conversations..." autocomplete="off" />' +
+          (state.threadSearch.length > 0
+            ? '<button class="msg-search-clear" data-clear-thread-search="1" type="button" aria-label="Clear search">✕</button>'
+            : '') +
+          '</div>' +
+          (hasThreadQuery
+            ? '<div class="msg-result-count">' +
+              filteredThreads.length +
+              ' conversation' +
+              (filteredThreads.length === 1 ? '' : 's') +
+              ' found</div>'
+            : '') +
+          (filteredThreads.length === 0
+            ? '<div class="msg-empty-card"><strong>No conversations match</strong><span>Try a different name, username or keyword.</span><button class="msg-clear-search-btn" data-clear-thread-search="1" type="button">Clear search</button></div>'
+            : filteredThreads
+                .map(function (t) {
+                  var p = PROFILES[t.participantId];
+                  return (
+                    '<button class="msg-thread-card" data-open-thread="' +
+                    esc(t.id) +
+                    '" type="button">' +
+                    '<span class="avatar msg-avatar" style="background:' +
+                    p.bg +
+                    '">' +
+                    esc(p.initials) +
+                    '</span>' +
+                    '<span class="msg-thread-body"><span class="msg-thread-top"><strong>' +
+                    esc(p.name) +
+                    '</strong><span>' +
+                    esc(t.timeAgo) +
+                    '</span></span><span class="msg-thread-meta">@' +
+                    esc(p.username) +
+                    ' · ' +
+                    esc(p.accountType || 'Creator') +
+                    '</span><span class="msg-thread-preview' +
+                    (t.unread ? ' is-unread' : '') +
+                    '">' +
+                    esc(t.lastMessage) +
+                    '</span></span>' +
+                    (t.unread ? '<span class="msg-unread-dot" aria-label="Unread"></span>' : '') +
+                    '</button>'
+                  );
+                })
+                .join('')) +
           '</div>';
       }
     } else if (route === 'explore') {
@@ -1719,20 +2003,129 @@
         '</div>' +
         renderTabs('explore');
     } else if (route === 'create') {
+      var draft = state.createDraft;
+      var draftMedia = getCreateMedia(draft);
+      var draftKind = getCreateKind(draft.kind);
+      var draftLabels = getPartnerFieldLabels(draft.kind);
       html =
         '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Back</button><h2 class="app-header-title">Create Discovery</h2><span></span></div>' +
-        '<div class="app-scroll">' +
-        '<label style="font-size:13px;font-weight:700">Headline</label>' +
-        '<input class="input-field" id="create-title" placeholder="e.g., Hidden rooftop bakery in Bandra..." />' +
-        '<label style="font-size:13px;font-weight:700">Category</label>' +
-        '<select class="input-field" id="create-cat">' +
-        CATEGORIES.map(function (c) {
-          return '<option value="' + c.slug + '">' + c.label + '</option>';
+        '<div class="app-scroll create-scroll">' +
+        '<p class="create-intro">Share a discovery with the KURIVA community. Publishing is simulated and appears in your Home feed on this device.</p>' +
+        '<div class="create-section"><strong class="create-label">Discovery media</strong><span class="create-helper">Upload a placeholder or pick one of the demo visuals.</span>' +
+        '<button class="create-upload-tile' +
+        (draft.uploaded ? ' is-active' : '') +
+        '" data-create-upload="1" type="button" aria-pressed="' +
+        (draft.uploaded ? 'true' : 'false') +
+        '"><span class="create-upload-icon">＋</span><span class="create-upload-copy"><strong>' +
+        (draft.uploaded ? 'Demo upload attached' : 'Upload photo or video') +
+        '</strong><span>' +
+        (draft.uploaded
+          ? 'Placeholder media ready for preview'
+          : 'Upload placeholder · no real file is sent') +
+        '</span></span><span class="create-upload-check">' +
+        (draft.uploaded ? '✓' : '→') +
+        '</span></button>' +
+        '<div class="create-media-grid">' +
+        DEMO_CREATE_MEDIA.map(function (item) {
+          var active = !draft.uploaded && draft.mediaId === item.id;
+          return (
+            '<button class="create-media-tile' +
+            (active ? ' is-active' : '') +
+            '" data-create-media="' +
+            esc(item.id) +
+            '" type="button" aria-pressed="' +
+            (active ? 'true' : 'false') +
+            '" style="background:' +
+            item.tone +
+            '"><span class="create-media-emoji">' +
+            item.emoji +
+            '</span><span class="create-media-label">' +
+            esc(item.label) +
+            '</span>' +
+            (active ? '<span class="create-media-check">✓</span>' : '') +
+            '</button>'
+          );
         }).join('') +
-        '</select>' +
-        '<label style="font-size:13px;font-weight:700">Why you recommend it</label>' +
-        '<textarea class="textarea-field" id="create-caption" rows="4" placeholder="Share honest context..."></textarea>' +
-        '<button class="btn-primary" id="btn-publish" type="button">Publish Discovery</button>' +
+        '</div></div>' +
+        '<label class="create-label" for="create-title">Title</label>' +
+        '<input class="input-field" id="create-title" value="' +
+        esc(draft.title) +
+        '" placeholder="e.g., Quiet rooftop bakery in Bandra..." autocomplete="off" />' +
+        '<label class="create-label" for="create-caption">Description</label>' +
+        '<textarea class="textarea-field create-textarea" id="create-caption" rows="4" placeholder="Share honest context, what stood out, and who it\'s great for...">' +
+        esc(draft.caption) +
+        '</textarea>' +
+        '<div class="create-section"><strong class="create-label">Category</strong><div class="create-chip-row">' +
+        CATEGORIES.map(function (c) {
+          var active = draft.category === c.slug;
+          return (
+            '<button class="create-chip' +
+            (active ? ' is-coral' : '') +
+            '" data-create-cat="' +
+            esc(c.slug) +
+            '" type="button" aria-pressed="' +
+            (active ? 'true' : 'false') +
+            '">' +
+            c.emoji +
+            ' ' +
+            esc(c.label) +
+            '</button>'
+          );
+        }).join('') +
+        '</div></div>' +
+        '<div class="create-section"><strong class="create-label">Discovery type</strong><div class="create-chip-row">' +
+        CREATE_KINDS.map(function (item) {
+          var active = draft.kind === item.key;
+          return (
+            '<button class="create-chip' +
+            (active ? ' is-indigo' : '') +
+            '" data-create-kind="' +
+            esc(item.key) +
+            '" type="button" aria-pressed="' +
+            (active ? 'true' : 'false') +
+            '">' +
+            item.emoji +
+            ' ' +
+            esc(item.label) +
+            '</button>'
+          );
+        }).join('') +
+        '</div></div>' +
+        '<div class="create-section"><strong class="create-label">Product or place information</strong><span class="create-helper">Optional context for the place or product you are recommending.</span>' +
+        '<label class="create-sublabel" for="create-location">Location (optional)</label>' +
+        '<input class="input-field" id="create-location" value="' +
+        esc(draft.location) +
+        '" placeholder="e.g., Bengaluru or Online" autocomplete="off" />' +
+        '<label class="create-sublabel" for="create-partner-name">' +
+        esc(draftLabels.name) +
+        '</label>' +
+        '<input class="input-field" id="create-partner-name" value="' +
+        esc(draft.partnerName) +
+        '" placeholder="' +
+        esc(draftLabels.namePlaceholder) +
+        '" autocomplete="off" />' +
+        '<label class="create-sublabel" for="create-partner-detail">' +
+        esc(draftLabels.detail) +
+        '</label>' +
+        '<input class="input-field" id="create-partner-detail" value="' +
+        esc(draft.partnerDetail) +
+        '" placeholder="' +
+        esc(draftLabels.detailPlaceholder) +
+        '" autocomplete="off" />' +
+        '<label class="create-sublabel" for="create-partner-link">External partner link (demo field)</label>' +
+        '<input class="input-field" id="create-partner-link" value="' +
+        esc(draft.partnerLink) +
+        '" placeholder="https://partner.example/your-find" inputmode="url" autocomplete="off" />' +
+        '<span class="create-helper is-muted">Demo field only — this link is shown in the preview and is never opened or sent.</span>' +
+        '</div>' +
+        '<div class="create-section"><div class="create-preview-heading"><strong class="create-label">Preview</strong><span class="create-preview-badge">LIVE PREVIEW</span></div>' +
+        '<div id="create-preview">' +
+        renderCreatePreview(draft) +
+        '</div></div>' +
+        (draft.error
+          ? '<div class="create-error" id="create-error" role="alert">' + esc(draft.error) + '</div>'
+          : '<div class="create-error" id="create-error" role="alert" hidden></div>') +
+        '<button class="btn-primary" id="btn-publish" type="button">Publish Discovery (Simulated)</button>' +
         '</div>';
     } else if (route === 'saved') {
       var savedIds = getUniqueSavedItemIds();
@@ -1918,25 +2311,124 @@
       }
     } else if (route === 'profile') {
       var me = PROFILES.u_maya;
+      var myPosts = state.posts.filter(function (p) {
+        return p.authorId === 'u_maya';
+      });
+      var myReels = state.reels.filter(function (r) {
+        return r.authorId === 'u_maya';
+      });
+      var savedCount = getUniqueSavedItemIds().length;
+      var activeProfileTab = state.profileTab === 'reels' ? 'reels' : 'posts';
+      var profilePostsHtml = myPosts.length
+        ? myPosts.map(renderPostCard).join('')
+        : '<div class="profile-empty-card"><strong>No posts yet</strong><span>Share your first discovery to start your posts grid.</span><button class="btn-secondary" data-nav="create" type="button">Create a discovery</button></div>';
+      var profileReelsHtml = myReels.length
+        ? myReels
+            .map(function (reel) {
+              return (
+                '<button class="profile-reel-card" data-nav="reels" type="button" style="background:' +
+                reel.backdrop +
+                '"><span class="profile-reel-top"><span class="profile-reel-emoji">' +
+                reel.emoji +
+                '</span><span class="profile-reel-duration">▶ ' +
+                esc(reel.duration) +
+                '</span></span><span class="profile-reel-title">' +
+                esc(reel.title) +
+                '</span><span class="profile-reel-meta">' +
+                esc(reel.category) +
+                ' · ' +
+                reel.likes +
+                ' likes · Open in Reels →</span></button>'
+              );
+            })
+            .join('')
+        : '<div class="profile-empty-card"><strong>No reels yet</strong><span>Reels you publish will show up here.</span></div>';
+
       html =
-        '<div class="app-header"><div><h2 class="app-header-title">Profile</h2><p class="app-header-sub">Prototype 1 Account</p></div></div>' +
-        '<div class="app-scroll">' +
-        '<div class="card"><div class="author-btn"><span class="avatar" style="background:' +
+        '<div class="app-header"><div><h2 class="app-header-title">Profile</h2><p class="app-header-sub">Demo account</p></div></div>' +
+        '<div class="app-scroll profile-scroll">' +
+        '<div class="profile-card">' +
+        '<div class="profile-cover"><span class="profile-cover-orb is-large"></span><span class="profile-cover-orb is-small"></span></div>' +
+        '<div class="profile-body">' +
+        '<div class="profile-avatar-row"><span class="profile-avatar-ring" style="background:' +
         me.bg +
-        '">' +
-        me.initials +
-        '</span><span><div class="author-name">' +
-        me.name +
-        ' ✓</div><div class="author-meta">@' +
-        me.username +
-        '</div></span></div><p class="post-caption">' +
-        me.bio +
+        '"><img class="profile-avatar-img" src="avatar-maya.png" alt="Demo profile image" /></span>' +
+        '<button class="profile-edit-btn" id="btn-edit-profile" type="button">✎ Edit Profile</button></div>' +
+        '<div class="profile-name-block"><div class="profile-name" id="profile-display-name">' +
+        esc(me.name) +
+        '</div><div class="profile-meta-line"><span class="profile-handle" id="profile-username">@' +
+        esc(me.username) +
+        '</span><span class="profile-account-pill" id="profile-account-type">' +
+        esc(me.accountType || 'Creator') +
+        '</span></div>' +
+        '<div class="profile-role">' +
+        esc(me.role) +
+        ' · Demo profile</div>' +
+        '<p class="profile-bio" id="profile-bio">' +
+        esc(me.bio || 'Add a short bio so people know what you share.') +
         '</p></div>' +
-        '<button class="btn-secondary" id="inner-theme-toggle" type="button">' +
-        (state.dark ? 'Switch to Light Theme' : 'Switch to Dark Theme') +
-        '</button>' +
+        '<div class="profile-stats"><div class="profile-stat"><strong>' +
+        myPosts.length +
+        '</strong><span>Posts</span></div><span class="profile-stat-divider"></span><div class="profile-stat"><strong>' +
+        myReels.length +
+        '</strong><span>Reels</span></div><span class="profile-stat-divider"></span><div class="profile-stat"><strong>' +
+        Number(me.followers || 12840).toLocaleString('en-IN') +
+        '</strong><span>Followers</span></div></div>' +
+        '</div></div>' +
+        '<div class="profile-shortcuts">' +
+        '<button class="profile-shortcut" data-nav="saved" type="button"><span class="profile-shortcut-icon">★</span><span class="profile-shortcut-copy"><strong>Saved content</strong><span>' +
+        savedCount +
+        ' ' +
+        (savedCount === 1 ? 'item' : 'items') +
+        ' · ' +
+        state.collections.length +
+        ' ' +
+        (state.collections.length === 1 ? 'collection' : 'collections') +
+        '</span></span><span class="profile-shortcut-arrow">→</span></button>' +
+        '<button class="profile-shortcut" data-nav="settings" type="button"><span class="profile-shortcut-icon is-muted">⚙</span><span class="profile-shortcut-copy"><strong>Settings</strong><span>Theme, account &amp; prototype info</span></span><span class="profile-shortcut-arrow">→</span></button>' +
+        '</div>' +
+        '<div class="profile-tabs" role="tablist"><button class="profile-tab' +
+        (activeProfileTab === 'posts' ? ' is-active' : '') +
+        '" data-profile-tab="posts" type="button" role="tab" aria-selected="' +
+        (activeProfileTab === 'posts' ? 'true' : 'false') +
+        '">Posts (' +
+        myPosts.length +
+        ')</button><button class="profile-tab' +
+        (activeProfileTab === 'reels' ? ' is-active' : '') +
+        '" data-profile-tab="reels" type="button" role="tab" aria-selected="' +
+        (activeProfileTab === 'reels' ? 'true' : 'false') +
+        '">Reels (' +
+        myReels.length +
+        ')</button></div>' +
+        (activeProfileTab === 'posts' ? profilePostsHtml : profileReelsHtml) +
         '</div>' +
         renderTabs('profile');
+    } else if (route === 'settings') {
+      var settingsMe = PROFILES.u_maya;
+      html =
+        '<div class="app-header"><button class="back-btn" data-back="1" type="button">← Back</button><h2 class="app-header-title">Settings</h2><span></span></div>' +
+        '<div class="app-scroll settings-scroll">' +
+        '<div class="settings-card"><div class="settings-account-row"><span class="profile-avatar-ring is-small" style="background:' +
+        settingsMe.bg +
+        '"><img class="profile-avatar-img" src="avatar-maya.png" alt="Demo profile image" /></span><span class="settings-account-copy"><strong>' +
+        esc(settingsMe.name) +
+        '</strong><span>@' +
+        esc(settingsMe.username) +
+        '</span><span class="profile-account-pill is-align-start">' +
+        esc(settingsMe.accountType || 'Creator') +
+        ' account · Demo</span></span></div></div>' +
+        '<div class="settings-section"><h3>Appearance</h3><div class="settings-card"><p>Currently using ' +
+        (state.dark ? 'dark' : 'light') +
+        ' theme. Your preference applies across KURIVA for this session.</p><button class="btn-secondary" id="settings-theme-toggle" type="button">' +
+        (state.dark ? 'Switch to Light Theme' : 'Switch to Dark Theme') +
+        '</button></div></div>' +
+        '<div class="settings-section"><h3>Prototype data</h3><div class="settings-card"><div class="settings-info-row"><span>Posts</span><strong>' +
+        state.posts.length +
+        '</strong></div><div class="settings-divider"></div><div class="settings-info-row"><span>Collections</span><strong>' +
+        state.collections.length +
+        '</strong></div><p>This is a local prototype. Profile edits and saved collections stay in this browser; publishing and messages are simulated and never sent to a server.</p></div></div>' +
+        '<div class="settings-section"><h3>Shortcuts</h3><button class="settings-link-row" data-nav="saved" type="button"><strong>★ Saved content</strong><span>→</span></button><button class="settings-link-row" data-nav="profile" type="button"><strong>☺ Back to profile</strong><span>→</span></button></div>' +
+        '</div>';
     } else if (route.indexOf('post:') === 0) {
       var post = state.posts.find(function (p) { return p.id === route.slice(5); });
       if (post) {
@@ -1954,6 +2446,21 @@
           '</h2><p class="post-caption">' +
           esc(post.caption) +
           '</p>' +
+          (post.partnerName || post.partnerDetail || post.partnerLink
+            ? '<div class="post-partner-box is-detail"><span class="post-partner-kicker">PRODUCT / PLACE INFO · DEMO</span>' +
+              (post.partnerName
+                ? '<span class="post-partner-title">' + esc(post.partnerName) + '</span>'
+                : '') +
+              (post.partnerDetail
+                ? '<span class="post-partner-meta">' + esc(post.partnerDetail) + '</span>'
+                : '') +
+              (post.partnerLink
+                ? '<span class="post-partner-link">↗ External partner link (demo): ' +
+                  esc(post.partnerLink) +
+                  '</span>'
+                : '') +
+              '</div>'
+            : '') +
           '<button class="btn-secondary" data-open-save="' +
           esc(post.id) +
           '" type="button">' +
@@ -2230,9 +2737,13 @@
           prof.initials +
           '</span><span><div class="author-name">' +
           esc(prof.name) +
-          '</div><div class="author-meta">' +
+          '</div><div class="author-meta">@' +
+          esc(prof.username) +
+          ' · ' +
           esc(prof.role) +
-          '</div></span></div><p class="post-caption">' +
+          '</div></span></div><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="profile-account-pill">' +
+          esc(prof.accountType || 'Creator') +
+          '</span><span class="profile-account-pill is-muted">Demo profile</span></div><p class="post-caption">' +
           esc(prof.bio) +
           '</p></div>' +
           profPosts.map(renderPostCard).join('') +
@@ -2377,6 +2888,67 @@
         '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit" id="opt-share" type="button"><strong>↗ Share discovery (demo link)</strong></button>' +
         '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit" id="opt-not-interested" type="button"><strong>✕ Not interested</strong><span style="font-size:12px;color:var(--text-secondary)">Show fewer recommendations like this</span></button>' +
         '<button class="card" style="text-align:left;cursor:pointer;font-family:inherit;background:var(--bg-coral-soft)" id="opt-hide" type="button"><strong style="color:var(--text-coral)">Hide post</strong></button>' +
+        '</div></div>';
+      return;
+    }
+    if (state.modal.type === 'edit-profile') {
+      var editMe = PROFILES.u_maya;
+      var editDraft = state.editProfileDraft || {
+        accountType: editMe.accountType || 'Creator',
+        bg: editMe.bg,
+      };
+      modalRoot.innerHTML =
+        '<div class="modal-scrim" id="modal-scrim"><div class="modal-sheet edit-profile-sheet">' +
+        '<div class="post-head"><div><strong>Edit profile</strong><div class="edit-profile-helper">Demo account details stay in this browser.</div></div><button class="back-btn" id="close-modal" type="button">Cancel</button></div>' +
+        '<div class="edit-avatar-row"><span class="profile-avatar-ring is-edit" id="edit-profile-preview" style="background:' +
+        editDraft.bg +
+        '"><img class="profile-avatar-img" src="avatar-maya.png" alt="Demo profile image" /></span><div class="edit-avatar-copy"><span class="edit-field-label">Profile accent</span><div class="edit-swatch-row">' +
+        PROFILE_ACCENT_OPTIONS.map(function (accent) {
+          var active = accent === editDraft.bg;
+          return (
+            '<button class="edit-swatch' +
+            (active ? ' is-active' : '') +
+            '" data-edit-accent="' +
+            accent +
+            '" type="button" aria-label="Use accent ' +
+            accent +
+            '" style="background:' +
+            accent +
+            '"></button>'
+          );
+        }).join('') +
+        '</div><span class="edit-avatar-hint">Demo image placeholder</span></div></div>' +
+        '<label class="edit-field-label" for="edit-prof-name">Name</label>' +
+        '<input class="input-field" id="edit-prof-name" value="' +
+        esc(editMe.name) +
+        '" placeholder="Display name" autocomplete="off" />' +
+        '<label class="edit-field-label" for="edit-prof-username">Username</label>' +
+        '<input class="input-field" id="edit-prof-username" value="' +
+        esc(editMe.username) +
+        '" placeholder="username" autocomplete="off" autocapitalize="none" />' +
+        '<label class="edit-field-label" for="edit-prof-bio">Short bio</label>' +
+        '<textarea class="textarea-field" id="edit-prof-bio" rows="3" placeholder="What do you like to discover and share?">' +
+        esc(editMe.bio) +
+        '</textarea>' +
+        '<span class="edit-field-label">Account type</span>' +
+        '<div class="edit-account-row">' +
+        ACCOUNT_TYPE_OPTIONS.map(function (type) {
+          var active = type === editDraft.accountType;
+          return (
+            '<button class="edit-account-chip' +
+            (active ? ' is-active' : '') +
+            '" data-edit-account-type="' +
+            type +
+            '" type="button" aria-pressed="' +
+            (active ? 'true' : 'false') +
+            '">' +
+            type +
+            '</button>'
+          );
+        }).join('') +
+        '</div>' +
+        '<div class="edit-profile-error" id="edit-profile-error" role="alert" hidden></div>' +
+        '<button class="btn-primary" id="btn-save-profile" type="button">Save profile</button>' +
         '</div></div>';
       return;
     }
@@ -2639,6 +3211,27 @@
       });
     });
 
+    var editProfileBtn = document.getElementById('btn-edit-profile');
+    if (editProfileBtn) {
+      editProfileBtn.addEventListener('click', function () {
+        var me = PROFILES.u_maya;
+        state.editProfileDraft = {
+          accountType: me.accountType || 'Creator',
+          bg: me.bg,
+        };
+        state.modal = { type: 'edit-profile' };
+        renderModal();
+        wireModalEvents();
+      });
+    }
+
+    viewport.querySelectorAll('[data-profile-tab]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.profileTab = el.getAttribute('data-profile-tab') === 'reels' ? 'reels' : 'posts';
+        render();
+      });
+    });
+
     var searchEl = document.getElementById('explore-search');
     if (searchEl) {
       searchEl.addEventListener('input', function (e) {
@@ -2666,29 +3259,119 @@
       });
     });
 
+    var createPreviewEl = document.getElementById('create-preview');
+    var refreshCreatePreview = function () {
+      if (createPreviewEl) {
+        createPreviewEl.innerHTML = renderCreatePreview(state.createDraft);
+      }
+      var errEl = document.getElementById('create-error');
+      if (errEl) {
+        state.createDraft.error = '';
+        errEl.textContent = '';
+        errEl.hidden = true;
+      }
+    };
+    var createTextBindings = [
+      ['create-title', 'title'],
+      ['create-caption', 'caption'],
+      ['create-location', 'location'],
+      ['create-partner-name', 'partnerName'],
+      ['create-partner-detail', 'partnerDetail'],
+      ['create-partner-link', 'partnerLink'],
+    ];
+    createTextBindings.forEach(function (pair) {
+      var inputEl = document.getElementById(pair[0]);
+      if (inputEl) {
+        inputEl.addEventListener('input', function (e) {
+          state.createDraft[pair[1]] = e.target.value;
+          refreshCreatePreview();
+        });
+      }
+    });
+    var uploadTile = viewport.querySelector('[data-create-upload]');
+    if (uploadTile) {
+      uploadTile.addEventListener('click', function () {
+        state.createDraft.uploaded = true;
+        state.createDraft.mediaId = 'upload';
+        state.createDraft.error = '';
+        render();
+      });
+    }
+    viewport.querySelectorAll('[data-create-media]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.createDraft.uploaded = false;
+        state.createDraft.mediaId = el.getAttribute('data-create-media');
+        state.createDraft.error = '';
+        render();
+      });
+    });
+    viewport.querySelectorAll('[data-create-cat]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.createDraft.category = el.getAttribute('data-create-cat');
+        state.createDraft.error = '';
+        render();
+      });
+    });
+    viewport.querySelectorAll('[data-create-kind]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.createDraft.kind = el.getAttribute('data-create-kind');
+        state.createDraft.error = '';
+        render();
+      });
+    });
     var pubBtn = document.getElementById('btn-publish');
     if (pubBtn) {
       pubBtn.addEventListener('click', function () {
-        var t = (document.getElementById('create-title').value || '').trim();
-        var c = (document.getElementById('create-caption').value || '').trim();
-        var cat = document.getElementById('create-cat').value;
-        if (!t || !c) return;
+        var draftNow = state.createDraft;
+        var titleInput = document.getElementById('create-title');
+        var captionInput = document.getElementById('create-caption');
+        var locationInput = document.getElementById('create-location');
+        var partnerNameInput = document.getElementById('create-partner-name');
+        var partnerDetailInput = document.getElementById('create-partner-detail');
+        var partnerLinkInput = document.getElementById('create-partner-link');
+        if (titleInput) draftNow.title = titleInput.value;
+        if (captionInput) draftNow.caption = captionInput.value;
+        if (locationInput) draftNow.location = locationInput.value;
+        if (partnerNameInput) draftNow.partnerName = partnerNameInput.value;
+        if (partnerDetailInput) draftNow.partnerDetail = partnerDetailInput.value;
+        if (partnerLinkInput) draftNow.partnerLink = partnerLinkInput.value;
+
+        var mediaNow = getCreateMedia(draftNow);
+        var t = draftNow.title.trim();
+        var c = draftNow.caption.trim();
+        if (!mediaNow) {
+          draftNow.error = 'Choose a demo media tile or use the upload placeholder.';
+          render();
+          return;
+        }
+        if (!t || !c) {
+          draftNow.error = 'Please enter both a title and a description.';
+          render();
+          return;
+        }
+        var kindNow = getCreateKind(draftNow.kind);
         state.posts.unshift({
           id: 'post_' + Date.now(),
           authorId: 'u_maya',
-          kind: 'Community Discovery',
+          kind: kindNow.label,
           title: t,
           caption: c,
-          category: cat,
-          location: 'Local Prototype',
+          category: draftNow.category,
+          location: draftNow.location.trim() || 'Local Prototype',
           productId: null,
           likes: 1,
-          emoji: '✨',
+          emoji: mediaNow.emoji,
           timeAgo: 'Just now',
           comments: [],
+          mediaLabel: mediaNow.label,
+          partnerName: draftNow.partnerName.trim() || undefined,
+          partnerDetail: draftNow.partnerDetail.trim() || undefined,
+          partnerLink: draftNow.partnerLink.trim() || undefined,
         });
+        state.createDraft = defaultCreateDraft();
         state.feedFilter = 'all';
         navigate('home', false);
+        showToast('Demo discovery published to Home');
       });
     }
 
@@ -2714,6 +3397,27 @@
       });
     });
 
+    var msgSearchEl = document.getElementById('msg-search');
+    if (msgSearchEl) {
+      msgSearchEl.addEventListener('input', function (e) {
+        state.threadSearch = e.target.value;
+        render();
+        var next = document.getElementById('msg-search');
+        if (next) {
+          next.focus();
+          next.setSelectionRange(next.value.length, next.value.length);
+        }
+      });
+    }
+    viewport.querySelectorAll('[data-clear-thread-search]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.threadSearch = '';
+        render();
+        var next = document.getElementById('msg-search');
+        if (next) next.focus();
+      });
+    });
+
     viewport.querySelectorAll('[data-open-thread]').forEach(function (el) {
       el.addEventListener('click', function () {
         var tid = el.getAttribute('data-open-thread');
@@ -2721,6 +3425,8 @@
         if (thread) thread.unread = false;
         state.activeThreadId = tid;
         render();
+        var chat = document.getElementById('messages-chat-scroll');
+        if (chat) chat.scrollTop = chat.scrollHeight;
       });
     });
 
@@ -2733,19 +3439,35 @@
     }
 
     var sendMsgBtn = document.getElementById('btn-send-msg');
+    var sendMsgDraft = function () {
+      var draftEl = document.getElementById('msg-draft');
+      var txt = (draftEl && draftEl.value ? draftEl.value : '').trim();
+      if (!txt) return;
+      var thread = state.messages.find(function (m) { return m.id === state.activeThreadId; });
+      if (!thread) return;
+      thread.lastMessage = txt;
+      thread.timeAgo = 'Just now';
+      thread.messages.push({ sender: 'me', text: txt, timeAgo: 'Just now' });
+      render();
+      var chat = document.getElementById('messages-chat-scroll');
+      if (chat) chat.scrollTop = chat.scrollHeight;
+      var nextDraft = document.getElementById('msg-draft');
+      if (nextDraft) nextDraft.focus();
+    };
     if (sendMsgBtn) {
-      sendMsgBtn.addEventListener('click', function () {
-        var draftEl = document.getElementById('msg-draft');
-        var txt = (draftEl && draftEl.value ? draftEl.value : '').trim();
-        if (!txt) return;
-        var thread = state.messages.find(function (m) { return m.id === state.activeThreadId; });
-        if (!thread) return;
-        thread.lastMessage = txt;
-        thread.timeAgo = 'Just now';
-        thread.messages.push({ sender: 'me', text: txt, timeAgo: 'Just now' });
-        render();
+      sendMsgBtn.addEventListener('click', sendMsgDraft);
+    }
+    var msgDraftEl = document.getElementById('msg-draft');
+    if (msgDraftEl) {
+      msgDraftEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMsgDraft();
+        }
       });
     }
+    var initialChat = document.getElementById('messages-chat-scroll');
+    if (initialChat) initialChat.scrollTop = initialChat.scrollHeight;
 
     var addColBtn = document.getElementById('btn-add-col');
     if (addColBtn) {
@@ -2771,6 +3493,13 @@
     var innerTheme = document.getElementById('inner-theme-toggle');
     if (innerTheme) {
       innerTheme.addEventListener('click', function () {
+        state.dark = !state.dark;
+        render();
+      });
+    }
+    var settingsTheme = document.getElementById('settings-theme-toggle');
+    if (settingsTheme) {
+      settingsTheme.addEventListener('click', function () {
         state.dark = !state.dark;
         render();
       });
@@ -2910,6 +3639,56 @@
         showToast('Post hidden from your Home feed');
       });
     }
+
+    modalRoot.querySelectorAll('[data-edit-accent]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var accent = el.getAttribute('data-edit-accent');
+        if (!state.editProfileDraft) state.editProfileDraft = {};
+        state.editProfileDraft.bg = accent;
+        renderModal();
+        wireModalEvents();
+      });
+    });
+    modalRoot.querySelectorAll('[data-edit-account-type]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var type = el.getAttribute('data-edit-account-type');
+        if (!state.editProfileDraft) state.editProfileDraft = {};
+        state.editProfileDraft.accountType = type;
+        renderModal();
+        wireModalEvents();
+      });
+    });
+    var saveProfileBtn = document.getElementById('btn-save-profile');
+    if (saveProfileBtn) {
+      saveProfileBtn.addEventListener('click', function () {
+        var me = PROFILES.u_maya;
+        var nameInput = document.getElementById('edit-prof-name');
+        var usernameInput = document.getElementById('edit-prof-username');
+        var bioInput = document.getElementById('edit-prof-bio');
+        var errorEl = document.getElementById('edit-profile-error');
+        if (!nameInput || !usernameInput || !bioInput || !errorEl) return;
+        var name = nameInput.value.trim();
+        var username = usernameInput.value.replace(/^@/, '').trim();
+        var bio = bioInput.value.trim();
+        if (!name || !username) {
+          errorEl.textContent = 'Add a display name and username to save your profile.';
+          errorEl.hidden = false;
+          return;
+        }
+        if (!state.editProfileDraft) state.editProfileDraft = {};
+        me.name = name;
+        me.username = username;
+        me.bio = bio;
+        me.accountType = state.editProfileDraft.accountType || me.accountType;
+        me.bg = state.editProfileDraft.bg || me.bg;
+        me.initials = profileInitials(name);
+        state.modal = null;
+        state.editProfileDraft = null;
+        persistProfile();
+        showToast('Profile updated');
+        render();
+      });
+    }
   }
 
   document.getElementById('btn-theme').addEventListener('click', function () {
@@ -2922,8 +3701,13 @@
     state.searchQuery = '';
     state.collections = cloneDefaultCollections();
     persistCollections();
+    PROFILES.u_maya = cloneDefaultProfile();
+    persistProfile();
     state.modal = null;
     state.toast = null;
+    state.createDraft = defaultCreateDraft();
+    state.threadSearch = '';
+    state.profileTab = 'posts';
     navigate('home', false);
   });
   document.querySelectorAll('[data-jump]').forEach(function (el) {

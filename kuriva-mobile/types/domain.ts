@@ -3,6 +3,7 @@ import type { CategorySlug } from '@/constants/categories';
 export type DiscoveryKind = 'editorial' | 'product' | 'place' | 'service';
 export type FeedSource = 'following' | 'suggested' | 'trending';
 export type AccountType = 'Creator' | 'Brand' | 'Business';
+export type ProfileAccountType = 'User' | 'Creator' | 'Business';
 
 export interface Profile {
   id: string;
@@ -12,6 +13,7 @@ export interface Profile {
   avatarInitials: string;
   avatarBg: string;
   bio: string;
+  accountType: ProfileAccountType;
   isVerifiedCreator: boolean;
   followersCount: number;
   discoveriesCount: number;
@@ -70,6 +72,10 @@ export interface Post {
   createdAtLabel: string;
   heroTone: string;
   heroEmoji: string;
+  mediaLabel?: string;
+  partnerName?: string;
+  partnerDetail?: string;
+  partnerLink?: string;
 }
 
 export interface StorySlide {

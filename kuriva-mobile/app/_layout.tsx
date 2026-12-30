@@ -23,6 +23,7 @@ function RootNavigator() {
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="create" options={{ title: 'Create Discovery' }} />
         <Stack.Screen name="messages" options={{ title: 'Messages' }} />
+        <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         <Stack.Screen name="post/[id]" options={{ title: 'Discovery' }} />
         <Stack.Screen name="product/[id]" options={{ title: 'Details & Partner' }} />
         <Stack.Screen name="leaving/[id]" options={{ title: 'Leaving KURIVA' }} />

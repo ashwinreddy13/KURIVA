@@ -120,6 +120,30 @@ export function PostCard({
         <Text style={[styles.caption, { color: colors.textSecondary }]} numberOfLines={3}>
           {post.caption}
         </Text>
+        {post.partnerName || post.partnerDetail || post.partnerLink ? (
+          <View
+            style={[
+              styles.partnerBox,
+              { backgroundColor: colors.bgMuted, borderColor: colors.borderSubtle },
+            ]}
+          >
+            {post.partnerName ? (
+              <Text style={[styles.partnerTitle, { color: colors.textPrimary }]}>
+                {post.partnerName}
+              </Text>
+            ) : null}
+            {post.partnerDetail ? (
+              <Text style={[styles.partnerMeta, { color: colors.textSecondary }]}>
+                {post.partnerDetail}
+              </Text>
+            ) : null}
+            {post.partnerLink ? (
+              <Text style={[styles.partnerLink, { color: colors.textIndigo }]} numberOfLines={1}>
+                ↗ Demo partner link: {post.partnerLink}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
       </Pressable>
 
       {product ? <ProductBadge product={product} onPress={onPressProduct} /> : null}
@@ -278,6 +302,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
+  partnerBox: {
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    padding: SPACING.sm + 2,
+    gap: 2,
+    marginTop: SPACING.xs,
+  },
+  partnerTitle: { fontSize: 13, fontWeight: '700' },
+  partnerMeta: { fontSize: 12 },
+  partnerLink: { fontSize: 11, fontWeight: '700' },
   actions: {
     flexDirection: 'row',
     alignItems: 'center',

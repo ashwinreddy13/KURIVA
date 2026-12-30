@@ -29,6 +29,7 @@ import type {
   Post,
   Product,
   Profile,
+  ProfileAccountType,
   ReelItem,
   StoryAccount,
 } from '@/types/domain';
@@ -41,6 +42,20 @@ interface CreatePostInput {
   category: CategorySlug;
   kind: DiscoveryKind;
   locationLabel?: string;
+  heroTone?: string;
+  heroEmoji?: string;
+  mediaLabel?: string;
+  partnerName?: string;
+  partnerDetail?: string;
+  partnerLink?: string;
+}
+
+interface UpdateProfileInput {
+  displayName: string;
+  username: string;
+  bio: string;
+  accountType: ProfileAccountType;
+  avatarBg?: string;
 }
 
 interface PrototypeContextValue {
@@ -80,12 +95,58 @@ interface PrototypeContextValue {
   getPartner: (partnerId: string) => PartnerInfo | undefined;
   products: readonly Product[];
   profiles: readonly Profile[];
+  currentProfile: Profile;
+  updateCurrentProfile: (input: UpdateProfileInput) => void;
   partners: readonly PartnerInfo[];
 }
 
 const PrototypeContext = createContext<PrototypeContextValue | null>(null);
 
 const COLLECTIONS_STORAGE_KEY = 'kuriva.collections.v1';
+const PROFILE_STORAGE_KEY = 'kuriva.profile.v1';
+const CURRENT_PROFILE_ID = MOCK_PROFILES[0]?.id ?? 'u_maya';
+const ACCOUNT_TYPES: ProfileAccountType[] = ['User', 'Creator', 'Business'];
+
+function deriveInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'KV';
+  return parts
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join('')
+    .toUpperCase();
+}
+
+function parseStoredProfile(raw: string, fallback: Profile): Profile | null {
+  try {
+    const parsed = JSON.parse(raw) as Partial<Profile>;
+    if (
+      typeof parsed.displayName !== 'string' ||
+      typeof parsed.username !== 'string' ||
+      typeof parsed.bio !== 'string'
+    ) {
+      return null;
+    }
+    const accountType = ACCOUNT_TYPES.includes(parsed.accountType as ProfileAccountType)
+      ? (parsed.accountType as ProfileAccountType)
+      : fallback.accountType;
+    const displayName = parsed.displayName.trim() || fallback.displayName;
+    return {
+      ...fallback,
+      displayName,
+      username: parsed.username.replace(/^@/, '').trim() || fallback.username,
+      bio: parsed.bio.trim() || fallback.bio,
+      accountType,
+      avatarBg:
+        typeof parsed.avatarBg === 'string' && /^#[0-9a-fA-F]{6}$/.test(parsed.avatarBg)
+          ? parsed.avatarBg
+          : fallback.avatarBg,
+      avatarInitials: deriveInitials(displayName),
+    };
+  } catch {
+    return null;
+  }
+}
 
 function parseStoredCollections(raw: string): Collection[] | null {
   try {
@@ -121,9 +182,45 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   const [likedReelIds, setLikedReelIds] = useState<string[]>(['reel_01']);
   const [messages, setMessages] = useState<MessageThread[]>([...INITIAL_MESSAGES]);
   const [collections, setCollections] = useState<Collection[]>([...INITIAL_COLLECTIONS]);
+  const [profiles, setProfiles] = useState<Profile[]>(() =>
+    MOCK_PROFILES.map((profile) => ({ ...profile })),
+  );
   const [reportedTargets, setReportedTargets] = useState<Record<string, string>>({});
   const collectionsHydratedRef = useRef(false);
   const collectionsTouchedRef = useRef(false);
+  const profileHydratedRef = useRef(false);
+  const profileTouchedRef = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    const fallback = { ...(MOCK_PROFILES[0] as Profile) };
+    AsyncStorage.getItem(PROFILE_STORAGE_KEY)
+      .then((raw) => {
+        if (!active || !raw || profileTouchedRef.current) return;
+        const stored = parseStoredProfile(raw, fallback);
+        if (stored) {
+          setProfiles((prev) => prev.map((p) => (p.id === stored.id ? stored : p)));
+        }
+      })
+      .catch(() => {
+        /* Storage is optional in the prototype. */
+      })
+      .finally(() => {
+        if (active) profileHydratedRef.current = true;
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!profileHydratedRef.current) return;
+    const current = profiles.find((profile) => profile.id === CURRENT_PROFILE_ID);
+    if (!current) return;
+    AsyncStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(current)).catch(() => {
+      /* Ignore storage failures in the prototype. */
+    });
+  }, [profiles]);
 
   useEffect(() => {
     let active = true;
@@ -329,9 +426,11 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const createDiscoveryPost = useCallback((input: CreatePostInput): Post => {
+    const defaultEmoji =
+      input.kind === 'place' ? '📍' : input.kind === 'service' ? '✨' : input.kind === 'product' ? '🛍️' : '📝';
     const newPost: Post = {
       id: `post_${Date.now()}`,
-      authorId: 'u_maya',
+      authorId: CURRENT_PROFILE_ID,
       kind: input.kind,
       feedSource: 'following',
       title: input.title.trim(),
@@ -343,11 +442,37 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       savesCount: 0,
       comments: [],
       createdAtLabel: 'Just now',
-      heroTone: '#ECEAFF',
-      heroEmoji: input.kind === 'place' ? '📍' : input.kind === 'service' ? '✨' : '📝',
+      heroTone: input.heroTone ?? '#ECEAFF',
+      heroEmoji: input.heroEmoji ?? defaultEmoji,
+      mediaLabel: input.mediaLabel?.trim() || undefined,
+      partnerName: input.partnerName?.trim() || undefined,
+      partnerDetail: input.partnerDetail?.trim() || undefined,
+      partnerLink: input.partnerLink?.trim() || undefined,
     };
     setPosts((prev) => [newPost, ...prev]);
     return newPost;
+  }, []);
+
+  const updateCurrentProfile = useCallback((input: UpdateProfileInput) => {
+    const displayName = input.displayName.trim();
+    const username = input.username.replace(/^@/, '').trim();
+    if (!displayName || !username) return;
+    profileTouchedRef.current = true;
+    setProfiles((prev) =>
+      prev.map((profile) =>
+        profile.id === CURRENT_PROFILE_ID
+          ? {
+              ...profile,
+              displayName,
+              username,
+              bio: input.bio.trim(),
+              accountType: input.accountType,
+              avatarBg: input.avatarBg ?? profile.avatarBg,
+              avatarInitials: deriveInitials(displayName),
+            }
+          : profile,
+      ),
+    );
   }, []);
 
   const submitReport = useCallback((targetId: string, reason: string): string => {
@@ -357,8 +482,13 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const getAuthor = useCallback(
-    (authorId: string) => MOCK_PROFILES.find((p) => p.id === authorId),
-    [],
+    (authorId: string) => profiles.find((profile) => profile.id === authorId),
+    [profiles],
+  );
+
+  const currentProfile = useMemo(
+    () => profiles.find((profile) => profile.id === CURRENT_PROFILE_ID) ?? (profiles[0] as Profile),
+    [profiles],
   );
 
   const getProduct = useCallback(
@@ -409,7 +539,9 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       getProduct,
       getPartner,
       products: MOCK_PRODUCTS,
-      profiles: MOCK_PROFILES,
+      profiles,
+      currentProfile,
+      updateCurrentProfile,
       partners: MOCK_PARTNERS,
     }),
     [
@@ -446,6 +578,9 @@ export function PrototypeProvider({ children }: { children: React.ReactNode }) {
       getAuthor,
       getProduct,
       getPartner,
+      profiles,
+      currentProfile,
+      updateCurrentProfile,
     ],
   );
 
